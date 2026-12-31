@@ -9,14 +9,10 @@ A Ruby script that builds one JSON dataset of **kanji** (readings, meanings, lev
 - **Network access** for the `download` step: GitHub (API + release assets), `codeload.github.com`, `raw.githubusercontent.com` and `web.archive.org`. Unauthenticated GitHub API calls are limited to 60/hour, which is plenty (3 per run).
 - **Disk**: ~230 MB for downloaded sources, ~16 MB for the output (~81 MB uncompressed).
 - **Memory**: the build peaks at ~1.5 GB RAM (JMdict is parsed in one go).
-- **The 2200 Kanji Frequency List spreadsheet** (manual step, see below).
 
-### 2200 Kanji Frequency List (manual download)
+### 2200 Kanji Frequency List
 
-`rank.general` comes from Patrick Kandrac's *2200 Kanji Frequency List* v1.3, which cannot be fetched automatically (ResearchGate needs a login) and is not committed here (`*.xlsx` in `input/` is gitignored).
-
-1. Download `2200KFL1.3.xlsx` from <https://www.researchgate.net/publication/416718808_2200_Kanji_Frequency_List>.
-2. Put it at `data/input/2200KFL1.3.xlsx`, or pass `--ranker /path/to/rankerfile.xlsx`.
+`rank.general` comes from Patrick Kandrac's *2200 Kanji Frequency List* v1.3, committed at `data/input/2200KFL1.3.xlsx` because ResearchGate needs a login. To use another version, get it from <https://www.researchgate.net/publication/416718808_2200_Kanji_Frequency_List> and pass `--ranker PATH`.
 
 If the default file is absent the build still works and prints a warning; kanji just won't have `rank.general` / `kfl_avg_rank`. A `--ranker` path that doesn't exist is an error.
 

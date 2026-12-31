@@ -82,8 +82,7 @@ module Kanjiman
   # follows AVG only roughly (~80 kanji are placed out of strict AVG order). We
   # use the row order as the rank (1 = first row) and keep AVG as `kfl_avg_rank`.
   #
-  # The spreadsheet must be downloaded by hand from ResearchGate (login required)
-  # and is not redistributed here.
+  # The spreadsheet is kept in data/input, since ResearchGate requires a login.
   module KanjiFrequencyList
     DEFAULT_PATH = File.join(INPUT_DIR, "2200KFL1.3.xlsx")
     SHEET = "ORDER"
