@@ -2,8 +2,8 @@
 /temp/
 /parser_data/
 
-# Build output
-/data/dist/
-
 # Spreadsheet that must be downloaded by hand
 /data/input/*.xlsx
+
+# Uncompressed copy of the dataset
+/data/dist/kanjiman.json

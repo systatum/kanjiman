@@ -3,13 +3,13 @@
 
 # Builds a kanji + compound-word dataset as JSON.
 #
-#   bundle install --gemfile kanjiman/Gemfile   # once
-#   ruby kanjiman/kanjiman.rb download          # fetch upstream sources into parser_data/kanjiman/
-#   ruby kanjiman/kanjiman.rb build             # parse sources, write kanjiman/dist/kanjiman.json.zst
-#   ruby kanjiman/kanjiman.rb all               # both
-#   ruby kanjiman/kanjiman.rb help [COMMAND]    # options
+#   bundle install --gemfile data/Gemfile   # once
+#   ruby data/kanjiman.rb download          # fetch upstream sources into parser_data/kanjiman/
+#   ruby data/kanjiman.rb build             # parse sources, write data/dist/kanjiman.json.zst
+#   ruby data/kanjiman.rb all               # both
+#   ruby data/kanjiman.rb help [COMMAND]    # options
 #
-# Gems are declared in kanjiman/Gemfile, which is used regardless of the current directory.
+# Gems are declared in data/Gemfile, which is used regardless of the current directory.
 
 ENV["BUNDLE_GEMFILE"] ||= File.join(__dir__, "Gemfile")
 require "bundler/setup"
@@ -33,12 +33,14 @@ module Kanjiman
   INPUT_DIR = File.join(__dir__, "input")
   DIST_DIR = File.join(__dir__, "dist")
   ZSTD_LEVEL = 12 # Higher levels save little space and take far longer.
-  LETTER_DECKS_DIR = File.join(REPO_ROOT, "data", "letter_decks")
-  CHARACTERS_DIR = File.join(REPO_ROOT, "data", "characters")
 
   JMDICT_SIMPLIFIED_REPO = "scriptin/jmdict-simplified"
   JMDICT_FURIGANA_REPO = "Doublevil/JmdictFurigana"
   WORDNET_REPO = "globalwordnet/english-wordnet"
+  # Pinned so rebuilds give the same kanji levels and stroke data.
+  KANJI_DOJO_URL = "https://codeload.github.com/syt0r/Kanji-Dojo-Data/tar.gz/" \
+                   "7b9e42b6063138954efc4d0bec9aca24aa7e6402"
+  KANJI_DOJO_FOLDERS = %w[letter_decks characters].freeze
   JLPT_VOCAB_BASE_URL = "https://raw.githubusercontent.com/stephenmk/yomitan-jlpt-vocab/refs/heads/main/original_data/"
   LEEDS_FREQ_URL = "https://web.archive.org/web/20230924010025id_/http://corpus.leeds.ac.uk/frqc/internet-jp.num"
   # Pitch accents from Kanjium (https://github.com/mifunetoshiro/kanjium, CC BY-SA 4.0), pinned to the
@@ -81,7 +83,7 @@ module Kanjiman
   # use the row order as the rank (1 = first row) and keep AVG as `kfl_avg_rank`.
   #
   # The spreadsheet must be downloaded by hand from ResearchGate (login required)
-  # and is not redistributed here; see kanjiman/README.md.
+  # and is not redistributed here.
   module KanjiFrequencyList
     DEFAULT_PATH = File.join(INPUT_DIR, "2200KFL1.3.xlsx")
     SHEET = "ORDER"
@@ -338,6 +340,7 @@ module Kanjiman
 
       fetch(LEEDS_FREQ_URL, File.join(DOWNLOAD_DIR, "internet-jp.num"), force: force)
       fetch(KANJIUM_ACCENTS_URL, File.join(DOWNLOAD_DIR, "kanjium-accents.txt"), force: force)
+      fetch_kanji_dojo(File.join(DOWNLOAD_DIR, "kanji-dojo"), force: force)
     end
 
     def latest_release_assets(repo)
@@ -366,6 +369,33 @@ module Kanjiman
         File.binwrite("#{dest}.part", entry.read)
         File.rename("#{dest}.part", dest)
       end
+    end
+
+    # Downloads the level lists and stroke files of Kanji-Dojo-Data into +dest+.
+    def fetch_kanji_dojo(dest, force:)
+      return log("skip   #{rel(dest)} (exists)") if Dir.exist?(dest) && !force
+
+      log("fetch  #{KANJI_DOJO_URL}")
+      archive = http_get(KANJI_DOJO_URL)
+      partial = "#{dest}.part"
+      FileUtils.rm_rf(partial)
+      KANJI_DOJO_FOLDERS.each { |f| FileUtils.mkdir_p(File.join(partial, f)) }
+
+      Gem::Package::TarReader.new(Zlib::GzipReader.new(StringIO.new(archive))) do |tar|
+        tar.each do |entry|
+          path = entry.full_name.dup.force_encoding(Encoding::UTF_8)
+          match = path.match(%r{\A[^/]+/data/([^/]+)/([^/]+\.(?:csv|json))\z})
+          next unless entry.file? && match && KANJI_DOJO_FOLDERS.include?(match[1])
+
+          File.binwrite(File.join(partial, match[1], match[2]), entry.read)
+        end
+      end
+
+      empty = KANJI_DOJO_FOLDERS.select { |f| Dir.empty?(File.join(partial, f)) }
+      raise "No #{empty.join(", ")} files in #{KANJI_DOJO_URL}" if empty.any?
+
+      FileUtils.rm_rf(dest)
+      File.rename(partial, dest)
     end
 
     def http_get(url, redirects: 5)
@@ -406,6 +436,7 @@ module Kanjiman
     end
 
     def run
+      FileUtils.mkdir_p(File.dirname(@output))
       words = build_words
       kanji = build_kanji
       link_words_to_kanji(kanji, words)
@@ -424,7 +455,6 @@ module Kanjiman
                     .to_h { |literal, entry| [literal, export_kanji(entry, words)] },
         words: export_words(words)
       }
-      FileUtils.mkdir_p(File.dirname(@output))
       json = @pretty ? JSON.pretty_generate(document) : JSON.generate(document)
       is_compressed = @output.end_with?(".zst")
       content = is_compressed ? Zstd.compress(json, level: ZSTD_LEVEL) : json
@@ -440,20 +470,21 @@ module Kanjiman
       log("parse  kanjidic2")
       kanjidic = read_json("kanjidic2-en.json")
       components = read_json("kradfile.json")["kanji"]
-      jlpt = deck_levels("n") # Tanos-based new JLPT levels kept in this repo
+      jlpt = deck_levels("n") # Tanos-based new JLPT levels
       grade = deck_levels("g")
       wanikani = deck_levels("w")
       kfl = kanji_frequency_list
       ranks = custom_kanji_ranks
       variants = variant_index(kanjidic["characters"])
       log("parse  stroke data")
+      characters_dir = download_path("kanji-dojo", "characters")
 
       kanjidic["characters"].each_with_object({}) do |char, result|
         literal = char["literal"]
         groups = char.dig("readingMeaning", "groups") || []
         readings = groups.flat_map { |g| g["readings"] }
         misc = char["misc"]
-        writing = writing_data(literal)
+        writing = writing_data(characters_dir, literal)
 
         result[literal] = {
           on: readings.select { |r| r["type"] == "ja_on" }.map { |r| r["value"] },
@@ -483,9 +514,9 @@ module Kanjiman
       end
     end
 
-    # Stroke paths (KanjiVG, 109x109 viewBox) and parts from this repo's data/characters/<kanji>.json.
-    def writing_data(literal)
-      path = File.join(CHARACTERS_DIR, "#{literal}.json")
+    # Reads KanjiVG stroke paths (109x109 viewBox) and parts, or nil for rarer kanji.
+    def writing_data(dir, literal)
+      path = File.join(dir, "#{literal}.json")
       JSON.parse(File.read(path)) if File.exist?(path)
     end
 
@@ -512,7 +543,8 @@ module Kanjiman
 
     # letter_decks/<prefix><level>.csv => { "給" => level }
     def deck_levels(prefix)
-      Dir.glob(File.join(LETTER_DECKS_DIR, "#{prefix}*.csv")).each_with_object({}) do |path, map|
+      decks_dir = download_path("kanji-dojo", "letter_decks")
+      Dir.glob(File.join(decks_dir, "#{prefix}*.csv")).each_with_object({}) do |path, map|
         level = File.basename(path, ".csv").delete_prefix(prefix)
         next unless level.match?(/\A\d+\z/)
 
@@ -523,7 +555,7 @@ module Kanjiman
     # rank.general and kfl_avg_rank come from the 2200 Kanji Frequency List (see KanjiFrequencyList).
     def kanji_frequency_list
       unless File.exist?(@ranker)
-        log("warn   #{@ranker} not found; rank.general will be missing (see kanjiman/README.md)")
+        log("warn   #{@ranker} not found; rank.general will be missing")
         return {}
       end
 
@@ -815,7 +847,7 @@ module Kanjiman
 
     def download_path(*parts)
       path = File.join(DOWNLOAD_DIR, *parts)
-      raise "Missing #{path}; run `ruby kanjiman/kanjiman.rb download` first" unless File.exist?(path)
+      raise "Missing #{path}; run `ruby data/kanjiman.rb download` first" unless File.exist?(path)
 
       path
     end
@@ -837,9 +869,9 @@ module Kanjiman
       [:common_only, { type: :boolean, default: false, desc: "Only keep JMdict words marked as common" }],
       [:pretty, { type: :boolean, default: false, desc: "Pretty-print the output JSON" }],
       [:output, { type: :string, aliases: "-o", banner: "PATH",
-                  desc: "Output JSON file (default: kanjiman/dist/kanjiman.json.zst)" }],
+                  desc: "Output JSON file (default: data/dist/kanjiman.json.zst)" }],
       [:ranker, { type: :string, banner: "PATH",
-                  desc: "Kanji ranker spreadsheet, source of rank.general (default: kanjiman/input/2200KFL1.3.xlsx)" }]
+                  desc: "Kanji ranker spreadsheet, source of rank.general (default: data/input/2200KFL1.3.xlsx)" }]
     ].freeze
 
     desc "download", "Fetch upstream sources into parser_data/kanjiman/"

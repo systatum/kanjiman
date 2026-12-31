@@ -1,6 +1,6 @@
-# Kanji meaning order overrides, applied after the automatic ordering (see kanjiman/README.md).
+# Kanji meaning order overrides, applied after the automatic ordering.
 # One kanji per line: <kanji><TAB><meanings to put first, comma-separated, in that order>
-# Meanings not yet in the kanji's list are added. Review kanjiman/dist/meaning-changes.tsv to find candidates.
+# Meanings not yet in the kanji's list are added. Review data/dist/meaning-changes.tsv to find candidates.
 
 # --- Automatic reorder picked a figurative, rare or misleading lead: restore the core meaning ---
 開	open

@@ -5,11 +5,10 @@ A Ruby script that builds one JSON dataset of **kanji** (readings, meanings, lev
 ## Prerequisites
 
 - **Ruby ≥ 3.1** (developed on 3.4.5) with **Bundler** (ships with Ruby).
-- **Gems** from `kanjiman/Gemfile`: [`roo`](https://github.com/roo-rb/roo) (reads the `.xlsx` ranker), [`thor`](https://github.com/rails/thor) (command-line interface) and [`zstd-ruby`](https://github.com/SpringMT/zstd-ruby) (compresses the output). Versions are pinned in `Gemfile.lock`.
-- **Network access** for the `download` step: GitHub (API + release assets), `raw.githubusercontent.com` and `web.archive.org`. Unauthenticated GitHub API calls are limited to 60/hour, which is plenty (3 per run).
+- **Gems** from `data/Gemfile`: [`roo`](https://github.com/roo-rb/roo) (reads the `.xlsx` ranker), [`thor`](https://github.com/rails/thor) (command-line interface) and [`zstd-ruby`](https://github.com/SpringMT/zstd-ruby) (compresses the output). Versions are pinned in `Gemfile.lock`.
+- **Network access** for the `download` step: GitHub (API + release assets), `codeload.github.com`, `raw.githubusercontent.com` and `web.archive.org`. Unauthenticated GitHub API calls are limited to 60/hour, which is plenty (3 per run).
 - **Disk**: ~230 MB for downloaded sources, ~16 MB for the output (~81 MB uncompressed).
 - **Memory**: the build peaks at ~1.5 GB RAM (JMdict is parsed in one go).
-- **This repo checked out**: kanji JLPT / school grade / WaniKani levels (`data/letter_decks/`) and stroke paths (`data/characters/`) are read from this repository, so keep the script inside it.
 - **The 2200 Kanji Frequency List spreadsheet** (manual step, see below).
 
 ### 2200 Kanji Frequency List (manual download)
@@ -17,35 +16,35 @@ A Ruby script that builds one JSON dataset of **kanji** (readings, meanings, lev
 `rank.general` comes from Patrick Kandrac's *2200 Kanji Frequency List* v1.3, which cannot be fetched automatically (ResearchGate needs a login) and is not committed here (`*.xlsx` in `input/` is gitignored).
 
 1. Download `2200KFL1.3.xlsx` from <https://www.researchgate.net/publication/416718808_2200_Kanji_Frequency_List>.
-2. Put it at `kanjiman/input/2200KFL1.3.xlsx`, or pass `--ranker /path/to/rankerfile.xlsx`.
+2. Put it at `data/input/2200KFL1.3.xlsx`, or pass `--ranker /path/to/rankerfile.xlsx`.
 
 If the default file is absent the build still works and prints a warning; kanji just won't have `rank.general` / `kfl_avg_rank`. A `--ranker` path that doesn't exist is an error.
 
 ## Setup
 
 ```sh
-bundle install --gemfile kanjiman/Gemfile
+bundle install --gemfile data/Gemfile
 ```
 
-The script loads `kanjiman/Gemfile` itself (via `bundler/setup`), so plain `ruby kanjiman/kanjiman.rb …` works from any directory; no `bundle exec` needed.
+The script loads `data/Gemfile` itself (via `bundler/setup`), so plain `ruby data/kanjiman.rb …` works from any directory; no `bundle exec` needed.
 
 ## Running
 
 From the repository root:
 
 ```sh
-ruby kanjiman/kanjiman.rb download   # fetch sources into parser_data/kanjiman/  (~1 min)
-ruby kanjiman/kanjiman.rb build      # write kanjiman/dist/kanjiman.json.zst    (~30 s)
-ruby kanjiman/kanjiman.rb all        # both (default when no command is given)
-ruby kanjiman/kanjiman.rb help build # options of a command
+ruby data/kanjiman.rb download   # fetch sources into parser_data/kanjiman/  (~1 min)
+ruby data/kanjiman.rb build      # write data/dist/kanjiman.json.zst    (~30 s)
+ruby data/kanjiman.rb all        # both (default when no command is given)
+ruby data/kanjiman.rb help build # options of a command
 ```
 
 | Option | Commands | Meaning |
 |---|---|---|
 | `--common-only` | build, all | Keep only JMdict words flagged common: ~18k words instead of ~178k |
 | `--pretty` | build, all | Pretty-print the JSON (much larger) |
-| `-o, --output PATH` | build, all | Output path (default `kanjiman/dist/kanjiman.json.zst`) |
-| `--ranker PATH` | build, all | Kanji ranker spreadsheet for `rank.general` (default `kanjiman/input/2200KFL1.3.xlsx`) |
+| `-o, --output PATH` | build, all | Output path (default `data/dist/kanjiman.json.zst`) |
+| `--ranker PATH` | build, all | Kanji ranker spreadsheet for `rank.general` (default `data/input/2200KFL1.3.xlsx`) |
 | `--force` | download, all | Re-download sources even if they already exist |
 
 `build` also writes `meaning-changes.tsv` next to the output (see [Meaning order](#meaning-order)).
@@ -60,9 +59,9 @@ The output is JSON compressed with zstd. For plain JSON, run `zstd -d` on it, or
 |---|---|---|
 | Kanji readings, meanings, stroke count, radical, grade, newspaper rank, variants | KANJIDIC2 via [jmdict-simplified](https://github.com/scriptin/jmdict-simplified) | CC BY-SA 4.0 (EDRDG) |
 | Kanji components | KRADFILE via jmdict-simplified | CC BY-SA 4.0 (EDRDG) |
-| Kanji stroke paths, parts | [KanjiVG](https://kanjivg.tagaini.net/), via `data/characters/` in this repo | CC BY-SA 3.0 |
+| Kanji stroke paths, parts | [KanjiVG](https://kanjivg.tagaini.net/), via [Kanji-Dojo-Data](https://github.com/syt0r/Kanji-Dojo-Data) (pinned commit) | CC BY-SA 3.0 |
 | Kanji `rank.general`, `kfl_avg_rank` | [2200 Kanji Frequency List](https://www.researchgate.net/publication/416718808_2200_Kanji_Frequency_List) v1.3, Patrick Kandrac | see publication |
-| Kanji JLPT (N5–N1), school grade, WaniKani level | `data/letter_decks/{n,g,w}*.csv` in this repo (JLPT from Tanos) | CC BY |
+| Kanji JLPT (N5–N1), school grade, WaniKani level | Kanji-Dojo-Data `letter_decks/{n,g,w}*.csv` (JLPT from Tanos) | CC BY |
 | Words: spellings, readings, senses, common flag | JMdict (English) via jmdict-simplified | CC BY-SA 4.0 (EDRDG) |
 | Example sentences | [Tatoeba](https://tatoeba.org/), as linked to JMdict senses (jmdict-examples-eng) | CC BY 2.0 FR |
 | Per-kanji furigana of words | [JmdictFurigana](https://github.com/Doublevil/JmdictFurigana) | CC BY-SA 4.0 |
@@ -177,10 +176,10 @@ About 150 kanji get a new first meaning (給 grant, 員 member, 園 garden, 市 
 ## Files
 
 ```
-kanjiman/
+data/
   kanjiman.rb          the script
   Gemfile, Gemfile.lock
   input/               your data (2200KFL1.3.xlsx, kanji_ranks/, word_tags/, meaning_overrides.tsv)
-  dist/                build output: kanjiman.json.zst, meaning-changes.tsv (gitignored)
+  dist/                build output: kanjiman.json.zst, meaning-changes.tsv (committed)
 parser_data/kanjiman/  downloaded sources (gitignored)
 ```
