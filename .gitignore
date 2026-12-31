@@ -1,0 +1,9 @@
+# Upstream repo checkout and downloaded sources
+/temp/
+/parser_data/
+
+# Build output
+/data/dist/
+
+# Spreadsheet that must be downloaded by hand
+/data/input/*.xlsx

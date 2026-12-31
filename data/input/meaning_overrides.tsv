@@ -1,0 +1,74 @@
+# Kanji meaning order overrides, applied after the automatic ordering (see kanjiman/README.md).
+# One kanji per line: <kanji><TAB><meanings to put first, comma-separated, in that order>
+# Meanings not yet in the kanji's list are added. Review kanjiman/dist/meaning-changes.tsv to find candidates.
+
+# --- Automatic reorder picked a figurative, rare or misleading lead: restore the core meaning ---
+開	open
+借	borrow
+写	copy
+例	example
+内	inside
+判	judgment
+労	labor
+吹	blow
+熱	heat
+民	people
+祖	ancestor
+費	expense
+親	parent, intimacy
+形	shape, form
+期	period, term
+要	main point, need
+都	capital, metropolis
+乳	milk
+令	command, orders
+勇	courage, bravery
+導	lead, guidance
+恋	in love, romance
+材	materials, lumber
+蒸	steam
+訓	Japanese character reading, instruction
+設	set up, establishment
+貯	store, savings
+僚	colleague
+垣	fence, hedge
+尾	tail
+帳	notebook
+磁	magnetic, porcelain
+胴	torso, trunk
+誠	truth, sincerity
+醸	brew
+鍛	train, forge
+陰	shade, shadow
+驚	be surprised, wonder
+顎	jaw
+鞭	whip
+鰕	shrimp
+聾	deaf
+
+# --- New lead recreated the clash it was meant to avoid (平和 = peace, 権力 = power) ---
+和	harmony, Japanese style
+権	authority, rights
+
+# --- KANJIDIC's own first meaning is obscure English (N5/N4 kanji left unchanged) ---
+校	school
+話	talk, tale
+画	picture, brush-stroke
+帰	return, homecoming
+計	measure, plan
+験	test, verification
+仕	serve, doing
+着	wear, arrive
+送	send, escort
+院	institution
+道	road, way
+漢	China, Sino-
+堂	hall
+楽	fun, comfort, music
+通	pass through, traffic
+起	wake up, rouse
+始	begin, commence
+主	master, main thing
+用	use, business
+安	peaceful, cheap
+私	I, private

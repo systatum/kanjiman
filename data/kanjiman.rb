@@ -1,0 +1,883 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Builds a kanji + compound-word dataset as JSON.
+#
+#   bundle install --gemfile kanjiman/Gemfile   # once
+#   ruby kanjiman/kanjiman.rb download          # fetch upstream sources into parser_data/kanjiman/
+#   ruby kanjiman/kanjiman.rb build             # parse sources, write kanjiman/dist/kanjiman.json.zst
+#   ruby kanjiman/kanjiman.rb all               # both
+#   ruby kanjiman/kanjiman.rb help [COMMAND]    # options
+#
+# Gems are declared in kanjiman/Gemfile, which is used regardless of the current directory.
+
+ENV["BUNDLE_GEMFILE"] ||= File.join(__dir__, "Gemfile")
+require "bundler/setup"
+
+require "json"
+require "zlib"
+require "set"
+require "net/http"
+require "uri"
+require "fileutils"
+require "rubygems/package"
+require "stringio"
+require "time"
+require "roo"
+require "thor"
+require "zstd-ruby"
+
+module Kanjiman
+  REPO_ROOT = File.expand_path("..", __dir__)
+  DOWNLOAD_DIR = File.join(REPO_ROOT, "parser_data", "kanjiman")
+  INPUT_DIR = File.join(__dir__, "input")
+  DIST_DIR = File.join(__dir__, "dist")
+  ZSTD_LEVEL = 12 # Higher levels save little space and take far longer.
+  LETTER_DECKS_DIR = File.join(REPO_ROOT, "data", "letter_decks")
+  CHARACTERS_DIR = File.join(REPO_ROOT, "data", "characters")
+
+  JMDICT_SIMPLIFIED_REPO = "scriptin/jmdict-simplified"
+  JMDICT_FURIGANA_REPO = "Doublevil/JmdictFurigana"
+  WORDNET_REPO = "globalwordnet/english-wordnet"
+  JLPT_VOCAB_BASE_URL = "https://raw.githubusercontent.com/stephenmk/yomitan-jlpt-vocab/refs/heads/main/original_data/"
+  LEEDS_FREQ_URL = "https://web.archive.org/web/20230924010025id_/http://corpus.leeds.ac.uk/frqc/internet-jp.num"
+  # Pitch accents from Kanjium (https://github.com/mifunetoshiro/kanjium, CC BY-SA 4.0), pinned to the
+  # last commit that changed the file (2024-06-16). Kanjium asks for this attribution: "The pitch accent
+  # notation, verb particle data, phonetics, homonyms and other additions or modifications to EDICT,
+  # KANJIDIC or KRADFILE were provided by Uros O. through his free database."
+  KANJIUM_ACCENTS_URL = "https://raw.githubusercontent.com/mifunetoshiro/kanjium/685d4d723d6d20bf9beb169103aeac188eb067ad/data/source_files/raw/accents.txt"
+
+  # Kanji/kana forms carrying these JMdict tags are irregular, outdated or
+  # search-only spellings; they should not make a word show up under a kanji.
+  IGNORED_FORM_TAGS = %w[iK oK sK ik ok sk].freeze
+
+  KANJI_RE = /[\p{Han}々〆ヶ]/
+
+  # Meanings are { language => values } so translations can be added next to English.
+  LANGUAGE = "en"
+
+  # ---------------------------------------------------------------------------
+  # 2200 Kanji Frequency List
+  # ---------------------------------------------------------------------------
+  # Source of `kanji[c].rank.general`:
+  #
+  #   Patrick Kandrac, "2200 Kanji Frequency List" (2200 KFL), version 1.3.
+  #   https://www.researchgate.net/publication/416718808_2200_Kanji_Frequency_List
+  #
+  #   "This is the updated version of 2242 KANJI FREQUENCY LIST 1.2, from which
+  #   42 kanji were removed due their absence in five or more frequency data
+  #   sources. The number of sources has significantly increased, from seven in
+  #   the 1.2 version to as many as fourteen in this version, including Netflix
+  #   subtitles data, novels, and many more. The file contains seven worksheets,
+  #   so reading the INFO worksheet first is recommended."
+  #
+  # The list aggregates 14 kanji frequency databases (Bunkachō, KANJIDIC2,
+  # Google, Netflix subtitles, drama subtitles, novels, Wikipedia, Mainichi
+  # newspaper, ...). In the ORDER worksheet, column FORM holds the kanji, the
+  # next 14 columns (Bunkacho ... Tokuhiro) hold its rank in each source (the
+  # INFO sheet calls this "frequency number", FN; 1 = most frequent), and AVG is
+  # the average of those 14 ranks (e.g. 人 = 5.29). The author's row order
+  # follows AVG only roughly (~80 kanji are placed out of strict AVG order). We
+  # use the row order as the rank (1 = first row) and keep AVG as `kfl_avg_rank`.
+  #
+  # The spreadsheet must be downloaded by hand from ResearchGate (login required)
+  # and is not redistributed here; see kanjiman/README.md.
+  module KanjiFrequencyList
+    DEFAULT_PATH = File.join(INPUT_DIR, "2200KFL1.3.xlsx")
+    SHEET = "ORDER"
+
+    module_function
+
+    # => { "人" => { rank: 1, avg: 5.29 }, "一" => { rank: 2, avg: ... }, ... }
+    def entries(path)
+      sheet = Roo::Excelx.new(path).sheet(SHEET)
+      header = sheet.row(1)
+      form = header.index("FORM") or raise "#{path}: no FORM column in #{SHEET}"
+      avg = header.index("AVG") or raise "#{path}: no AVG column in #{SHEET}"
+
+      (2..sheet.last_row)
+        .map { |i| sheet.row(i) }
+        .select { |row| row[form].to_s.match?(/\A#{KANJI_RE}\z/o) && row[avg].is_a?(Numeric) }
+        .each_with_index
+        .to_h { |row, i| [row[form], { rank: i + 1, avg: row[avg].to_f.round(2) }] }
+    end
+  end
+
+  # ---------------------------------------------------------------------------
+  # WordNet
+  # ---------------------------------------------------------------------------
+  # Open English WordNet (https://github.com/globalwordnet/english-wordnet,
+  # CC BY 4.0), read from its WN-LMF XML release. Used for lemmatizing English
+  # glosses and for synonyms: words sharing a synset (salary, wage, pay, ...).
+  class WordNet
+    # Only a lemma's most common senses count, to keep rare senses from making
+    # unrelated words look synonymous.
+    SENSES_PER_LEMMA = 2
+    SUFFIX_RULES = [
+      [/ies\z/, "y"], [/(ss|sh|ch|x|z)es\z/, '\1'], [/s\z/, ""],
+      [/ied\z/, "y"], [/(\w)\1ed\z/, '\1'], [/ed\z/, ""], [/ed\z/, "e"],
+      [/(\w)\1ing\z/, '\1'], [/ing\z/, ""], [/ing\z/, "e"]
+    ].freeze
+
+    def initialize(path)
+      @synsets = Hash.new { |h, k| h[k] = [] } # lemma => synset ids, most common senses first
+      @forms = {} # irregular inflection => lemma
+      entry_lemma = {}
+      members = {}
+      entry = nil
+
+      Zlib::GzipReader.open(path) do |gz|
+        gz.each_line do |line|
+          if (m = line.match(/<LexicalEntry id="([^"]+)"/))
+            entry = { id: m[1], senses: [] }
+          elsif entry && (m = line.match(/<Lemma writtenForm="([^"]+)"/))
+            entry[:lemma] = m[1].gsub("&apos;", "'").downcase
+          elsif entry && (m = line.match(/<Form writtenForm="([^"]+)"/))
+            @forms[m[1].downcase] ||= entry[:lemma]
+          elsif entry && (m = line.match(/<Sense id="[^"]+"[^>]*synset="([^"]+)"/))
+            entry[:senses] << m[1]
+          elsif entry && line.include?("</LexicalEntry>")
+            entry_lemma[entry[:id]] = entry[:lemma]
+            @synsets[entry[:lemma]].concat(entry[:senses].first(SENSES_PER_LEMMA))
+            entry = nil
+          elsif (m = line.match(/<Synset id="([^"]+)"[^>]*members="([^"]+)"/))
+            members[m[1]] = m[2].split
+          end
+        end
+      end
+
+      @members = members.transform_values { |ids| ids.map { |id| entry_lemma[id] } }
+      @lemma_cache = {}
+      @synonym_cache = {}
+    end
+
+    # Possible dictionary forms of a word: "wages" => {"wage"}, "eating" => {"eating", "eat"}.
+    def lemmas(word)
+      @lemma_cache[word] ||= begin
+        found = Set.new
+        found << word if @synsets.key?(word)
+        found << @forms[word] if @forms[word]
+        SUFFIX_RULES.each do |pattern, replacement|
+          candidate = word.sub(pattern, replacement)
+          found << candidate if candidate != word && @synsets.key?(candidate)
+        end
+        found.empty? ? Set[word] : found
+      end
+    end
+
+    def synonyms(lemma)
+      @synonym_cache[lemma] ||= @synsets[lemma].flat_map { |s| @members[s] }.to_set
+    end
+  end
+
+  # ---------------------------------------------------------------------------
+  # Kanji meaning order
+  # ---------------------------------------------------------------------------
+  # Reorders a kanji's English meanings so the first one helps a learner take
+  # its compounds apart instead of restating one of them. KANJIDIC lists 給 as
+  # "salary, wage, gift, allow, grant, bestow on"; but 給料 and 給与 mean
+  # "salary", so showing 給 = salary next to 給料 = salary teaches nothing.
+  # Leading with "grant" lets 給 (grant) + 料 (fee) = salary make sense.
+  #
+  # Each meaning is scored against the kanji's most useful compounds (the
+  # first TOP_COMPOUNDS in the kanji's word order, weighted by position):
+  #
+  # - collision: the compound's headline gloss (first glosses of its first
+  #   sense) is the meaning itself or a WordNet synonym of it (給料 "salary").
+  #   It does not count when another kanji of the compound shares the meaning
+  #   (希望 "hope": 望 also means hope) or the rest is only a category or
+  #   honorific suffix (女性, 神様, 薬品).
+  # - support: the meaning or a synonym appears inside any of the compound's
+  #   glosses (月給 "monthly salary"): the meaning is a productive sense.
+  #
+  # Same-word matches count fully, synonym matches half. A meaning is
+  # "confusing" when its collisions clearly outweigh its support. Only when the
+  # first meaning is confusing does a different meaning take the lead: the
+  # clearest well-supported one that is not merely a synonym of it (犯 "crime"
+  # is not replaced by "offense"). Otherwise KANJIDIC's order, which usually
+  # starts with the core sense, is kept, with confusing meanings moved last.
+  class MeaningRanker
+    TOP_COMPOUNDS = 40
+    HEADLINE_GLOSSES = 2
+    COLLISION_PENALTY = 2.0
+    MIN_COLLISION = 1.0
+    MIN_SUPPORT = 0.75
+    SYNONYM_STRENGTH = 0.5
+    AFFIXES = %w[様 性 的 品 物 者].to_set
+    STOPWORDS = %w[a an the to of in on for and or be with by at as from into one's oneself something someone].to_set
+
+    Score = Struct.new(:meaning, :index, :exact, :synonyms, :support, :collision, :collisions, keyword_init: true) do
+      def net = support - (COLLISION_PENALTY * collision)
+      def confusing? = net.negative? && collision >= MIN_COLLISION
+    end
+
+    def initialize(wordnet, kanji_meanings)
+      @wordnet = wordnet
+      @kanji_meanings = kanji_meanings # { "料" => ["fee", "materials"], ... }
+      @phrase_cache = {}
+      @token_cache = {}
+    end
+
+    # compounds: [[spelling, [[gloss, ...] per sense]], ...] most useful first.
+    # Returns [ordered meanings, scores].
+    def rank(kanji, meanings, compounds)
+      return [meanings, []] if meanings.size < 2
+
+      compounds = compounds.select { |spelling, _| spelling.scan(KANJI_RE).size >= 2 }.first(TOP_COMPOUNDS)
+      scores = meanings.each_with_index.map { |meaning, index| score(kanji, meaning, index, compounds) }
+
+      clear, confusing = scores.partition { |s| !s.confusing? }
+      lead = scores.first
+      if lead.confusing?
+        replacement = clear.select { |s| s.support >= MIN_SUPPORT && !related?(s, lead) }.max_by { |s| [s.net, -s.index] }
+        lead = replacement if replacement
+      end
+
+      [([lead] + (clear - [lead]) + (confusing - [lead])).map(&:meaning), scores]
+    end
+
+    private
+
+    def score(kanji, meaning, index, compounds)
+      exact = phrase_lemmas(meaning)
+      synonyms = exact.flat_map { |l| @wordnet.synonyms(l).to_a }.to_set - exact
+      s = Score.new(meaning: meaning, index: index, exact: exact, synonyms: synonyms, support: 0.0, collision: 0.0, collisions: [])
+
+      compounds.each_with_index do |(spelling, senses), position|
+        weight = 1.0 / (1 + (0.25 * position))
+        headline = senses.first.first(HEADLINE_GLOSSES).map { |g| phrase_lemmas(g) }.reduce(Set.new, :|)
+        hit = strength(s, headline)
+
+        if hit.positive? && !restated_by_other_kanji?(kanji, spelling, s)
+          s.collision += weight * hit
+          s.collisions << spelling
+        else
+          hit = senses.flatten.map { |g| strength(s, token_lemmas(g)) }.max.to_f
+          s.support += weight * hit
+        end
+      end
+      s
+    end
+
+    def restated_by_other_kanji?(kanji, spelling, score)
+      others = spelling.scan(KANJI_RE).uniq - [kanji]
+      others.all? { |c| AFFIXES.include?(c) } ||
+        others.any? { |c| @kanji_meanings.fetch(c, []).any? { |m| strength(score, phrase_lemmas(m)).positive? } }
+    end
+
+    # 1.0 for the same word, SYNONYM_STRENGTH for a WordNet synonym, else 0.
+    def strength(score, candidates)
+      return 1.0 if score.exact.intersect?(candidates)
+      return SYNONYM_STRENGTH if score.synonyms.intersect?(candidates)
+
+      0.0
+    end
+
+    # Same word or WordNet synonyms: swapping one for the other would not help.
+    def related?(a, b)
+      a.exact.intersect?(b.exact | b.synonyms) || b.exact.intersect?(a.synonyms)
+    end
+
+    def normalize(text)
+      text.downcase.gsub(/\([^)]*\)/, " ").gsub(/[^a-z' -]/, " ").squeeze(" ").strip.sub(/\A(to|a|an|the) /, "")
+    end
+
+    # A whole gloss as lemmas: "wages" => {"wage"}; phrases stay whole, plus
+    # their head without a trailing particle ("bestow on" => "bestow").
+    def phrase_lemmas(text)
+      @phrase_cache[text] ||= begin
+        phrase = normalize(text)
+        words = phrase.split
+        if words.size == 1 then @wordnet.lemmas(words.first)
+        elsif words.size > 1 && STOPWORDS.include?(words.last) then Set[phrase] | @wordnet.lemmas(words[0...-1].join(" "))
+        else Set[phrase]
+        end
+      end
+    end
+
+    # Every content word of a gloss as lemmas, plus the whole gloss.
+    def token_lemmas(text)
+      @token_cache[text] ||= begin
+        phrase = normalize(text)
+        phrase.split.reject { |w| STOPWORDS.include?(w) }.map { |w| @wordnet.lemmas(w) }.reduce(Set[phrase], :|)
+      end
+    end
+  end
+
+  # ---------------------------------------------------------------------------
+  # Download
+  # ---------------------------------------------------------------------------
+  module Download
+    module_function
+
+    def run(force: false)
+      FileUtils.mkdir_p(DOWNLOAD_DIR)
+
+      simplified = latest_release_assets(JMDICT_SIMPLIFIED_REPO)
+      # jmdict-examples-eng is the full English JMdict plus Tatoeba example sentences.
+      %w[jmdict-examples-eng kanjidic2-en kradfile].each do |prefix|
+        asset = simplified.find { |a| a["name"].match?(/\A#{prefix}-\d.*\.json\.tgz\z/) }
+        raise "No #{prefix} asset in #{JMDICT_SIMPLIFIED_REPO} latest release" unless asset
+
+        fetch_tgz_json(asset["browser_download_url"], File.join(DOWNLOAD_DIR, "#{prefix}.json"), force: force)
+      end
+
+      furigana = latest_release_assets(JMDICT_FURIGANA_REPO).find { |a| a["name"] == "JmdictFurigana.json.tar.gz" }
+      raise "No JmdictFurigana.json.tar.gz asset" unless furigana
+
+      fetch_tgz_json(furigana["browser_download_url"], File.join(DOWNLOAD_DIR, "JmdictFurigana.json"), force: force)
+
+      wordnet = latest_release_assets(WORDNET_REPO).find { |a| a["name"].match?(/\Aenglish-wordnet-\d{4}\.xml\.gz\z/) }
+      raise "No english-wordnet-YYYY.xml.gz asset in #{WORDNET_REPO} latest release" unless wordnet
+
+      fetch(wordnet["browser_download_url"], File.join(DOWNLOAD_DIR, "english-wordnet.xml.gz"), force: force)
+
+      (1..5).each do |n|
+        fetch(JLPT_VOCAB_BASE_URL + "n#{n}.csv", File.join(DOWNLOAD_DIR, "jlpt-vocab", "n#{n}.csv"), force: force)
+      end
+
+      fetch(LEEDS_FREQ_URL, File.join(DOWNLOAD_DIR, "internet-jp.num"), force: force)
+      fetch(KANJIUM_ACCENTS_URL, File.join(DOWNLOAD_DIR, "kanjium-accents.txt"), force: force)
+    end
+
+    def latest_release_assets(repo)
+      JSON.parse(http_get("https://api.github.com/repos/#{repo}/releases/latest"))["assets"]
+    end
+
+    def fetch(url, dest, force:)
+      return log("skip   #{rel(dest)} (exists)") if File.exist?(dest) && !force
+
+      log("fetch  #{url}")
+      FileUtils.mkdir_p(File.dirname(dest))
+      File.binwrite("#{dest}.part", http_get(url))
+      File.rename("#{dest}.part", dest)
+    end
+
+    # Downloads a .tar.gz holding a single JSON file and stores that file at +dest+.
+    def fetch_tgz_json(url, dest, force:)
+      return log("skip   #{rel(dest)} (exists)") if File.exist?(dest) && !force
+
+      log("fetch  #{url}")
+      archive = http_get(url)
+      Gem::Package::TarReader.new(Zlib::GzipReader.new(StringIO.new(archive))) do |tar|
+        entry = tar.find { |e| e.file? && e.full_name.end_with?(".json") }
+        raise "No JSON file inside #{url}" unless entry
+
+        File.binwrite("#{dest}.part", entry.read)
+        File.rename("#{dest}.part", dest)
+      end
+    end
+
+    def http_get(url, redirects: 5)
+      uri = URI(url)
+      response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", read_timeout: 300) do |http|
+        request = Net::HTTP::Get.new(uri)
+        request["User-Agent"] = "kanjiman-data-script"
+        http.request(request)
+      end
+
+      case response
+      when Net::HTTPSuccess then response.body
+      when Net::HTTPRedirection
+        raise "Too many redirects for #{url}" if redirects.zero?
+
+        http_get(URI.join(url, response["location"]).to_s, redirects: redirects - 1)
+      else
+        raise "GET #{url} failed: #{response.code} #{response.message}"
+      end
+    end
+
+    def rel(path) = path.delete_prefix("#{REPO_ROOT}/")
+
+    def log(msg) = warn(msg)
+  end
+
+  # ---------------------------------------------------------------------------
+  # Build
+  # ---------------------------------------------------------------------------
+  class Build
+    def initialize(common_only: false, pretty: false, output: File.join(DIST_DIR, "kanjiman.json.zst"),
+                   ranker: KanjiFrequencyList::DEFAULT_PATH)
+      @common_only = common_only
+      @pretty = pretty
+      @output = output
+      @ranker = ranker
+      @sources = {}
+    end
+
+    def run
+      words = build_words
+      kanji = build_kanji
+      link_words_to_kanji(kanji, words)
+      order_meanings(kanji, words)
+      add_phonetic_families(kanji)
+
+      document = {
+        meta: {
+          generated_at: Time.now.utc.iso8601,
+          languages: [LANGUAGE],
+          sources: @sources,
+          kanji_count: kanji.size,
+          word_count: words.size
+        },
+        kanji: kanji.sort_by { |literal, entry| [*kanji_sort_key(entry), literal] }
+                    .to_h { |literal, entry| [literal, export_kanji(entry, words)] },
+        words: export_words(words)
+      }
+      FileUtils.mkdir_p(File.dirname(@output))
+      json = @pretty ? JSON.pretty_generate(document) : JSON.generate(document)
+      is_compressed = @output.end_with?(".zst")
+      content = is_compressed ? Zstd.compress(json, level: ZSTD_LEVEL) : json
+      File.binwrite(@output, content)
+      log("wrote  #{@output} (#{kanji.size} kanji, #{words.size} words, #{File.size(@output) / 1024 / 1024} MB)")
+    end
+
+    private
+
+    # -- Kanji ----------------------------------------------------------------
+
+    def build_kanji
+      log("parse  kanjidic2")
+      kanjidic = read_json("kanjidic2-en.json")
+      components = read_json("kradfile.json")["kanji"]
+      jlpt = deck_levels("n") # Tanos-based new JLPT levels kept in this repo
+      grade = deck_levels("g")
+      wanikani = deck_levels("w")
+      kfl = kanji_frequency_list
+      ranks = custom_kanji_ranks
+      variants = variant_index(kanjidic["characters"])
+      log("parse  stroke data")
+
+      kanjidic["characters"].each_with_object({}) do |char, result|
+        literal = char["literal"]
+        groups = char.dig("readingMeaning", "groups") || []
+        readings = groups.flat_map { |g| g["readings"] }
+        misc = char["misc"]
+        writing = writing_data(literal)
+
+        result[literal] = {
+          on: readings.select { |r| r["type"] == "ja_on" }.map { |r| r["value"] },
+          kun: readings.select { |r| r["type"] == "ja_kun" }.map { |r| r["value"] },
+          nanori: char.dig("readingMeaning", "nanori") || [],
+          meanings: groups.flat_map { |g| g["meanings"] }.select { |m| m["lang"] == "en" }.map { |m| m["value"] },
+          stroke_count: misc["strokeCounts"].first,
+          strokes: writing&.fetch("strokes"),
+          radical: char["radicals"].find { |r| r["type"] == "classical" }&.fetch("value"),
+          components: components[literal] || [],
+          parts: writing&.fetch("radicals", nil)&.map { |r| r["radical"] }&.uniq,
+          variants: variants[literal]&.sort,
+          level: {
+            jlpt: jlpt[literal] && "N#{jlpt[literal]}",
+            jlpt_old: misc["jlptLevel"],
+            grade: grade[literal] || misc["grade"],
+            wanikani: wanikani[literal]
+          }.compact,
+          rank: {
+            newspaper: misc["frequency"],
+            general: kfl.dig(literal, :rank),
+            **ranks.transform_values { |r| r[literal] }
+          }.compact,
+          kfl_avg_rank: kfl.dig(literal, :avg),
+          words: []
+        }
+      end
+    end
+
+    # Stroke paths (KanjiVG, 109x109 viewBox) and parts from this repo's data/characters/<kanji>.json.
+    def writing_data(literal)
+      path = File.join(CHARACTERS_DIR, "#{literal}.json")
+      JSON.parse(File.read(path)) if File.exist?(path)
+    end
+
+    # KANJIDIC2 lists variants as codes (jis208 "1-52-02", ucs "56fd", ...);
+    # resolve them through every character's own codepoints, both directions.
+    def variant_index(characters)
+      by_code = {}
+      characters.each do |char|
+        char["codepoints"].each { |cp| by_code[[cp["type"], cp["value"]]] = char["literal"] }
+      end
+
+      index = Hash.new { |h, k| h[k] = Set.new }
+      characters.each do |char|
+        char["misc"]["variants"].each do |variant|
+          other = variant["type"] == "ucs" ? [variant["value"].hex].pack("U") : by_code[[variant["type"], variant["value"]]]
+          next if other.nil? || other == char["literal"]
+
+          index[char["literal"]] << other
+          index[other] << char["literal"]
+        end
+      end
+      index.transform_values(&:to_a)
+    end
+
+    # letter_decks/<prefix><level>.csv => { "給" => level }
+    def deck_levels(prefix)
+      Dir.glob(File.join(LETTER_DECKS_DIR, "#{prefix}*.csv")).each_with_object({}) do |path, map|
+        level = File.basename(path, ".csv").delete_prefix(prefix)
+        next unless level.match?(/\A\d+\z/)
+
+        File.foreach(path, chomp: true) { |line| map[line.strip] ||= level.to_i unless line.strip.empty? }
+      end
+    end
+
+    # rank.general and kfl_avg_rank come from the 2200 Kanji Frequency List (see KanjiFrequencyList).
+    def kanji_frequency_list
+      unless File.exist?(@ranker)
+        log("warn   #{@ranker} not found; rank.general will be missing (see kanjiman/README.md)")
+        return {}
+      end
+
+      log("parse  #{File.basename(@ranker)}")
+      KanjiFrequencyList.entries(@ranker)
+    end
+
+    # input/kanji_ranks/<name>.txt: one kanji per line in rank order, or "kanji,rank".
+    def custom_kanji_ranks
+      Dir.glob(File.join(INPUT_DIR, "kanji_ranks", "*.{txt,csv}")).to_h do |path|
+        ranks = {}
+        File.readlines(path, chomp: true).reject { |l| l.strip.empty? || l.start_with?("#") }.each_with_index do |line, i|
+          char, rank = line.split(",", 2).map(&:strip)
+          ranks[char] = rank ? Integer(rank) : i + 1
+        end
+        [File.basename(path, ".*").to_sym, ranks]
+      end
+    end
+
+    # -- Meaning order --------------------------------------------------------
+
+    def order_meanings(kanji, words)
+      log("parse  wordnet")
+      wordnet = WordNet.new(download_path("english-wordnet.xml.gz"))
+      ranker = MeaningRanker.new(wordnet, kanji.transform_values { |e| e[:meanings] })
+      overrides = meaning_overrides
+      log("rank   kanji meanings")
+
+      report = []
+      kanji.each do |literal, entry|
+        compounds = entry[:words].map { |id| [words[id][:spellings].first, words[id][:senses].map { |s| s[:gloss] }] }
+        ordered, scores = ranker.rank(literal, entry[:meanings], compounds)
+        if (preferred = overrides[literal])
+          ordered = preferred + (ordered - preferred)
+        end
+        next if ordered == entry[:meanings]
+
+        demoted = scores.select(&:confusing?).map { |s| "#{s.meaning} (#{s.collisions.first(3).join(" ")})" }
+        report << [literal, entry[:level][:jlpt], entry[:meanings].join(", "), ordered.join(", "),
+                   overrides.key?(literal) ? "override" : demoted.join("; ")]
+        entry[:meanings] = ordered
+      end
+
+      path = File.join(File.dirname(@output), "meaning-changes.tsv")
+      File.write(path, ([%w[kanji jlpt kanjidic_order new_order reason]] + report).map { |r| r.map(&:to_s).join("\t") }.join("\n") + "\n")
+      log("wrote  #{path} (#{report.count { |r| r[2].split(", ").first != r[3].split(", ").first }} kanji got a new first meaning)")
+    end
+
+    # input/meaning_overrides.tsv: "給<TAB>grant, gift" puts those meanings first, in that order.
+    def meaning_overrides
+      path = File.join(INPUT_DIR, "meaning_overrides.tsv")
+      return {} unless File.exist?(path)
+
+      File.foreach(path, chomp: true).each_with_object({}) do |line, map|
+        next if line.strip.empty? || line.start_with?("#")
+
+        literal, meanings = line.split("\t", 2)
+        map[literal.strip] = meanings.to_s.split(",").map(&:strip).reject(&:empty?)
+      end
+    end
+
+    # -- Phonetic families ----------------------------------------------------
+
+    # Most kanji are a meaning part (usually the radical) plus a sound part
+    # shared with kanji read alike: 青 セイ -> 清 晴 請 精 静. A kanji joins the
+    # family of a part when that part is a kanji, is not its classical radical,
+    # and both share an on reading (ignoring voicing: ハク ~ バク).
+    def add_phonetic_families(kanji)
+      log("link   phonetic families")
+      families = Hash.new { |h, k| h[k] = { readings: Hash.new(0), members: [] } }
+
+      kanji.each do |literal, entry|
+        radical = entry[:radical] && [0x2F00 + entry[:radical] - 1].pack("U").unicode_normalize(:nfkc)
+        (entry[:parts] || []).each do |part|
+          next if part == literal || part == radical || !kanji[part]
+
+          shared = (unvoiced(entry[:on]) & unvoiced(kanji[part][:on])).first or next
+          family = families[part]
+          family[:readings][kanji[part][:on].find { |r| unvoiced([r]).include?(shared) }] += 1
+          family[:members] << literal
+        end
+      end
+
+      families.each do |part, family|
+        members = [part] + family[:members].uniq.sort_by { |c| kanji_sort_key(kanji[c]) }
+        next if members.size < 3 # the part plus at least two kanji sharing its sound
+
+        members.each do |member|
+          current = kanji[member][:phonetic]
+          next if current && current[:family].size >= members.size
+
+          reading = family[:readings].max_by { |_, n| n }.first # the sound most members share
+          kanji[member][:phonetic] = { component: part, reading: reading, family: members }
+        end
+      end
+    end
+
+    def unvoiced(readings)
+      readings.map { |r| r.unicode_normalize(:nfd).delete("゙゚").unicode_normalize(:nfc) }
+    end
+
+    # 2200 KFL order (人, 一, 大, ...), then KANJIDIC newspaper frequency for kanji outside that list,
+    # then stroke count.
+    def kanji_sort_key(entry)
+      [entry[:rank][:general] || Float::INFINITY, entry[:rank][:newspaper] || Float::INFINITY,
+       entry[:stroke_count] || Float::INFINITY]
+    end
+
+    # -- Words ----------------------------------------------------------------
+
+    def build_words
+      log("parse  furigana")
+      furigana = furigana_index
+      log("parse  jlpt vocab")
+      jlpt = jlpt_vocab
+      log("parse  leeds frequencies")
+      leeds = leeds_ranks
+      log("parse  pitch accents")
+      accents = pitch_accents
+      tags = word_tags
+      log("parse  jmdict")
+      jmdict = read_json("jmdict-examples-eng.json")
+
+      jmdict["words"].each_with_object({}) do |word, result|
+        kanji_forms = word["kanji"].reject { |k| (k["tags"] & IGNORED_FORM_TAGS).any? }
+        next if kanji_forms.empty? # kana-only words never contain a kanji
+
+        common = word["kanji"].any? { |k| k["common"] } || word["kana"].any? { |k| k["common"] }
+        next if @common_only && !common
+
+        id = word["id"]
+        kana_forms = word["kana"].reject { |k| (k["tags"] & IGNORED_FORM_TAGS).any? }
+        kana_forms = word["kana"] if kana_forms.empty?
+        primary = kanji_forms.first["text"]
+        spellings = kanji_forms.map { |k| k["text"] }
+
+        result[id] = {
+          id: id,
+          spellings: spellings,
+          kana: kana_forms.map { |k| k["text"] },
+          furigana: furigana["#{primary}|#{reading_for(primary, kana_forms)}"],
+          senses: word["sense"].map do |sense|
+            {
+              pos: sense["partOfSpeech"],
+              gloss: sense["gloss"].map { |g| g["text"] },
+              misc: sense["misc"],
+              info: sense["info"],
+              examples: (sense["examples"] || []).filter_map { |e| example(e) }
+            }
+          end,
+          common: common,
+          jlpt: jlpt[id],
+          rank: spellings.filter_map { |t| leeds[t] }.min,
+          # Per reading, since readings of one entry can differ (端: はし 0, はな 1).
+          accent: kana_forms.to_h { |k| [k["text"], spellings.lazy.filter_map { |t| accents["#{t}|#{k["text"]}"] }.first] }.compact,
+          tags: (spellings.flat_map { |t| tags[t] } + tags[id]).uniq
+        }
+      end
+    end
+
+    def example(example)
+      sentences = example["sentences"].to_h { |s| [s["lang"], s["text"]] }
+      return unless sentences["jpn"]
+
+      { ja: sentences["jpn"], translation: { LANGUAGE => sentences["eng"] }.compact }
+    end
+
+    # First kana reading that applies to the given kanji spelling.
+    def reading_for(kanji_text, kana_forms)
+      kana_forms.find { |k| k["appliesToKanji"].include?("*") || k["appliesToKanji"].include?(kanji_text) }&.fetch("text") ||
+        kana_forms.first["text"]
+    end
+
+    # "給料|きゅうりょう" => [{t: "給", r: "きゅう"}, {t: "料", r: "りょう"}]
+    def furigana_index
+      read_json("JmdictFurigana.json").to_h do |entry|
+        parts = entry["furigana"].map { |f| { t: f["ruby"], r: f["rt"] }.compact }
+        ["#{entry["text"]}|#{entry["reading"]}", parts]
+      end
+    end
+
+    # JMdict id => JLPT level (Integer). A word listed in several levels keeps the easiest.
+    def jlpt_vocab
+      (1..5).each_with_object({}) do |n, map|
+        # Only the first column (jmdict_seq) is needed and it is never quoted.
+        File.foreach(download_path("jlpt-vocab", "n#{n}.csv"), chomp: true).drop(1).each do |line|
+          id = line.split(",", 2).first
+          map[id] = n if id&.match?(/\A\d+\z/)
+        end
+      end
+    end
+
+    # "箸|はし" => [1]: where the pitch drops (0 = flat, n = after the n-th mora), possibly several.
+    # A few lines give accents per part of speech ("(副)1,(形動)0"); only the numbers are kept.
+    def pitch_accents
+      File.foreach(download_path("kanjium-accents.txt"), chomp: true).each_with_object({}) do |line, map|
+        spelling, reading, accents = line.split("\t")
+        next unless accents
+
+        numbers = accents.gsub(/\([^)]*\)/, "").split(",").grep(/\A\d+\z/).map(&:to_i).uniq
+        map["#{spelling}|#{reading}"] = numbers unless numbers.empty?
+      end
+    end
+
+    # Lemma => rank in the Leeds internet corpus (1 = most frequent).
+    def leeds_ranks
+      File.foreach(download_path("internet-jp.num"), chomp: true).each_with_object({}) do |line, map|
+        rank, _freq, lemma = line.split(" ")
+        map[lemma] ||= rank.to_i if lemma && rank.match?(/\A\d+\z/)
+      end
+    end
+
+    # input/word_tags/<tag>.txt: one JMdict id or kanji spelling per line.
+    def word_tags
+      tags = Hash.new { |h, k| h[k] = [] }
+      Dir.glob(File.join(INPUT_DIR, "word_tags", "*.{txt,csv}")).sort.each do |path|
+        tag = File.basename(path, ".*")
+        File.foreach(path, chomp: true) do |line|
+          key = line.split(",", 2).first.to_s.strip
+          tags[key] << tag unless key.empty? || key.start_with?("#")
+        end
+      end
+      tags
+    end
+
+    # -- Linking --------------------------------------------------------------
+
+    def link_words_to_kanji(kanji, words)
+      log("link   words to kanji")
+      words.each do |id, word|
+        word[:spellings].join.scan(KANJI_RE).uniq.each { |c| kanji[c]&.fetch(:words)&.push(id) }
+      end
+
+      kanji.each_value { |entry| entry[:words].sort_by! { |id| word_sort_key(words[id]) } }
+    end
+
+    # Most useful words first: common, then easier JLPT level, then corpus frequency, then shorter.
+    def word_sort_key(word)
+      [
+        word[:common] ? 0 : 1,
+        -(word[:jlpt] || 0),
+        word[:rank] || Float::INFINITY,
+        word[:spellings].first.length
+      ]
+    end
+
+    # -- Export ---------------------------------------------------------------
+
+    def export_kanji(entry, words)
+      entry.merge(
+        meanings: { LANGUAGE => entry[:meanings] },
+        # Words are keyed by spelling; homographs (生物 せいぶつ / なまもの) share one key.
+        words: entry[:words].map { |id| words[id][:spellings].first }.uniq
+      ).compact
+    end
+
+    # { spelling => [entry, ...] }, entries for the same spelling most useful first.
+    def export_words(words)
+      words.values.sort_by { |w| word_sort_key(w) }.each_with_object({}) do |word, result|
+        (result[word[:spellings].first] ||= []) << {
+          id: word[:id],
+          spellings: word[:spellings],
+          kana: word[:kana].map { |text| { text: text, accent: word[:accent][text] }.compact },
+          furigana: word[:furigana],
+          meanings: word[:senses].map do |sense|
+            {
+              pos: sense[:pos],
+              gloss: { LANGUAGE => sense[:gloss] },
+              misc: sense[:misc].empty? ? nil : sense[:misc],
+              info: sense[:info].empty? ? nil : sense[:info],
+              examples: sense[:examples].empty? ? nil : sense[:examples]
+            }.compact
+          end,
+          common: word[:common],
+          jlpt: word[:jlpt] && "N#{word[:jlpt]}",
+          rank: word[:rank],
+          tags: word[:tags].empty? ? nil : word[:tags]
+        }.compact
+      end
+    end
+
+    # -- Helpers --------------------------------------------------------------
+
+    def read_json(name)
+      data = JSON.parse(File.read(download_path(name), encoding: "bom|utf-8"))
+      @sources[name] = data.slice("version", "dictDate").compact if data.is_a?(Hash)
+      data
+    end
+
+    def download_path(*parts)
+      path = File.join(DOWNLOAD_DIR, *parts)
+      raise "Missing #{path}; run `ruby kanjiman/kanjiman.rb download` first" unless File.exist?(path)
+
+      path
+    end
+
+    def log(msg) = warn(msg)
+  end
+
+  # ---------------------------------------------------------------------------
+  # CLI
+  # ---------------------------------------------------------------------------
+  class CLI < Thor
+    def self.exit_on_failure? = true
+
+    package_name "kanjiman"
+    default_command :all
+
+    FORCE_OPTION = [:force, { type: :boolean, default: false, desc: "Re-download files that already exist" }].freeze
+    BUILD_OPTIONS = [
+      [:common_only, { type: :boolean, default: false, desc: "Only keep JMdict words marked as common" }],
+      [:pretty, { type: :boolean, default: false, desc: "Pretty-print the output JSON" }],
+      [:output, { type: :string, aliases: "-o", banner: "PATH",
+                  desc: "Output JSON file (default: kanjiman/dist/kanjiman.json.zst)" }],
+      [:ranker, { type: :string, banner: "PATH",
+                  desc: "Kanji ranker spreadsheet, source of rank.general (default: kanjiman/input/2200KFL1.3.xlsx)" }]
+    ].freeze
+
+    desc "download", "Fetch upstream sources into parser_data/kanjiman/"
+    method_option(*FORCE_OPTION)
+    def download
+      Download.run(force: options[:force])
+    end
+
+    desc "build", "Parse sources and write the JSON dataset"
+    BUILD_OPTIONS.each { |name, opts| method_option(name, **opts) }
+    def build
+      Build.new(**build_options).run
+    end
+
+    desc "all", "download, then build (default command)"
+    method_option(*FORCE_OPTION)
+    BUILD_OPTIONS.each { |name, opts| method_option(name, **opts) }
+    def all
+      build_options # validate before spending a minute downloading
+      download
+      build
+    end
+
+    private
+
+    def build_options
+      if options[:ranker] && !File.exist?(options[:ranker])
+        raise Thor::Error, "--ranker file not found: #{options[:ranker]}"
+      end
+
+      {
+        common_only: options[:common_only],
+        pretty: options[:pretty],
+        output: options[:output] ? File.expand_path(options[:output]) : File.join(DIST_DIR, "kanjiman.json.zst"),
+        ranker: options[:ranker] ? File.expand_path(options[:ranker]) : KanjiFrequencyList::DEFAULT_PATH
+      }
+    end
+  end
+end
+
+Kanjiman::CLI.start(ARGV) if $PROGRAM_NAME == __FILE__
