@@ -161,6 +161,45 @@ describe "the built dataset" do
     expect(missing).to be_empty, missing.join("\n")
   end
 
+  it "lists no sound twice in a reading, such as くるま and クルマ" do
+    wrong = @readings.reject do |reading|
+      sounds = reading["kana"].map { |kana| Kanjiman.to_hiragana(kana["text"]) }
+      sounds.uniq.size == sounds.size
+    end
+
+    expect(wrong).to be_empty, wrong.map { |word| describe_reading(word) }.join("\n")
+  end
+
+  it "reads no word in katakana that is also written in hiragana, unless it has katakana" do
+    words = @readings.select { |word| Kanjiman.without_katakana?(word["spelling"]) }
+    wrong = words.select do |word|
+      katakana = word["kana"].map { |kana| kana["text"] }
+        .reject { |text| Kanjiman.without_katakana?(text) }
+      katakana.any? { |text| word["spellings"].include?(Kanjiman.to_hiragana(text)) }
+    end
+
+    expect(wrong).to be_empty, wrong.map { |word| describe_reading(word) }.join("\n")
+  end
+
+  it "puts the reviewed readings first" do
+    path = File.join(Kanjiman::INPUT_DIR, "first_readings.csv")
+    wrong = CSV.read(path, headers: true).reject do |row|
+      first = @dataset["words"].dig(row["word"], "readings", 0)
+      first && first["jmdict_id"] == row["jmdict_id"] &&
+        first["kana"].first["text"] == row["reading"]
+    end
+
+    expect(wrong).to be_empty, wrong.join
+  end
+
+  it "gives no old kanji the strokes of its modern form" do
+    modern_forms = @dataset["kanji"].select do |literal, entry|
+      entry["strokes"] && literal.unicode_normalize(:nfc) != literal
+    end
+
+    expect(modern_forms.keys).to be_empty
+  end
+
   it "has every reviewed word at its level" do
     path = File.join(Kanjiman::INPUT_DIR, "word_levels.csv")
     wrong = CSV.read(path, headers: true).reject do |row|
@@ -239,7 +278,7 @@ describe "the built dataset" do
       words_with_variants.include?(word["spelling"])
     end
     wrong = checked_words.flat_map do |word|
-      forms = word["kana"].map { |kana| kana["text"] }
+      forms = word["kana"].map { |kana| kana["text"] } + word["spellings"]
       texts = example_ids(word).map { |id| @dataset["examples"][id.to_s]["ja"] }
       unrelated = texts.reject { |text| forms.any? { |form| text.include?(form) } }
       unrelated.map { |text| "#{word["spelling"]}: #{text}" }
