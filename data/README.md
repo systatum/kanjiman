@@ -18,6 +18,17 @@ A Ruby script that builds one JSON dataset of **kanji** (readings, meanings, lev
 
 If the default file is absent the build still works and prints a warning; kanji just won't have `rank.general` / `kfl_avg_rank`. A `--ranker` path that doesn't exist is an error.
 
+### Kanji-Dojo-Data
+
+The dataset started from a checkout of [Kanji-Dojo-Data](https://github.com/syt0r/Kanji-Dojo-Data). The build no longer needs it, since `download` gets the two folders that it uses (`letter_decks` and `characters`) at a pinned commit. To look at the whole repository again (~450 MB):
+
+```sh
+git clone https://github.com/syt0r/Kanji-Dojo-Data.git temp/Kanji-Dojo-Data
+git -C temp/Kanji-Dojo-Data checkout 7b9e42b6063138954efc4d0bec9aca24aa7e6402
+```
+
+`temp/` is not in git.
+
 ## Setup
 
 ```sh

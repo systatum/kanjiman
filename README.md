@@ -7,8 +7,7 @@ kanjiman/
 ├── data/              Ruby script that builds the dataset
 │   ├── input/         Kanji ranks, word tags and meaning overrides
 │   └── dist/          The finished dataset, kanjiman.json.zst
-├── parser_data/       Downloaded dictionary sources (not in git)
-└── temp/              Kanji-Dojo-Data checkout, the starting point (not in git)
+└── parser_data/       Downloaded dictionary sources (not in git)
 ```
 
 Setup, output format and design decisions are in [data/README.md](data/README.md).
