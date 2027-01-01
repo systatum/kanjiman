@@ -1,5 +1,6 @@
 import { fireEvent } from "@testing-library/react-native"
 import { Level, LevelSystem } from "@constants/levels"
+import { RegistryKey } from "@constants/registry"
 import type { LevelRecord } from "@constants/records/LevelRecord"
 import { repo } from "@db/repo"
 import { flush, renderScreens } from "@test/unit/tools/screen"
@@ -61,9 +62,12 @@ describe("ChooseLevelScreen", () => {
     await flush()
 
     expect(screen.getByText("Year 1")).toBeTruthy()
-    expect(repo.registry.set).toHaveBeenCalledWith("level_system", "school")
+    expect(repo.registry.set).toHaveBeenCalledWith(
+      RegistryKey.LEVEL_SYSTEM,
+      LevelSystem.SCHOOL,
+    )
     expect(repo.registry.set).not.toHaveBeenCalledWith(
-      "active_level",
+      RegistryKey.ACTIVE_LEVEL,
       expect.anything(),
     )
   })
@@ -75,7 +79,7 @@ describe("ChooseLevelScreen", () => {
     await flush()
 
     expect(repo.registry.set).toHaveBeenCalledWith(
-      "active_level",
+      RegistryKey.ACTIVE_LEVEL,
       Level.JLPT_N1,
     )
     expect(screen.getByText("JLPT N1")).toBeTruthy()

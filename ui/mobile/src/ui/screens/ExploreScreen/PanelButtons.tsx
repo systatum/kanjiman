@@ -7,13 +7,25 @@ import Icon, { type IconName } from "@ui/fragments/Icon"
 
 const ICON_SIZE = 26
 
-export const PanelName = {
-  PARTS: "parts",
-  STROKE_ORDER: "strokeOrder",
-  SOUND_FAMILY: "soundFamily",
+export const PanelKind = {
+  PARTS: 0,
+  STROKE_ORDER: 1,
+  SOUND_FAMILY: 2,
 } as const
 
-export type PanelName = (typeof PanelName)[keyof typeof PanelName]
+export type PanelKind = (typeof PanelKind)[keyof typeof PanelKind]
+
+const ICONS: Record<PanelKind, IconName> = {
+  [PanelKind.PARTS]: "parts",
+  [PanelKind.STROKE_ORDER]: "strokeOrder",
+  [PanelKind.SOUND_FAMILY]: "soundFamily",
+}
+
+const LABELS: Record<PanelKind, string> = {
+  [PanelKind.PARTS]: messages.explore.parts,
+  [PanelKind.STROKE_ORDER]: messages.explore.strokeOrder,
+  [PanelKind.SOUND_FAMILY]: messages.explore.soundFamily,
+}
 
 interface PanelButtonProps {
   icon: IconName
@@ -46,26 +58,26 @@ function PanelButton(props: PanelButtonProps): React.JSX.Element {
 
 interface Props {
   /** Lists the panels that the kanji has something to show in. */
-  names: PanelName[]
-  openName?: PanelName
-  onChange: (name?: PanelName) => void
+  panels: PanelKind[]
+  openPanel?: PanelKind
+  onChange: (panel?: PanelKind) => void
 }
 
 /** Opens one panel at a time. A second tap closes it. */
 function PanelButtons(props: Props): React.JSX.Element {
-  const { names, openName, onChange } = props
+  const { panels, openPanel, onChange } = props
   const { formatMessage } = useIntl()
   return (
     <View style={styles.buttons}>
-      {names.map((name) => {
-        const isOpen = name === openName
+      {panels.map((panel) => {
+        const isOpen = panel === openPanel
         return (
           <PanelButton
-            key={name}
-            icon={name}
-            label={formatMessage({ id: messages.explore[name] })}
+            key={panel}
+            icon={ICONS[panel]}
+            label={formatMessage({ id: LABELS[panel] })}
             isOpen={isOpen}
-            onPress={() => onChange(isOpen ? undefined : name)}
+            onPress={() => onChange(isOpen ? undefined : panel)}
           />
         )
       })}

@@ -39,7 +39,7 @@ function ChooseLevelScreen(props: Props): React.JSX.Element {
   }, [])
 
   const list = useQuery(
-    async () => (system ? loadLevels(system) : undefined),
+    async () => (system === undefined ? undefined : loadLevels(system)),
     [system],
   )
 
@@ -70,9 +70,9 @@ function ChooseLevelScreen(props: Props): React.JSX.Element {
       <AppText style={styles.title} accessibilityRole="header">
         {formatMessage({ id: messages.chooseLevel.title })}
       </AppText>
-      {system ? (
+      {system === undefined ? null : (
         <Tabs tabs={tabs} activeKey={system} onChange={changeSystem} />
-      ) : null}
+      )}
     </>
   )
 

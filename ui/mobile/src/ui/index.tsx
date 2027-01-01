@@ -9,9 +9,9 @@ import Router from "@ui/router"
 import { announceDictionaryUpdate } from "./dictionaryUpdates"
 
 const Startup = {
-  LOADING: "loading",
-  READY: "ready",
-  FAILED: "failed",
+  LOADING: 0,
+  READY: 1,
+  FAILED: 2,
 } as const
 
 type Startup = (typeof Startup)[keyof typeof Startup]

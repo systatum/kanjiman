@@ -16,8 +16,8 @@ import WordList from "./WordList"
 type Props = NativeStackScreenProps<RootStackParamList, "LevelDetails">
 
 const LevelTab = {
-  WORDS: "words",
-  KANJI: "kanji",
+  WORDS: 0,
+  KANJI: 1,
 } as const
 
 type LevelTab = (typeof LevelTab)[keyof typeof LevelTab]

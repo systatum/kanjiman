@@ -1,7 +1,7 @@
 /** Names the systems of levels. */
 export const LevelSystem = {
-  JLPT: "jlpt",
-  SCHOOL: "school",
+  JLPT: 0,
+  SCHOOL: 1,
 } as const
 
 export type LevelSystem = (typeof LevelSystem)[keyof typeof LevelSystem]

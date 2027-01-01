@@ -20,14 +20,14 @@ interface Props {
 function LevelRow(props: Props): React.JSX.Element {
   const { level, system, isActive, onPress } = props
   const { formatMessage } = useIntl()
-  styles.useVariants({ system })
+  // Leaves room for the longer names of the school years.
+  const isSchool = system === LevelSystem.SCHOOL
+  styles.useVariants({ isSchool })
 
   const kanjiCount = formatMessage(
     { id: messages.chooseLevel.kanjiCount },
     { count: level.kanjiCount },
   )
-  // Leaves room for the longer names of the school years.
-  const isSchool = system === LevelSystem.SCHOOL
   const sample = isSchool
     ? level.sampleKanji.slice(0, SCHOOL_SAMPLE_SIZE)
     : level.sampleKanji
@@ -61,18 +61,18 @@ const styles = StyleSheet.create((theme) => ({
     borderBottomWidth: 1,
     borderBottomColor: theme.colors.divider,
     variants: {
-      system: {
-        jlpt: { height: 95 },
-        school: { height: 75 },
+      isSchool: {
+        false: { height: 95 },
+        true: { height: 75 },
       },
     },
   },
   name: {
     color: theme.colors.text,
     variants: {
-      system: {
-        jlpt: { width: 72, ...theme.typeface("black", 26, "title") },
-        school: { width: 104, ...theme.typeface("black", 17, "title") },
+      isSchool: {
+        false: { width: 72, ...theme.typeface("black", 26, "title") },
+        true: { width: 104, ...theme.typeface("black", 17, "title") },
       },
     },
   },
@@ -83,9 +83,9 @@ const styles = StyleSheet.create((theme) => ({
     flex: 1,
     letterSpacing: 2,
     variants: {
-      system: {
-        jlpt: theme.typeface("study", 21, "sentence"),
-        school: theme.typeface("study", 19, "sentence"),
+      isSchool: {
+        false: theme.typeface("study", 21, "sentence"),
+        true: theme.typeface("study", 19, "sentence"),
       },
     },
   },

@@ -3,18 +3,18 @@ import { Pressable, View } from "react-native"
 import { StyleSheet } from "react-native-unistyles"
 import AppText from "@ui/fragments/AppText"
 
-export interface Tab<Key extends string> {
+export interface Tab<Key extends number> {
   key: Key
   label: string
 }
 
-interface Props<Key extends string> {
+interface Props<Key extends number> {
   tabs: Tab<Key>[]
   activeKey: Key
   onChange: (key: Key) => void
 }
 
-function Tabs<Key extends string>(props: Props<Key>): React.JSX.Element {
+function Tabs<Key extends number>(props: Props<Key>): React.JSX.Element {
   const { tabs, activeKey, onChange } = props
   return (
     <View style={styles.bar} accessibilityRole="tablist">

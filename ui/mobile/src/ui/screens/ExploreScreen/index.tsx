@@ -11,7 +11,7 @@ import ScreenHeader from "@ui/fragments/ScreenHeader"
 import type { RootStackParamList } from "@ui/router"
 import { useQuery } from "@ui/useQuery"
 import KanjiSummary from "./KanjiSummary"
-import PanelButtons, { PanelName } from "./PanelButtons"
+import PanelButtons, { PanelKind } from "./PanelButtons"
 import PartsPanel from "./PartsPanel"
 import ReadingGroup from "./ReadingGroup"
 import SoundFamilyPanel from "./SoundFamilyPanel"
@@ -42,16 +42,16 @@ async function loadKanji(kanjiId: number) {
 type Entry = NonNullable<Awaited<ReturnType<typeof loadKanji>>>
 
 /** Lists the panels that are not empty, in the order of their icons. */
-function findPanels({ parts, strokes, family }: Entry): PanelName[] {
-  const panels: PanelName[] = []
+function findPanels({ parts, strokes, family }: Entry): PanelKind[] {
+  const panels: PanelKind[] = []
   if (parts.length > 0) {
-    panels.push(PanelName.PARTS)
+    panels.push(PanelKind.PARTS)
   }
   if (strokes.length > 0) {
-    panels.push(PanelName.STROKE_ORDER)
+    panels.push(PanelKind.STROKE_ORDER)
   }
   if (family && family.members.length > 0) {
-    panels.push(PanelName.SOUND_FAMILY)
+    panels.push(PanelKind.SOUND_FAMILY)
   }
   return panels
 }
@@ -62,7 +62,7 @@ function ExploreScreen(props: Props): React.JSX.Element {
   const { formatMessage } = useIntl()
 
   // Stays open while the learner moves to another kanji.
-  const [panel, setPanel] = useState<PanelName>()
+  const [panel, setPanel] = useState<PanelKind>()
   const entry = useQuery(() => loadKanji(kanjiId), [kanjiId])
   const place = useQuery(
     async () =>
@@ -93,12 +93,12 @@ function ExploreScreen(props: Props): React.JSX.Element {
         <ScrollView key={entry.kanji.id} contentContainerStyle={styles.content}>
           <KanjiSummary kanji={entry.kanji}>
             <PanelButtons
-              names={findPanels(entry)}
-              openName={panel}
+              panels={findPanels(entry)}
+              openPanel={panel}
               onChange={setPanel}
             />
           </KanjiSummary>
-          {panel === PanelName.PARTS && entry.parts.length > 0 ? (
+          {panel === PanelKind.PARTS && entry.parts.length > 0 ? (
             <PartsPanel
               kanjiId={entry.kanji.id}
               parts={entry.parts}
@@ -106,10 +106,10 @@ function ExploreScreen(props: Props): React.JSX.Element {
               onOpenWord={openWord}
             />
           ) : null}
-          {panel === PanelName.STROKE_ORDER && entry.strokes.length > 0 ? (
+          {panel === PanelKind.STROKE_ORDER && entry.strokes.length > 0 ? (
             <StrokeOrderPanel strokes={entry.strokes} />
           ) : null}
-          {panel === PanelName.SOUND_FAMILY && entry.family?.members.length ? (
+          {panel === PanelKind.SOUND_FAMILY && entry.family?.members.length ? (
             <SoundFamilyPanel family={entry.family} onOpenKanji={openKanji} />
           ) : null}
           {entry.groups.map((group, index) => (

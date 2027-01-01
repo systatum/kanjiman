@@ -15,6 +15,13 @@
       "when": 1798798977242,
       "tag": "0001_add_kanji_details",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798806448271,
+      "tag": "0002_use_integers",
+      "breakpoints": true
     }
   ]
 }

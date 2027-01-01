@@ -44,7 +44,7 @@ export type DatasetExample = Record<string, string>
 export const DATASET_VERSION = "2027-01-01T11:33:47Z"
 
 // Increase this when the app turns the same dataset into other rows than before.
-const ROWS_VERSION = 2
+const ROWS_VERSION = 3
 
 /** Names the rows that this version of the app needs. Others are replaced. */
 export const DICTIONARY_VERSION = `${DATASET_VERSION}/${ROWS_VERSION}`
