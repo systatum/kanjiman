@@ -447,6 +447,15 @@ describe Kanjiman::Build do
       expect { build_dataset }.to raise_error(/lists a sound twice/)
     end
 
+    it "puts a reviewed reading before the others" do
+      allow_any_instance_of(described_class).to receive(:first_reading_ids)
+        .and_return(Set["23"])
+      readings = build_dataset["words"].values.map { |word| word["readings"] }
+      reviewed = readings.find { |list| list.any? { |r| r["jmdict_id"] == "23" } }
+
+      expect(reviewed.map { |r| r["jmdict_id"] }).to eq(%w[23 21])
+    end
+
     it "stops when two entries share an ID" do
       stub_const("Kanjiman::ID_BYTES", 0)
 

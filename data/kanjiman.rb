@@ -1646,6 +1646,7 @@ module Kanjiman
 
     # Groups the dictionary entries by main spelling, since each one is a reading of it.
     def export_words(words)
+      first_ids = first_reading_ids
       sorted = words.values.sort_by { |word| word_sort_key(word) }
       exported = sorted.each_with_object({}) do |word, result|
         level = {
@@ -1678,6 +1679,10 @@ module Kanjiman
           tags: word[:tags].empty? ? nil : word[:tags]
         }.compact
       end
+      exported.each_value do |word|
+        first, others = word[:readings].partition { |r| first_ids.include?(r[:jmdict_id]) }
+        word[:readings] = first + others
+      end
       check_sounds(exported)
       exported
     end
@@ -1702,6 +1707,14 @@ module Kanjiman
           raise "#{spelling} lists a sound twice: #{sounds.join(", ")}"
         end
       end
+    end
+
+    # Reads which reading of a word comes first, where the order by use is not helpful.
+    def first_reading_ids
+      path = File.join(INPUT_DIR, "first_readings.csv")
+      return Set[] unless File.exist?(path)
+
+      CSV.read(path, headers: true).to_set { |row| row["jmdict_id"] }
     end
 
     # -- IDs ------------------------------------------------------------------
