@@ -15,6 +15,7 @@ ENV["BUNDLE_GEMFILE"] ||= File.join(__dir__, "Gemfile")
 require "bundler/setup"
 
 require "csv"
+require "digest"
 require "json"
 require "matrix"
 require "zlib"
@@ -52,6 +53,9 @@ module Kanjiman
   NINJAL_LEARNER_FILE = "rokusyutaisyo.csv"
   HARDEST_LEVEL = 1
 
+  # Number of leading SHA-512 bytes in an ID. Fits a JavaScript number.
+  ID_BYTES = 5
+
   # Grades are bit flags holding one bit per school year, with year 1 as the lowest.
   ELEMENTARY_YEARS = (1..6)
   JUNIOR_HIGH_YEARS = (7..9)
@@ -61,7 +65,9 @@ module Kanjiman
   # Tatoeba sentence pairs, each indexed by the words and senses that it uses.
   EXAMPLES_URL = "http://ftp.edrdg.org/pub/Nihongo/examples.utf.gz"
   EXAMPLES_FILE = "examples.utf.gz"
-  MAX_EXAMPLES = 3 # Per sense.
+  # A sense keeps this share of its sentences, rounded up, but never above the maximum.
+  EXAMPLE_SHARE = 0.4r
+  MAX_EXAMPLES = 6
   EXAMPLE_LENGTH = 20 # Preferred number of characters in a sentence.
 
   LEEDS_FREQ_URL = "https://web.archive.org/web/20230924010025id_/http://corpus.leeds.ac.uk/frqc/internet-jp.num"
@@ -562,23 +568,34 @@ module Kanjiman
       add_examples(words, wordnet)
       add_phonetic_families(kanji)
 
+      exported_kanji = kanji
+        .sort_by { |literal, entry| [*kanji_sort_key(entry), literal] }
+        .to_h { |literal, entry| [literal, export_kanji(entry, words)] }
+      add_meaning_ids(words)
+      check_ids(kanji, words)
+      exported_words = export_words(words)
+      exported_examples = export_examples(words)
+
       document = {
         meta: {
           generated_at: Time.now.utc.iso8601,
           languages: [LANGUAGE],
           sources: @sources,
           kanji_count: kanji.size,
-          word_count: words.size
+          word_count: exported_words.size,
+          example_count: exported_examples.size
         },
-        kanji: kanji.sort_by { |literal, entry| [*kanji_sort_key(entry), literal] }
-                    .to_h { |literal, entry| [literal, export_kanji(entry, words)] },
-        words: export_words(words)
+        kanji: exported_kanji,
+        words: exported_words,
+        examples: exported_examples
       }
       json = @pretty ? JSON.pretty_generate(document) : JSON.generate(document)
       is_compressed = @output.end_with?(".zst")
       content = is_compressed ? Zstd.compress(json, level: ZSTD_LEVEL) : json
       File.binwrite(@output, content)
-      log("wrote  #{@output} (#{kanji.size} kanji, #{words.size} words, #{File.size(@output) / 1024 / 1024} MB)")
+      megabytes = File.size(@output) / 1024 / 1024
+      counts = "#{kanji.size} kanji, #{exported_words.size} words"
+      log("wrote  #{@output} (#{counts}, #{megabytes} MB)")
     end
 
     private
@@ -606,6 +623,7 @@ module Kanjiman
         writing = writing_data(characters_dir, literal)
 
         result[literal] = {
+          id: literal.ord,
           on: readings.select { |r| r["type"] == "ja_on" }.map { |r| r["value"] },
           kun: readings.select { |r| r["type"] == "ja_kun" }.map { |r| r["value"] },
           nanori: char.dig("readingMeaning", "nanori") || [],
@@ -845,7 +863,11 @@ module Kanjiman
       sentences = example["sentences"].to_h { |s| [s["lang"], s["text"]] }
       return unless sentences["jpn"]
 
-      { ja: sentences["jpn"], translation: { LANGUAGE => sentences["eng"] }.compact }
+      {
+        id: example_id(sentences["jpn"]),
+        ja: sentences["jpn"],
+        LANGUAGE.to_sym => sentences["eng"]
+      }.compact
     end
 
     # Matches an index token: headword(reading)[sense]{form in the sentence}~
@@ -859,7 +881,7 @@ module Kanjiman
 
     ExampleSentence = Struct.new(:ja, :en, :checked, keyword_init: true)
 
-    # Adds indexed sentences to the senses that hold fewer than the maximum.
+    # Adds indexed sentences to the senses, then keeps the best ones of each sense.
     def add_examples(words, wordnet)
       log("parse  example sentences")
       by_spelling = Hash.new { |index, spelling| index[spelling] = [] }
@@ -882,8 +904,10 @@ module Kanjiman
         end
       end
 
-      added = candidates.sum { |sense, sentences| fill_examples(sense, sentences) }
-      log("link   #{added} more example sentences to words")
+      senses = words.values.flat_map { |word| word[:senses] }
+      senses.each { |sense| choose_examples(sense, candidates.fetch(sense, [])) }
+      total = senses.sum { |sense| sense[:examples].size }
+      log("link   #{total} example sentences to words")
     end
 
     # Yields the Japanese text, English text and index tokens of each pair.
@@ -937,8 +961,8 @@ module Kanjiman
       @gloss_lemmas[sense] ||= wordnet.content_lemmas(sense[:gloss].join(" "))
     end
 
-    # Tops up one sense, with checked sentences of a moderate length first.
-    def fill_examples(sense, sentences)
+    # Ranks the sentences from JMdict first, then checked ones of a moderate length.
+    def choose_examples(sense, sentences)
       present = sense[:examples].map { |example| example[:ja] }
       fresh = sentences.uniq(&:ja).reject { |sentence| present.include?(sentence.ja) }
       ranked = fresh.sort_by do |sentence|
@@ -946,12 +970,17 @@ module Kanjiman
         [sentence.checked ? 0 : 1, distance, sentence.ja]
       end
 
-      room = [MAX_EXAMPLES - present.size, 0].max
-      picked = ranked.first(room)
-      sense[:examples] += picked.map do |sentence|
-        { ja: sentence.ja, translation: { LANGUAGE => sentence.en } }
+      added = ranked.map do |sentence|
+        {
+          id: example_id(sentence.ja),
+          ja: sentence.ja,
+          LANGUAGE.to_sym => sentence.en
+        }
       end
-      picked.size
+
+      all = sense[:examples] + added
+      share = (all.size * EXAMPLE_SHARE).ceil
+      sense[:examples] = all.first([share, MAX_EXAMPLES].min)
     end
 
     # First kana reading that applies to the given kanji spelling.
@@ -1107,6 +1136,17 @@ module Kanjiman
     end
 
     # { spelling => [entry, ...] }, entries for the same spelling most useful first.
+    # Lists each sentence once, since several words can use the same one.
+    def export_examples(words)
+      senses = words.values.flat_map { |word| word[:senses] }
+      examples = senses.flat_map { |sense| sense[:examples] }.uniq { |e| e[:id] }
+
+      examples
+        .sort_by { |example| example[:id] }
+        .to_h { |example| [example[:id], example.except(:id)] }
+    end
+
+    # Groups the dictionary entries by main spelling, since each one is a reading of it.
     def export_words(words)
       words.values.sort_by { |w| word_sort_key(w) }.each_with_object({}) do |word, result|
         level = {
@@ -1114,18 +1154,22 @@ module Kanjiman
           grade: word[:grade]
         }.compact
 
-        (result[word[:spellings].first] ||= []) << {
-          id: word[:id],
-          spellings: word[:spellings],
+        spelling, *other_spellings = word[:spellings]
+        result[spelling] ||= { id: stable_id(spelling), readings: [] }
+        result[spelling][:readings] << {
+          jmdict_id: word[:id],
+          spellings: other_spellings,
           kana: word[:kana].map { |text| { text: text, accent: word[:accent][text] }.compact },
           furigana: word[:furigana],
           meanings: word[:senses].map do |sense|
+            example_ids = sense[:examples].map { |example| example[:id] }
             {
+              id: sense[:id],
               pos: sense[:pos],
               gloss: { LANGUAGE => sense[:gloss] },
               misc: sense[:misc].empty? ? nil : sense[:misc],
               info: sense[:info].empty? ? nil : sense[:info],
-              examples: sense[:examples].empty? ? nil : sense[:examples]
+              examples: example_ids.empty? ? nil : example_ids
             }.compact
           end,
           common: word[:common],
@@ -1134,6 +1178,56 @@ module Kanjiman
           tags: word[:tags].empty? ? nil : word[:tags]
         }.compact
       end
+    end
+
+    # -- IDs ------------------------------------------------------------------
+
+    # Derives an ID from a text alone, so it never depends on the rest of the list.
+    def stable_id(text)
+      digest = Digest::SHA512.digest(text)
+      digest.byteslice(0, ID_BYTES).unpack1("H*").hex
+    end
+
+    # Has a prefix, since some proverbs are both a word and an example sentence.
+    def example_id(sentence)
+      stable_id("example:#{sentence}")
+    end
+
+    # Numbers a repeated first gloss in dictionary order, such as the two 種 "species".
+    def add_meaning_ids(words)
+      seen = Hash.new(0)
+      words.each_value do |word|
+        word[:senses].each do |sense|
+          key = [word[:spellings].first, word[:kana].first, sense[:gloss].first].join("|")
+          seen[key] += 1
+          key += "|#{seen[key]}" if seen[key] > 1
+          sense[:id] = stable_id(key)
+        end
+      end
+    end
+
+    # Stops the build when two kanji, words, meanings or sentences share an ID.
+    def check_ids(kanji, words)
+      owners = {}
+      kanji.each_key { |literal| claim_id(owners, literal.ord, "kanji #{literal}") }
+
+      words.each_value do |word|
+        spelling = word[:spellings].first
+        claim_id(owners, stable_id(spelling), "word #{spelling}")
+
+        word[:senses].each.with_index(1) do |sense, number|
+          claim_id(owners, sense[:id], "meaning #{number} of JMdict entry #{word[:id]}")
+          sense[:examples].each do |example|
+            claim_id(owners, example[:id], "example #{example[:ja]}")
+          end
+        end
+      end
+      log("check  #{owners.size} IDs are unique")
+    end
+
+    def claim_id(owners, id, owner)
+      current = owners[id] ||= owner
+      raise "#{current} and #{owner} share the ID #{id}" if current != owner
     end
 
     # -- Helpers --------------------------------------------------------------

@@ -20,7 +20,7 @@ describe Kanjiman::Build do
     File.write(target, content)
   end
 
-  def create_word(id, spelling, common: true, glosses: ["gloss"])
+  def create_word(id, *spellings, common: true, glosses: ["gloss"])
     form = { common: common, tags: [] }
     senses = glosses.map do |gloss|
       { partOfSpeech: ["n"], gloss: [{ text: gloss }], misc: [], info: [] }
@@ -28,7 +28,7 @@ describe Kanjiman::Build do
 
     {
       id: id,
-      kanji: [form.merge(text: spelling)],
+      kanji: spellings.map { |spelling| form.merge(text: spelling) },
       kana: [form.merge(text: "よみ#{id}", appliesToKanji: ["*"])],
       sense: senses
     }
@@ -48,11 +48,12 @@ describe Kanjiman::Build do
     listed_ids = (1..20).map(&:to_s)
     listed = listed_ids.map { |id| create_word(id, "学#{id}") }
     unlisted_common = create_word("21", "学び", glosses: %w[study learning])
-    unlisted_rare = create_word("22", "学匪", common: false)
-    words = [*listed, unlisted_common, unlisted_rare]
+    other_reading = create_word("23", "学び", "学び方", common: false)
+    unlisted_rare = create_word("22", "学匪", common: false, glosses: %w[gloss gloss])
+    words = [*listed, unlisted_common, unlisted_rare, other_reading]
     grades = { "学" => 1, "給" => 4, "込" => 8, "伊" => 9 }
     characters = grades.map { |literal, grade| create_character(literal, grade) }
-    sentences = <<~TEXT
+    sentences = +<<~TEXT
       A: 学びは一。	Learning one.#ID=1_1
       B: 学び[02] は 一
       A: 学びは二。	Learning two.#ID=2_2
@@ -66,6 +67,15 @@ describe Kanjiman::Build do
       A: 学びは六。	Study six.#ID=6_6
       B: 学び[02]~ は 六
     TEXT
+    # Makes 20 candidates for one sense of 学び, and 7 for the only sense of 学1.
+    (5..20).each do |number|
+      sentences << "A: 学びは#{number}。\tLearning #{number}.#ID=3_#{number}\n"
+      sentences << "B: 学び[02] は\n"
+    end
+    (1..7).each do |number|
+      sentences << "A: 学1は#{number}。\tGloss #{number}.#ID=4_#{number}\n"
+      sentences << "B: 学1 は\n"
+    end
     school_list = <<~CSV.encode("Windows-31J")
       語彙配当,見出し,表記
       1,よみ1,学1
@@ -105,32 +115,76 @@ describe Kanjiman::Build do
   describe "#run" do
     it "gives every word a JLPT level, listed or not" do
       words = build_dataset["words"]
-      listed = words["学1"].first
-      common = words["学び"].first
-      rare = words["学匪"].first
+      listed = words["学1"]["readings"].first
+      common = words["学び"]["readings"].first
+      rare = words["学匪"]["readings"].first
 
       expect(listed["level"]["jlpt"]).to eq("N4")
       expect(common["level"]["jlpt"]).to eq("N4")
       expect(rare["level"]["jlpt"]).to eq("N1")
     end
 
-    it "adds up to three sentences to the sense that the index names" do
-      word = build_dataset["words"]["学び"].first
-      unnamed_sense, named_sense = word["meanings"]
-      checked_sentence = {
-        "ja" => "学びは四。",
-        "translation" => { "en" => "Learning four." }
-      }
+    it "adds sentences to the sense that the index names, checked ones first" do
+      dataset = build_dataset
+      reading = dataset["words"]["学び"]["readings"].first
+      unnamed_sense, named_sense = reading["meanings"]
+      checked_id = 28_043_376_626
 
       expect(unnamed_sense).not_to have_key("examples")
-      expect(named_sense["examples"].size).to eq(3)
-      expect(named_sense["examples"].first).to eq(checked_sentence)
+      expect(named_sense["examples"].first).to eq(checked_id)
+      expect(dataset["examples"][checked_id.to_s]).to eq(
+        "ja" => "学びは四。",
+        "en" => "Learning four."
+      )
+    end
+
+    it "keeps 40% of the sentences of a sense, rounded up and six at most" do
+      words = build_dataset["words"]
+      few_sense = words["学1"]["readings"].first["meanings"].first
+      many_sense = words["学び"]["readings"].first["meanings"].last
+
+      expect(few_sense["examples"].size).to eq(3)
+      expect(many_sense["examples"].size).to eq(6)
+    end
+
+    it "derives the ID of a meaning from its word, reading and first gloss" do
+      words = build_dataset["words"]
+      meaning = words["学び"]["readings"].first["meanings"].first
+      repeated_meanings = words["学匪"]["readings"].first["meanings"]
+      repeated_ids = repeated_meanings.map { |repeated| repeated["id"] }
+
+      expect(meaning["id"]).to eq(80_030_221_140)
+      expect(repeated_ids).to eq([195_257_067_627, 87_031_743_683])
+    end
+
+    it "derives the ID of a kanji from its code point" do
+      expect(build_dataset["kanji"]["給"]["id"]).to eq("給".ord)
+    end
+
+    it "gives a word one ID, whatever number of readings it has" do
+      word = build_dataset["words"]["学び"]
+      readings = word["readings"].map { |reading| reading["kana"].first["text"] }
+
+      expect(word["id"]).to eq(487_972_627_251)
+      expect(readings).to eq(%w[よみ21 よみ23])
+    end
+
+    it "lists only the spellings that differ from the word itself" do
+      readings = build_dataset["words"]["学び"]["readings"]
+      spellings = readings.map { |reading| reading["spellings"] }
+
+      expect(spellings).to eq([[], ["学び方"]])
+    end
+
+    it "stops when two entries share an ID" do
+      stub_const("Kanjiman::ID_BYTES", 0)
+
+      expect { build_dataset }.to raise_error(/share the ID/)
     end
 
     it "skips a sentence whose translation fits another sense better" do
-      word = build_dataset["words"]["学び"].first
-      examples = word["meanings"].flat_map { |sense| sense.fetch("examples", []) }
-      sentences = examples.map { |example| example["ja"] }
+      examples = build_dataset["examples"]
+      sentences = examples.values.map { |example| example["ja"] }
 
       expect(sentences).not_to include("学びは六。")
     end
@@ -150,7 +204,8 @@ describe Kanjiman::Build do
     it "sets one grade bit per school year of a word, if NINJAL lists it" do
       words = build_dataset["words"]
       spellings = %w[学1 学2 学3 学4]
-      grades = spellings.map { |spelling| words[spelling].first["level"]["grade"] }
+      readings = spellings.map { |spelling| words[spelling]["readings"].first }
+      grades = readings.map { |reading| reading["level"]["grade"] }
 
       expect(grades).to eq([0b000000111, 0b000111000, 0b111000000, nil])
     end

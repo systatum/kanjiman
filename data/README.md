@@ -58,9 +58,10 @@ All sources and their licenses are listed in the [main README](../README.md#data
 ```jsonc
 {
   "meta": { "generated_at": "...", "languages": ["en"], "sources": { ... },
-            "kanji_count": 10384, "word_count": 177533 },
+            "kanji_count": 10384, "word_count": 175232, "example_count": 44169 },
   "kanji": {
     "給": {
+      "id": 32102,                         // Unicode code point
       "on": ["キュウ"], "kun": ["たま.う", "たも.う", "-たま.え"], "nanori": ["きい"],
       "meanings": { "en": ["grant", "gift", "allow", "bestow on", "salary", "wage"] },
       "stroke_count": 12,
@@ -78,36 +79,55 @@ All sources and their licenses are listed in the [main README](../README.md#data
     }
   },
   "words": {
-    "給料": [
-      {
-        "id": "1230360",                   // JMdict entry id
-        "spellings": ["給料"],
-        "kana": [{ "text": "きゅうりょう", "accent": [1] }],   // pitch accent, see notes
-        "furigana": [{ "t": "給", "r": "きゅう" }, { "t": "料", "r": "りょう" }],
-        "meanings": [
-          {
-            "pos": ["n"],
-            "gloss": { "en": ["salary", "wages", "pay"] },
-            "examples": [{ "ja": "彼の給料では裕福になれないだろう。",
-                           "translation": { "en": "He won't get fat on his salary." } }]
-          }
-        ],
-        "common": true, "level": { "jlpt": "N3", "grade": 56 }, "rank": 3559, "tags": ["Minna 1"]
-      }
-    ],
-    "生物": [
-      { "id": "1379430", "kana": [{ "text": "せいぶつ", "accent": [1, 0] }], "meanings": [{ "gloss": { "en": ["living thing", ...] } }], ... },
-      { "id": "1379440", "kana": [{ "text": "なまもの", "accent": [2] }], "meanings": [{ "gloss": { "en": ["raw food", ...] } }], ... }
-    ]
+    "給料": {
+      "id": 392911968165,                 // stable ID, see notes
+      "readings": [
+        {
+          "jmdict_id": "1230360",
+          "spellings": [],                 // other ways to write it, often none
+          "kana": [{ "text": "きゅうりょう", "accent": [1] }],   // pitch accent, see notes
+          "furigana": [{ "t": "給", "r": "きゅう" }, { "t": "料", "r": "りょう" }],
+          "meanings": [
+            {
+              "id": 473249304033,
+              "pos": ["n"],
+              "gloss": { "en": ["salary", "wages", "pay"] },
+              "examples": [964026540779, 377379674246, ...]   // keys into "examples"
+            }
+          ],
+          "common": true, "level": { "jlpt": "N3", "grade": 56 }, "rank": 3559, "tags": ["Minna 1"]
+        }
+      ]
+    },
+    "生物": {
+      "id": 110664232033,
+      "readings": [
+        { "spellings": [], "kana": [{ "text": "せいぶつ", "accent": [1, 0] }], "meanings": [{ "gloss": { "en": ["living thing", ...] } }], ... },
+        { "spellings": ["生もの"], "kana": [{ "text": "なまもの", "accent": [2] }], "meanings": [{ "gloss": { "en": ["raw food", ...] } }], ... }
+      ]
+    }
+  },
+  "examples": {
+    "964026540779": { "ja": "彼の給料では裕福になれないだろう。", "en": "He won't get fat on his salary." }
   }
 }
 ```
 
 Notes:
 
-- **Languages.** Everything translatable is a `{ language: … }` map (`meanings`, `gloss`, example `translation`). Only English (`en`) is filled; other languages are meant to be added by translating the English text. Kanji meanings should be translated *after* the build, since their order is computed.
+- **IDs** (`id`) stay the same across builds, machines and positions, so an app can store them as bookmarks. All of them are integers that fit a JavaScript number.
+
+  | Entry | ID |
+  |---|---|
+  | Kanji | Unicode code point |
+  | Word | first 5 bytes of SHA-512 of the word, such as `給料` |
+  | Meaning | first 5 bytes of SHA-512 of the word, its first reading and its first gloss, such as `給料\|きゅうりょう\|salary` |
+  | Example | first 5 bytes of SHA-512 of `example:` and the Japanese sentence |
+
+  The build stops if two different entries share an ID. One sentence can appear under several words with the same ID. When meanings of a word repeat the same hashed text, the later ones get `\|2`, `\|3` and so on. An ID changes only if the text that it is made from is edited. JSON keys are always text, so look up an example with its ID as a string.
+- **Languages.** Everything translatable is a `{ language: … }` map (`meanings`, `gloss`). An example holds its translations next to `ja`, keyed by language. Only English (`en`) is filled; other languages are meant to be added by translating the English text. Kanji meanings should be translated *after* the build, since their order is computed.
 - **Kanji order**: `kanji` is written in 2200 KFL order (`rank.general`: 人, 一, 大, 日, …, 鮭), followed by the kanji outside that list by KANJIDIC newspaper frequency, then stroke count. JSON parsers in JavaScript, Ruby, Python etc. keep this key order, but the JSON spec doesn't promise it; sort by `rank.general` yourself if you need a guarantee.
-- **Words** are keyed by their main spelling. Each key holds an array because different words can share a spelling (生物 せいぶつ "living thing" / なまもの "raw food", ~2k such keys), most useful first. A word is linked to a kanji when any of its `spellings` contains it, so occasionally the key is an alternative spelling (換 lists 取り替える because 取り換える is a spelling of it).
+- **Words** are keyed by their main spelling and have one `id`, so one bookmark covers the word with all its readings. `readings` holds one item per JMdict entry, most useful first: 生物 has せいぶつ "living thing" and なまもの "raw food" (~2k words have several). Readings with the same meaning share one item and are listed in its `kana`, like にほん and にっぽん for 日本. `spellings` lists only the ways to write it that differ from the key. A word is linked to a kanji when the key or any of its `spellings` contains it, so the key itself may lack the kanji (換 lists 取り替える because 取り換える is a spelling of it).
 - A kanji's `words` are sorted: common first, then easier listed JLPT level (estimates do not count), then corpus frequency (`rank`), then shorter. Single-kanji words (e.g. 給う) are included; filter on the key's kanji count for compounds only.
 - Irregular, outdated and search-only spellings (JMdict `iK`/`oK`/`sK`) are dropped, so they don't link a word to a kanji.
 - `furigana` readings are hiragana while kanji `on` readings are katakana; convert before matching (e.g. to group words by which reading of the kanji they use). ~4.7k words have no furigana.
@@ -132,7 +152,7 @@ Notes:
 
   Several numbers mean several accepted pronunciations, most common first. Readings of one entry can differ (端: はし `[0]`, はな `[1]`), which is why it sits on each reading. Standard (Tokyo) Japanese. ~84k of 178k entries have it (17k of the 18k common ones); `accent` is omitted where unknown. For ~130 words Kanjium gives accents per part of speech; only the numbers are kept.
 - **Strokes** are KanjiVG SVG paths in a `0 0 109 109` viewBox, one per stroke in writing order (6.4k kanji; rarer ones have none).
-- **Examples** (~28k words) are Tatoeba sentences attached to a specific sense. The ones that JMdict links come first. The Tanaka Corpus index then fills each sense up to 3 sentences. For words with several senses, a sentence is added only if its translation matches the glosses of that sense at least as well as the other senses, because some sense numbers in the index are outdated.
+- **Examples** (~28k words) are Tatoeba sentences, listed once under `examples` and referred to by ID from each meaning. The ones that JMdict links come first, then the best matches from the Tanaka Corpus index. A meaning keeps 40% of its sentences, rounded up, and never more than 6. The choice depends only on the sentences, so every build picks the same ones. For words with several senses, a sentence is added only if its translation matches the glosses of that sense at least as well as the other senses, because some sense numbers in the index are outdated.
 - Absent fields are omitted rather than `null`. About 4.7k of the 10.4k kanji are rare ones with no words.
 
 ### About `rank.general` and `kfl_avg_rank`
