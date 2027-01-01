@@ -1,9 +1,15 @@
+loading-progress = Preparing the dictionary
 choose-level-title = Choose a level
 choose-level-jlpt = JLPT
 choose-level-school = School year
 choose-level-kanji-count = { NUMBER($count) } kanji
 level-details-words = Words
 level-details-kanji = Kanji
+explore-title = Explore
+explore-jlpt = JLPT { $level }
+explore-school = school { $year }
+explore-special-readings = Special readings
+explore-show-more = Show more
 # Uses numbers as keys, since the phone has no plural rules for "one" and "other".
 word-reading-count =
     { $count ->

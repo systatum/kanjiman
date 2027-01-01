@@ -69,7 +69,3 @@ yarn-error.log
 
 # Detox e2e (screenshots/logs saved on test failure)
 /artifacts
-
-
-# Dictionary built from the dataset with pnpm run dictionary
-/assets/custom/

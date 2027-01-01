@@ -1,6 +1,6 @@
 import { fireEvent } from "@testing-library/react-native"
 import { Level } from "@constants/levels"
-import type { WordSummary } from "@db/repo/WordsRepo"
+import type { WordSummary } from "@constants/records/WordRecord"
 import { repo } from "@db/repo"
 import { flush, renderScreens } from "@test/unit/tools/screen"
 
@@ -60,6 +60,16 @@ describe("LevelDetailsScreen", () => {
 
     expect(repo.words.findById).toHaveBeenCalledWith(1)
     expect(repo.words.findPlace).toHaveBeenCalledWith(1, Level.JLPT_N5)
+  })
+
+  it("opens a tapped kanji with the list of its level", async () => {
+    const screen = await renderLevel()
+
+    fireEvent.press(screen.getByText("Kanji"))
+    fireEvent.press(screen.getByText("人"))
+    await flush()
+
+    expect(repo.kanji.findPlace).toHaveBeenCalledWith(20154, Level.JLPT_N5)
   })
 
   it("puts the kana first for a word that is usually written in kana", async () => {

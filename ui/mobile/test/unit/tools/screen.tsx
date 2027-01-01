@@ -1,7 +1,7 @@
 import React from "react"
 import { NavigationContainer } from "@react-navigation/native"
 import { act, render, type RenderAPI } from "@testing-library/react-native"
-import Navigator, { type RootStackParamList } from "@ui/navigator"
+import Router, { type RootStackParamList } from "@ui/router"
 
 /** Lets the pending database answers arrive and render. */
 export async function flush(): Promise<void> {
@@ -24,7 +24,7 @@ export async function renderScreens(
         routes,
       }}
     >
-      <Navigator />
+      <Router />
     </NavigationContainer>,
   )
   await flush()

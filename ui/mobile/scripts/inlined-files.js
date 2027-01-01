@@ -3,7 +3,7 @@ const fs = require("fs")
 const path = require("path")
 
 const root = path.resolve(__dirname, "..")
-const inlinedFolders = ["drizzle", "locales", "ui/fragments/Icon/icons"]
+const inlinedFolders = ["drizzle", "locales", "src/ui/fragments/Icon/icons"]
 
 function listFiles(folder) {
   return fs

@@ -8,11 +8,11 @@ module.exports = {
       {
         root: ["."],
         alias: {
-          "@ui": "./ui",
-          "@i18n": "./services/i18n",
-          "@db": "./services/db",
-          "@services": "./services",
-          "@constants": "./constants",
+          "@ui": "./src/ui",
+          "@i18n": "./src/i18n",
+          "@db": "./src/db",
+          "@services": "./src/services",
+          "@constants": "./src/constants",
           "@test": "./test",
         },
       },
@@ -23,6 +23,6 @@ module.exports = {
       "inline-import",
       { extensions: [".sql", ".ftl", ".svg"], version: hashInlinedFiles() },
     ],
-    ["react-native-unistyles/plugin", { root: "ui" }],
+    ["react-native-unistyles/plugin", { root: "src" }],
   ],
 }

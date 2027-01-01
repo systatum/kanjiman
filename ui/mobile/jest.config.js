@@ -6,7 +6,7 @@ module.exports = {
   setupFiles: [
     require.resolve("@react-native/jest-preset/jest/setup.js"),
     "react-native-unistyles/mocks",
-    "<rootDir>/unistyles.ts",
+    "<rootDir>/src/unistyles.ts",
     "<rootDir>/test/unit/tools/hermes.js",
   ],
   // Transforms the packages that ship ES modules.

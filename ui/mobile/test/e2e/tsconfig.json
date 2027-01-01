@@ -4,5 +4,5 @@
     /* Excluding automatic @types/* avoids Detox and Jest global `expect` conflicts. */
     "types": []
   },
-  "include": ["./**/*.ts", "../../unistyles.ts"]
+  "include": ["./**/*.ts", "../../src/unistyles.ts"]
 }

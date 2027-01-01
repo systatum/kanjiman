@@ -1,6 +1,6 @@
 import { fireEvent } from "@testing-library/react-native"
 import { Level, LevelSystem } from "@constants/levels"
-import type { LevelRecord } from "@db/repo/LevelsRepo"
+import type { LevelRecord } from "@constants/records/LevelRecord"
 import { repo } from "@db/repo"
 import { flush, renderScreens } from "@test/unit/tools/screen"
 

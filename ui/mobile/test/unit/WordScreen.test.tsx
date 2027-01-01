@@ -1,7 +1,7 @@
 import { fireEvent } from "@testing-library/react-native"
 import { Level } from "@constants/levels"
 import { repo } from "@db/repo"
-import type { WordDetails } from "@db/repo/WordsRepo"
+import type { WordDetails } from "@constants/records/WordRecord"
 import { flush, renderScreens } from "@test/unit/tools/screen"
 
 jest.mock("@db/repo")
@@ -9,6 +9,12 @@ jest.mock("@db/repo")
 const word: WordDetails = {
   id: 1,
   text: "生物",
+  kanji: [
+    {
+      id: 29983,
+      literal: "生",
+    },
+  ],
   readings: [
     {
       id: 11,
@@ -102,5 +108,16 @@ describe("WordScreen", () => {
     const screen = await renderScreens({ name: "Word", params: { wordId: 1 } })
 
     expect(screen.queryByLabelText("Next")).toBeNull()
+  })
+
+  it("opens a tapped kanji of the word, if it has an entry", async () => {
+    const screen = await renderScreens({ name: "Word", params: { wordId: 1 } })
+
+    fireEvent.press(screen.getByText("物"))
+    expect(repo.kanji.findById).not.toHaveBeenCalled()
+
+    fireEvent.press(screen.getByText("生"))
+    await flush()
+    expect(repo.kanji.findById).toHaveBeenCalledWith(29983)
   })
 })

@@ -1,0 +1,233 @@
+import type { SQLiteTable } from "drizzle-orm/sqlite-core"
+import type { Level } from "@constants/levels"
+import * as schema from "@db/schema"
+import type {
+  DatasetExample,
+  DatasetKanji,
+  DatasetReading,
+  DatasetWord,
+} from "./dataset"
+import type { Entry } from "./EntryReader"
+import { findJLPTLevel, findKanjiLevels, findWordYear } from "./levels"
+import { findShownKanji, findSounds } from "./sounds"
+
+export type Row = Record<string, unknown>
+
+// Rare words are in N1 too, so that level says nothing about a word.
+const UNLISTED_LEVEL = "N1"
+
+interface KnownKanji {
+  id: number
+  level: DatasetKanji["level"]
+  sounds: string[]
+  words: string[]
+}
+
+/** Represents a rare reading that may still be the only one to show a kanji. */
+interface RareReading {
+  id: number
+  shownKanji: string[]
+  levels: Level[]
+}
+
+/**
+ * Turns the entries of the dataset into the rows of each table. Holds only what later
+ * entries need, so the kanji must come before the words.
+ */
+export class DictionaryRows {
+  /** Counts the rows that take returns next. */
+  count = 0
+
+  private rows = new Map<SQLiteTable, Row[]>()
+  private readonly kanji = new Map<string, KnownKanji>()
+  private readonly wordIds = new Map<string, number>()
+  private readonly shownKanji = new Set<string>()
+  private readonly rareReadings = new Map<string, RareReading[]>()
+
+  addEntry({ section, key, value }: Entry): void {
+    if (section === "kanji") {
+      this.addKanji(key, value as DatasetKanji)
+    } else if (section === "words") {
+      this.addWord(key, value as DatasetWord)
+    } else if (section === "examples") {
+      this.addExample(Number(key), value as DatasetExample)
+    }
+  }
+
+  /**
+   * Adds the rows that need the whole dataset. Yields their count often, so that they
+   * can be saved in between.
+   */
+  *finish(): Generator<number, void> {
+    for (const { id: kanjiId, words } of this.kanji.values()) {
+      words.forEach((text, position) =>
+        this.add(schema.kanjiWords, {
+          kanjiId,
+          position,
+          wordId: this.wordIds.get(text),
+        }),
+      )
+      yield this.count
+    }
+  }
+
+  /**
+   * Adds the first word that shows each kanji of a level that no core one covers, and
+   * returns the readings to mark as core.
+   */
+  addUncoveredReadings(): number[] {
+    const added = new Map<number, RareReading>()
+    for (const [literal, { level = {}, words }] of this.kanji) {
+      const isInLevel = Boolean(level.jlpt || level.grade)
+      if (!isInLevel || this.shownKanji.has(literal)) {
+        continue
+      }
+      const first = words
+        .flatMap((text) => this.rareReadings.get(text) ?? [])
+        .find(({ shownKanji }) => shownKanji.includes(literal))
+      if (first) {
+        added.set(first.id, first)
+      }
+    }
+    for (const { id, levels } of added.values()) {
+      this.addReadingLevels(id, levels)
+    }
+    return [...added.keys()]
+  }
+  /** Returns the rows since the last call, by table. */
+  take(): Map<SQLiteTable, Row[]> {
+    const { rows } = this
+    this.rows = new Map()
+    this.count = 0
+    return rows
+  }
+
+  private add(table: SQLiteTable, row: Row): void {
+    const rows = this.rows.get(table)
+    if (rows) {
+      rows.push(row)
+    } else {
+      this.rows.set(table, [row])
+    }
+    this.count += 1
+  }
+
+  /** Numbers the texts of a list, so that the database keeps their order. */
+  private addTexts(table: SQLiteTable, owner: Row, texts: string[]): void {
+    texts.forEach((text, position) =>
+      this.add(table, { ...owner, position, text }),
+    )
+  }
+
+  private addTranslations(
+    table: SQLiteTable,
+    owner: Row,
+    textsByLanguage: Record<string, string[]> = {},
+  ): void {
+    for (const [language, texts] of Object.entries(textsByLanguage)) {
+      this.addTexts(table, { ...owner, language }, texts)
+    }
+  }
+
+  private addKanji(literal: string, kanji: DatasetKanji): void {
+    const { id, level, words = [] } = kanji
+    this.add(schema.kanji, {
+      id,
+      literal,
+      position: this.kanji.size,
+      strokeCount: kanji.stroke_count,
+    })
+    this.addTranslations(schema.kanjiMeanings, { kanjiId: id }, kanji.meanings)
+    for (const kanjiLevel of findKanjiLevels(kanji)) {
+      this.add(schema.kanjiLevels, { level: kanjiLevel, kanjiId: id })
+    }
+    this.kanji.set(literal, {
+      id,
+      level,
+      sounds: findSounds(kanji),
+      words,
+    })
+  }
+
+  private addWord(text: string, word: DatasetWord): void {
+    this.add(schema.words, {
+      id: word.id,
+      text,
+      position: this.wordIds.size,
+    })
+    this.wordIds.set(text, word.id)
+    const year = findWordYear(this.kanji, text)
+    word.readings.forEach((reading, readingPosition) => {
+      const id = Number(reading.jmdict_id)
+      const isCore = reading.common || reading.level.jlpt !== UNLISTED_LEVEL
+      const levels = [findJLPTLevel(reading.level.jlpt), year].flatMap(
+        (level) => level ?? [],
+      )
+      this.add(schema.wordReadings, {
+        id,
+        wordId: word.id,
+        position: readingPosition,
+        isCore,
+        // Looks at the main meaning, since a rare one may be written differently.
+        isUsuallyKana: reading.meanings[0].misc?.includes("uk") ?? false,
+      })
+      this.addTexts(
+        schema.readingSpellings,
+        { readingId: id },
+        reading.spellings,
+      )
+      this.addReadingParts(id, reading)
+      const shownKanji = findShownKanji(reading, this.kanji)
+      if (isCore) {
+        shownKanji.forEach((literal) => this.shownKanji.add(literal))
+        this.addReadingLevels(id, levels)
+      } else if (shownKanji.length > 0) {
+        const rare = this.rareReadings.get(text) ?? []
+        rare.push({ id, shownKanji, levels })
+        this.rareReadings.set(text, rare)
+      }
+    })
+  }
+
+  private addReadingParts(readingId: number, reading: DatasetReading): void {
+    const { kana, furigana = [], meanings } = reading
+    this.addTexts(
+      schema.readingKana,
+      { readingId },
+      kana.map(({ text }) => text),
+    )
+    furigana.forEach(({ t, r }, position) =>
+      this.add(schema.readingFurigana, {
+        readingId,
+        position,
+        text: t,
+        kana: r ?? null,
+      }),
+    )
+    meanings.forEach(({ id, gloss, examples = [] }, position) => {
+      this.add(schema.meanings, { id, readingId, position })
+      this.addTranslations(schema.meaningGlosses, { meaningId: id }, gloss)
+      examples.forEach((exampleId, examplePosition) =>
+        this.add(schema.meaningExamples, {
+          meaningId: id,
+          position: examplePosition,
+          exampleId,
+        }),
+      )
+    })
+  }
+
+  private addReadingLevels(readingId: number, levels: Level[]): void {
+    for (const level of levels) {
+      this.add(schema.readingLevels, { level, readingId })
+    }
+  }
+
+  private addExample(id: number, example: DatasetExample): void {
+    const { ja, ...translations } = example
+    this.add(schema.examples, { id, text: ja })
+    for (const [language, text] of Object.entries(translations)) {
+      this.add(schema.exampleTranslations, { exampleId: id, language, text })
+    }
+  }
+}
