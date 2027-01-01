@@ -23,29 +23,29 @@ interface WordRowProps {
 
 function WordRow(props: WordRowProps): React.JSX.Element {
   const { word, onPress } = props
-  const { text, kana, gloss, isUsuallyKana } = word
-  const main = isUsuallyKana ? kana : text
-  const other = isUsuallyKana ? text : kana
-  const parts = other === main ? [main, gloss] : [main, other, gloss]
+  const { text, kana, gloss } = word
+  // Leaves out the reading of a word without kanji, such as カメラ.
+  const reading = kana.filter((entry) => entry !== text).join(", ")
+  const label = [text, reading, gloss].filter(Boolean).join(", ")
   return (
     <Pressable
       style={styles.row}
       accessibilityRole="button"
-      accessibilityLabel={parts.join(", ")}
+      accessibilityLabel={label}
       onPress={onPress}
     >
       <MasteryTile
-        text={main}
+        text={text}
         width={TILE_WIDTH}
         height={TILE_HEIGHT}
         fontSize={TILE_FONT_SIZE}
       />
       <View style={styles.details}>
-        {other === main ? null : (
+        {reading ? (
           <AppText style={styles.reading} numberOfLines={1}>
-            {other}
+            {reading}
           </AppText>
-        )}
+        ) : null}
         <AppText style={styles.gloss} numberOfLines={1}>
           {gloss}
         </AppText>

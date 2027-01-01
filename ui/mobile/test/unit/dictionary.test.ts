@@ -183,7 +183,11 @@ const dataset = {
       }),
     ],
     敦朴: [createReading("とんぼく", "N4", { spellings: ["惇朴"] })],
-    時: [createReading("とき", "N4")],
+    時: [
+      createReading("とき", "N4", {
+        kana: [{ text: "とき" }, { text: "トキ" }],
+      }),
+    ],
     間: [createReading("あいだ", "N4")],
     時間: [
       createReading("じかん", "N4", { glosses: ["time", "hour", "period"] }),
@@ -253,7 +257,7 @@ describe("prepareDictionary", () => {
 
   async function findReadings(level: Level) {
     const words = await app.repo.words.findByLevel(level)
-    return words.map(({ kana }) => kana)
+    return words.map(({ kana }) => kana[0])
   }
 
   async function findWord(name: string) {
@@ -305,6 +309,28 @@ describe("prepareDictionary", () => {
   it("gives each reading of a word its own JLPT level", async () => {
     expect(await findReadings(Level.JLPT_N3)).toEqual(["いちば", "にじゅう"])
     expect(await findReadings(Level.JLPT_N1)).toContain("しじょう")
+  })
+
+  it("lists all common readings of a word, the one of the level first", async () => {
+    const findKana = async (level: Level) => {
+      const words = await app.repo.words.findByLevel(level)
+      return words.find(({ text }) => text === "市場")
+    }
+
+    expect(await findKana(Level.JLPT_N3)).toMatchObject({
+      kana: ["いちば", "しじょう"],
+      gloss: "market, marketplace",
+    })
+    expect(await findKana(Level.JLPT_N1)).toMatchObject({
+      kana: ["しじょう", "いちば"],
+      gloss: "exchange",
+    })
+  })
+
+  it("lists a reading in both scripts only once", async () => {
+    const words = await app.repo.words.findByLevel(Level.JLPT_N4)
+
+    expect(words.find(({ text }) => text === "時")?.kana).toEqual(["とき"])
   })
 
   it("takes the school year of a word from its hardest kanji", async () => {

@@ -1,14 +1,14 @@
 import type { Example } from "./ExampleRecord"
 import type { KanjiSummary } from "./KanjiRecord"
 
-/** Represents a word as lists show it, with one reading and its main meaning. */
+/** Represents a word as the list of a level shows it. */
 export interface WordSummary {
   id: number
   text: string
-  kana: string
+  /** Lists the common ways to read the word. Starts with the one in this level. */
+  kana: string[]
+  /** Holds the main meaning of the first reading. */
   gloss: string
-  /** Tells that Japanese usually writes the word in kana, such as これ for 此れ. */
-  isUsuallyKana: boolean
 }
 
 /** Represents one meaning of a word with its best example, if it has any. */

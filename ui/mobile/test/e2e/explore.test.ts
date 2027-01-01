@@ -28,7 +28,7 @@ describe("Exploring", () => {
     await tapOn(by.text("JLPT"))
     await tapOn(by.label("JLPT N5, 80 kanji"))
     await waitUntilVisible(by.text("Words"))
-    await tapOn(by.label("私, わたし, I, me"))
+    await tapOn(by.text("私"))
     await waitUntilVisible(by.text("6 / 834"))
     await tapOn(by.label("Examples of I, me"))
     await waitUntilVisible(by.text("Examples"))

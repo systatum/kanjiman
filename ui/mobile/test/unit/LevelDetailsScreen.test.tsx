@@ -10,9 +10,8 @@ function createWord(word: Partial<WordSummary>): WordSummary {
   return {
     id: 1,
     text: "先生",
-    kana: "せんせい",
+    kana: ["せんせい"],
     gloss: "teacher, instructor",
-    isUsuallyKana: false,
     ...word,
   }
 }
@@ -72,21 +71,17 @@ describe("LevelDetailsScreen", () => {
     expect(repo.kanji.findPlace).toHaveBeenCalledWith(20154, Level.JLPT_N5)
   })
 
-  it("puts the kana first for a word that is usually written in kana", async () => {
-    const word = createWord({
-      text: "此れ",
-      kana: "これ",
-      isUsuallyKana: true,
-    })
+  it("shows the word in the box and all of its readings beside it", async () => {
+    const word = createWord({ text: "包む", kana: ["くるむ", "つつむ"] })
     jest.mocked(repo.words.findByLevel).mockResolvedValue([word])
     const screen = await renderLevel()
 
-    const texts = screen.getAllByText(/れ$/).map((node) => node.props.children)
-    expect(texts).toEqual(["これ", "此れ"])
+    const texts = screen.getAllByText(/む$/).map((node) => node.props.children)
+    expect(texts).toEqual(["包む", "くるむ, つつむ"])
   })
 
   it("shows a word without kanji only once", async () => {
-    const word = createWord({ text: "カメラ", kana: "カメラ" })
+    const word = createWord({ text: "カメラ", kana: ["カメラ"] })
     jest.mocked(repo.words.findByLevel).mockResolvedValue([word])
     const screen = await renderLevel()
 

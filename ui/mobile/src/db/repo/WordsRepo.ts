@@ -37,32 +37,37 @@ import { isWrittenWithKanji } from "./spelling"
 
 const GLOSSES_IN_SUMMARY = 2
 
+interface KanaEntry {
+  readingId: number
+  text: string
+}
+
 function getTexts(rows: { text: string }[]): string[] {
   return rows.map(({ text }) => text)
 }
 
+/** Keeps one of the texts that only differ in script, such as くるま and クルマ. */
+function removeSameSounds(texts: string[]): string[] {
+  const sounds = texts.map(toHiragana)
+  return texts.filter((_, index) => sounds.indexOf(sounds[index]) === index)
+}
+
 class WordsRepo {
-  /** Lists the words of a level, each with the most common reading that is in it. */
+  /**
+   * Lists the words of a level with all their common readings. The most common one in
+   * this level comes first and gives the meaning.
+   */
   async findByLevel(level: Level): Promise<WordSummary[]> {
     const rows = await db
       .select({
         id: words.id,
         text: words.text,
         readingId: wordReadings.id,
-        kana: readingKana.text,
-        isUsuallyKana: wordReadings.isUsuallyKana,
         gloss: meaningGlosses.text,
       })
       .from(readingLevels)
       .innerJoin(wordReadings, eq(wordReadings.id, readingLevels.readingId))
       .innerJoin(words, eq(words.id, wordReadings.wordId))
-      .innerJoin(
-        readingKana,
-        and(
-          eq(readingKana.readingId, wordReadings.id),
-          eq(readingKana.position, 0),
-        ),
-      )
       .innerJoin(
         meanings,
         and(eq(meanings.readingId, wordReadings.id), eq(meanings.position, 0)),
@@ -78,12 +83,22 @@ class WordsRepo {
       .where(eq(readingLevels.level, level))
       .orderBy(words.position, wordReadings.position, meaningGlosses.position)
 
+    const kanaByWord = await this.findKanaByWord(level)
     // Joins the glosses of the first reading and leaves out the other readings.
     const summaries = new Map<number, WordSummary & { readingId: number }>()
     for (const row of rows) {
       const summary = summaries.get(row.id)
       if (!summary) {
-        summaries.set(row.id, row)
+        const kana = kanaByWord.get(row.id) ?? []
+        const isFirst = (entry: KanaEntry) => entry.readingId === row.readingId
+        const sorted = [
+          ...kana.filter(isFirst),
+          ...kana.filter((entry) => !isFirst(entry)),
+        ]
+        summaries.set(row.id, {
+          ...row,
+          kana: removeSameSounds(getTexts(sorted)),
+        })
       } else if (summary.readingId === row.readingId) {
         summary.gloss += `, ${row.gloss}`
       }
@@ -170,6 +185,42 @@ class WordsRepo {
         return sample ? [[kanjiId, sample] as const] : []
       }),
     )
+  }
+
+  /** Finds the kana of all common readings of the words in a level. */
+  private async findKanaByWord(
+    level: Level,
+  ): Promise<Map<number, KanaEntry[]>> {
+    const wordsInLevel = db
+      .select({ id: wordReadings.wordId })
+      .from(readingLevels)
+      .innerJoin(wordReadings, eq(wordReadings.id, readingLevels.readingId))
+      .where(eq(readingLevels.level, level))
+    const rows = await db
+      .select({
+        wordId: wordReadings.wordId,
+        readingId: wordReadings.id,
+        text: readingKana.text,
+      })
+      .from(wordReadings)
+      .innerJoin(readingKana, eq(readingKana.readingId, wordReadings.id))
+      .where(
+        and(
+          inArray(wordReadings.wordId, wordsInLevel),
+          eq(wordReadings.isCore, true),
+        ),
+      )
+      .orderBy(wordReadings.position, readingKana.position)
+    const kanaByWord = new Map<number, KanaEntry[]>()
+    for (const { wordId, ...entry } of rows) {
+      const entries = kanaByWord.get(wordId)
+      if (entries) {
+        entries.push(entry)
+      } else {
+        kanaByWord.set(wordId, [entry])
+      }
+    }
+    return kanaByWord
   }
 
   private async findReadingMadeWith(
