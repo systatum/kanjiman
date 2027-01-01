@@ -8,7 +8,8 @@ import {
 import { Decompress } from "fzstd"
 
 const ASSET = "kanjiman.json.zst"
-const CHUNK_SIZE = 256 * 1024
+// Keeps each piece of work short, so that the app reacts to touches in between.
+const CHUNK_SIZE = 64 * 1024
 
 export interface DatasetChunk {
   bytes: Uint8Array

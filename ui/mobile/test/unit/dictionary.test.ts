@@ -247,6 +247,13 @@ async function installApp(): Promise<typeof import("@db/repo")> {
   return app
 }
 
+/** Waits for the whole dictionary, including what the app adds in the background. */
+function fillCompletely(app: typeof import("@db/repo")): Promise<void> {
+  return new Promise((resolve, reject) => {
+    app.prepareDictionary(() => {}, resolve).catch(reject)
+  })
+}
+
 describe("prepareDictionary", () => {
   let app: typeof import("@db/repo")
 
@@ -275,7 +282,7 @@ describe("prepareDictionary", () => {
   beforeAll(async () => {
     mockPieces = cutIntoPieces(dataset)
     app = await installApp()
-    await app.prepareDictionary(() => {})
+    await fillCompletely(app)
   })
 
   it("lists the kanji of a level in the order of the dataset", async () => {
@@ -497,9 +504,63 @@ describe("prepareDictionary", () => {
     await markStage(DictionaryStage.STARTED)
     const readings = await findReadings(Level.JLPT_N1)
 
-    await app.prepareDictionary(() => {})
+    await fillCompletely(app)
 
     expect(await findReadings(Level.JLPT_N1)).toEqual(readings)
+  })
+
+  it("opens the app once the words of the levels are there", async () => {
+    app = await installApp()
+    const { words } = dataset
+    const rareWord = createReading("まれ", "N1", rare)
+    mockPieces = cutIntoPieces({
+      ...dataset,
+      words: {
+        学び: words.時間,
+        市場: words.市場,
+        稀: createWords({ 稀: [rareWord] }).稀,
+        ...words,
+      },
+    })
+    const onComplete = jest.fn()
+
+    await app.prepareDictionary(() => {}, onComplete)
+
+    expect(onComplete).not.toHaveBeenCalled()
+    expect(await findReadings(Level.JLPT_N3)).toEqual(["いちば"])
+    const { stage } = await app.repo.registry.get(RegistryKey.DICT_STAGE)
+    expect(stage).toBe(DictionaryStage.CORE_READY)
+    const market = (await findWord("市場")).readings[0].meanings[0]
+    expect(market.glosses).toEqual(["market", "marketplace"])
+    expect(market.example).toBeUndefined()
+    await new Promise<void>((resolve) => onComplete.mockImplementation(resolve))
+    expect(await findReadings(Level.JLPT_N5)).toContain("カメラ")
+  })
+
+  it("pauses in the background while a screen is reading", async () => {
+    await markStage(DictionaryStage.CORE_READY)
+    const onComplete = jest.fn()
+    await app.prepareDictionary(() => {}, onComplete)
+
+    for (let count = 0; count < 10; count += 1) {
+      await findReadings(Level.JLPT_N5)
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    }
+
+    expect(onComplete).not.toHaveBeenCalled()
+    await new Promise<void>((resolve) => onComplete.mockImplementation(resolve))
+  })
+
+  it("opens at once when only the rare words are missing", async () => {
+    await markStage(DictionaryStage.CORE_READY)
+    const onProgress = jest.fn()
+    const onComplete = jest.fn()
+
+    await app.prepareDictionary(onProgress, onComplete)
+
+    expect(onProgress).not.toHaveBeenCalled()
+    expect(onComplete).not.toHaveBeenCalled()
+    await new Promise<void>((resolve) => onComplete.mockImplementation(resolve))
   })
 
   it("does not call an incomplete dataset finished", async () => {
@@ -518,11 +579,11 @@ describe("prepareDictionary", () => {
     const fewerWords = { ...dataset.words }
     delete fewerWords.カメラ
     mockPieces = cutIntoPieces(dataset)
-    await app.prepareDictionary(() => {})
+    await fillCompletely(app)
     await markStage(DictionaryStage.COMPLETE, "older")
 
     mockPieces = cutIntoPieces({ ...dataset, words: fewerWords })
-    await app.prepareDictionary(() => {})
+    await fillCompletely(app)
 
     expect(await findReadings(Level.JLPT_N5)).toEqual(["これ"])
   })

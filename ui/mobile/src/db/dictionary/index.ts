@@ -1,5 +1,6 @@
 import { DictionaryStage } from "@constants/dictionary"
 import { RegistryKey } from "@constants/registry"
+import { waitUntilQuiet } from "@db/driver"
 import dictionary from "@db/repo/DictionaryRepo"
 import registry from "@db/repo/RegistryRepo"
 import { readDataset } from "@services/dataset"
@@ -8,54 +9,114 @@ import { DictionaryRows } from "./DictionaryRows"
 import { EntryReader } from "./EntryReader"
 
 const ROWS_PER_BATCH = 20_000
-// Leaves room in the progress for the rows that wait until everything is read.
-const READING_SHARE = 0.9
+// Tells how much of the file holds the kanji and the words of the levels, measured once.
+const CORE_SHARE = 0.3
+
+/** Saves rows in the background, one batch at a time, while the next ones are built. */
+class Saver {
+  private saving = Promise.resolve()
+
+  constructor(
+    private readonly rows: DictionaryRows,
+    private readonly isInBackground: () => boolean,
+  ) {}
+
+  async save(): Promise<void> {
+    await this.saving
+    if (this.isInBackground()) {
+      await waitUntilQuiet()
+    }
+    this.saving = dictionary.add(this.rows.take())
+  }
+
+  async saveFullBatch(): Promise<void> {
+    if (this.rows.count >= ROWS_PER_BATCH) {
+      await this.save()
+    }
+  }
+
+  async saveAll(): Promise<void> {
+    await this.save()
+    await this.saving
+  }
+}
 
 async function markStage(stage: DictionaryStage): Promise<void> {
   const version = DICTIONARY_VERSION
   await registry.set(RegistryKey.DICT_STAGE, { stage, version })
 }
 
+/** Reads the whole dataset, and reports when the words of all levels are saved. */
+async function fillDictionary(
+  isCoreSaved: boolean,
+  onProgress: (progress: number) => void,
+  onCoreReady: () => void,
+): Promise<void> {
+  const reader = new EntryReader()
+  const rows = new DictionaryRows()
+  let isCoreReady = isCoreSaved
+  const saver = new Saver(rows, () => isCoreReady)
+  const linkKanji = async () => {
+    const steps = rows.linkKanji()
+    while (!steps.next().done) {
+      await saver.saveFullBatch()
+    }
+    await saver.saveAll()
+  }
+  for await (const { bytes, progress } of readDataset()) {
+    if (isCoreReady) {
+      await waitUntilQuiet()
+    }
+    reader.push(bytes).forEach((entry) => rows.addEntry(entry))
+    await saver.saveFullBatch()
+    if (isCoreReady) {
+      continue
+    }
+    onProgress(Math.min(progress / CORE_SHARE, 1))
+    if (rows.hasAllCoreWords) {
+      await linkKanji()
+      await markStage(DictionaryStage.CORE_READY)
+      isCoreReady = true
+      onCoreReady()
+    }
+  }
+  reader.finish().forEach((entry) => rows.addEntry(entry))
+  await linkKanji()
+  const coreIds = rows.addUncoveredReadings()
+  await saver.saveAll()
+  await dictionary.markCore(coreIds)
+  await markStage(DictionaryStage.COMPLETE)
+}
+
 /**
- * Fills the dictionary from the bundled dataset on the first launch. Continues where an
- * interrupted launch stopped, and starts over when the app brings a new dataset.
+ * Fills the dictionary from the bundled dataset on the first launch, and again when the
+ * app brings a new one. Resolves once the kanji and the words of all levels are there.
+ * Adds rare words and examples after that, and then calls onComplete. Continues at the
+ * next launch if the app is closed before.
  */
 export async function prepareDictionary(
   onProgress: (progress: number) => void,
+  onComplete: () => void = () => {},
 ): Promise<void> {
   const { stage, version } = await registry.get(RegistryKey.DICT_STAGE)
   const isCurrent = version === DICTIONARY_VERSION
   if (isCurrent && stage === DictionaryStage.COMPLETE) {
     return
   }
-  onProgress(0)
   if (!isCurrent) {
+    onProgress(0)
     await dictionary.clear()
     await markStage(DictionaryStage.STARTED)
   }
 
-  const reader = new EntryReader()
-  const rows = new DictionaryRows()
-  // Saves one batch while the next one is being read.
-  let saving = Promise.resolve()
-  const saveFullBatch = async (count: number) => {
-    if (count >= ROWS_PER_BATCH) {
-      await saving
-      saving = dictionary.add(rows.take())
+  const isCoreSaved = isCurrent && stage === DictionaryStage.CORE_READY
+  await new Promise<void>((resolve, reject) => {
+    fillDictionary(isCoreSaved, onProgress, resolve).then(() => {
+      resolve()
+      onComplete()
+    }, reject)
+    if (isCoreSaved) {
+      resolve()
     }
-  }
-  for await (const { bytes, progress } of readDataset()) {
-    reader.push(bytes).forEach((entry) => rows.addEntry(entry))
-    await saveFullBatch(rows.count)
-    onProgress(progress * READING_SHARE)
-  }
-  reader.finish().forEach((entry) => rows.addEntry(entry))
-  for (const count of rows.finish()) {
-    await saveFullBatch(count)
-  }
-  const coreIds = rows.addUncoveredReadings()
-  await saving
-  await dictionary.add(rows.take())
-  await dictionary.markCore(coreIds)
-  await markStage(DictionaryStage.COMPLETE)
+  })
 }

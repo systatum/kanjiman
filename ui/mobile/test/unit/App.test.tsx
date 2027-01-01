@@ -1,6 +1,6 @@
 import React from "react"
 import { act, render } from "@testing-library/react-native"
-import { prepareDictionary } from "@db/repo"
+import { prepareDictionary, repo } from "@db/repo"
 import App from "@ui/index"
 import { flush } from "@test/unit/tools/screen"
 
@@ -29,6 +29,23 @@ describe("App", () => {
     await act(async () => finish())
     await flush()
     screen.getByText("Choose a level")
+  })
+
+  it("loads the lists again once the whole dictionary is there", async () => {
+    let complete = () => {}
+    jest.mocked(prepareDictionary).mockImplementation(async (_, onComplete) => {
+      complete = onComplete!
+    })
+    render(<App />)
+    await flush()
+    const loads = jest.mocked(repo.levels.findBySystem).mock.calls.length
+
+    await act(async () => complete())
+    await flush()
+
+    expect(jest.mocked(repo.levels.findBySystem).mock.calls).toHaveLength(
+      loads + 1,
+    )
   })
 
   it("shows nothing of the preparation on later launches", async () => {

@@ -34,6 +34,16 @@ interface RareReading {
   levels: Level[]
 }
 
+interface ExampleUse {
+  meaningId: number
+  position: number
+}
+
+/** Tells whether a reading belongs into the levels. */
+function isCoreReading({ common, level }: DatasetReading): boolean {
+  return common || level.jlpt !== UNLISTED_LEVEL
+}
+
 /** Rejects codes that stand for a part without a character, such as CDP-8BC4. */
 function isSingleCharacter(text: string): boolean {
   return [...text].length === 1
@@ -46,6 +56,8 @@ function isSingleCharacter(text: string): boolean {
 export class DictionaryRows {
   /** Counts the rows that take returns next. */
   count = 0
+  /** Turns true at the first rare word, since the dataset lists those last. */
+  hasAllCoreWords = false
 
   private rows = new Map<SQLiteTable, Row[]>()
   private readonly kanji = new Map<string, KnownKanji>()
@@ -53,6 +65,8 @@ export class DictionaryRows {
   private readonly wordIds = new Map<string, number>()
   private readonly shownKanji = new Set<string>()
   private readonly rareReadings = new Map<string, RareReading[]>()
+  /** Holds the meanings that wait for an example, which comes later in the dataset. */
+  private readonly exampleUses = new Map<number, ExampleUse[]>()
 
   addEntry({ section, key, value }: Entry): void {
     if (section === "kanji") {
@@ -65,23 +79,22 @@ export class DictionaryRows {
   }
 
   /**
-   * Adds the rows that need the whole dataset. Yields their count often, so that they
-   * can be saved in between.
+   * Links the kanji to the words read so far, and to their sound families. Pauses
+   * after each of them, so that the rows can be saved in between.
    */
-  *finish(): Generator<number, void> {
+  *linkKanji(): Generator<void, void> {
     for (const { id: kanjiId, words } of this.kanji.values()) {
-      words.forEach((text, position) =>
-        this.add(schema.kanjiWords, {
-          kanjiId,
-          position,
-          wordId: this.wordIds.get(text),
-        }),
-      )
-      yield this.count
+      words.forEach((text, position) => {
+        const wordId = this.wordIds.get(text)
+        if (wordId !== undefined) {
+          this.add(schema.kanjiWords, { kanjiId, position, wordId })
+        }
+      })
+      yield
     }
     for (const family of this.families.values()) {
       this.addSoundFamily(family)
-      yield this.count
+      yield
     }
   }
 
@@ -198,9 +211,10 @@ export class DictionaryRows {
     })
     this.wordIds.set(text, word.id)
     const year = findWordYear(this.kanji, text)
+    this.hasAllCoreWords ||= !word.readings.some(isCoreReading)
     word.readings.forEach((reading, readingPosition) => {
       const id = Number(reading.jmdict_id)
-      const isCore = reading.common || reading.level.jlpt !== UNLISTED_LEVEL
+      const isCore = isCoreReading(reading)
       const levels = [findJLPTLevel(reading.level.jlpt), year].flatMap(
         (level) => level ?? [],
       )
@@ -248,13 +262,11 @@ export class DictionaryRows {
     meanings.forEach(({ id, gloss, examples = [] }, position) => {
       this.add(schema.meanings, { id, readingId, position })
       this.addTranslations(schema.meaningGlosses, { meaningId: id }, gloss)
-      examples.forEach((exampleId, examplePosition) =>
-        this.add(schema.meaningExamples, {
-          meaningId: id,
-          position: examplePosition,
-          exampleId,
-        }),
-      )
+      examples.forEach((exampleId, examplePosition) => {
+        const uses = this.exampleUses.get(exampleId) ?? []
+        uses.push({ meaningId: id, position: examplePosition })
+        this.exampleUses.set(exampleId, uses)
+      })
     })
   }
 
@@ -267,6 +279,9 @@ export class DictionaryRows {
   private addExample(id: number, example: DatasetExample): void {
     const { ja, ...translations } = example
     this.add(schema.examples, { id, text: ja })
+    this.exampleUses.get(id)?.forEach((use) => {
+      this.add(schema.meaningExamples, { ...use, exampleId: id })
+    })
     for (const [language, text] of Object.entries(translations)) {
       this.add(schema.exampleTranslations, { exampleId: id, language, text })
     }

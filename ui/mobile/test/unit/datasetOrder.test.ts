@@ -81,7 +81,9 @@ function listByReading(pick: (reading: DatasetReading) => unknown[]): List[] {
 describe("the order of the bundled dataset", () => {
   beforeAll(async () => {
     await runMigrations()
-    await prepareDictionary(() => {})
+    await new Promise<void>((resolve, reject) => {
+      prepareDictionary(() => {}, resolve).catch(reject)
+    })
   }, IMPORT_TIMEOUT)
 
   it("is kept for kanji and words", async () => {

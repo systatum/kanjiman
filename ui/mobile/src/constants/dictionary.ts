@@ -4,7 +4,9 @@ export const DictionaryStage = {
   EMPTY: 0,
   /** Some rows are there, and the others are still missing. */
   STARTED: 1,
-  COMPLETE: 2,
+  /** The kanji and the words of all levels are there. */
+  CORE_READY: 2,
+  COMPLETE: 3,
 } as const
 
 export type DictionaryStage =

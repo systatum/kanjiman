@@ -6,6 +6,7 @@ import { prepareDictionary, runMigrations } from "@db/repo"
 import LoadingScreen from "@ui/screens/LoadingScreen"
 import StartupFailure from "@ui/fragments/StartupFailure"
 import Router from "@ui/router"
+import { announceDictionaryUpdate } from "./dictionaryUpdates"
 
 const Startup = {
   LOADING: "loading",
@@ -23,7 +24,7 @@ function App(): React.JSX.Element {
   useEffect(() => {
     async function bootstrap() {
       await runMigrations()
-      await prepareDictionary(setProgress)
+      await prepareDictionary(setProgress, announceDictionaryUpdate)
     }
     bootstrap().then(
       () => setStartup(Startup.READY),
