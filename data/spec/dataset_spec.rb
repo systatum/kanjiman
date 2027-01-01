@@ -213,6 +213,13 @@ describe "the built dataset" do
     expect(wrong).to be_empty, wrong.join
   end
 
+  it "has no word that a review left out" do
+    path = File.join(Kanjiman::INPUT_DIR, "ignored_words.csv")
+    ignored_ids = CSV.read(path, headers: true).map { |row| row["jmdict_id"] }
+
+    expect(@by_id.keys & ignored_ids).to be_empty
+  end
+
   it "has no common word made only of N5 and N4 kanji in N2 or N1, unless a list or review does",
      skip: needs_lists do
     listed_ids = read_list("jlpt-vocab", 1..5).map { |row| row["id"] }

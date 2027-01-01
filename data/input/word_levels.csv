@@ -1333,3 +1333,203 @@ level,jmdict_id,word,reading,meaning
 1,1499760,風下,かざしも,"leeward, lee"
 1,1288170,黒木,くろき,unbarked lumber
 1,1579030,黒白,くろしろ,"black and white, right and wrong"
+5,2017560,たい,たい,"want to do ..., would like to do ..."
+5,1004200,けど,けど,"but, however"
+5,1132620,メール,メール,email
+5,1077720,チケット,チケット,ticket
+5,1053280,コンビニ,コンビニ,convenience store
+5,2002400,ううん,ううん,"um, er"
+5,2122310,え,え,"eh?, what?"
+4,2143350,かも,かも,"may, might"
+4,2016410,みたい,みたい,"-like, sort of"
+4,1002940,かな,かな,I wonder
+4,2850805,ですが,ですが,"but, however"
+4,1202260,皆様,みなさま,everyone
+4,1022880,インターネット,インターネット,Internet
+4,1648000,ホームページ,ホームページ,"home page (of a website or browser), homepage"
+4,1017590,アニメ,アニメ,"animation, animated film"
+4,1054620,ゴルフ,ゴルフ,golf
+4,1097870,バイト,バイト,"part-time job, side job"
+4,1097810,バイク,バイク,"motorcycle, motorbike"
+4,1038050,カフェ,カフェ,"café, cafe"
+4,1147870,ロボット,ロボット,robot
+4,1017240,アドレス,アドレス,address
+4,1333520,週末,しゅうまつ,weekend
+4,1524670,毎回,まいかい,"every time, each round"
+3,2780660,もの,もの,indicates reason or excuse
+3,1008590,として,として,"as (i.e. in the role of), for (i.e. from the viewpoint of)"
+3,2089060,なんて,なんて,"things like, something like"
+3,2029100,わ,わ,indicates emotion or admiration
+3,1009990,のみ,のみ,"only, nothing but"
+3,2083720,っぽい,っぽい,"-ish, -like"
+3,1008030,つい,つい,just (now)
+3,1006630,そうすると,そうすると,"having done that, if that is done"
+3,1002800,かしら,かしら,"I wonder, do you think?"
+3,2034300,にかけて,にかけて,"till, to"
+3,2834812,ぜ,ぜ,adds light emphasis or insistence to a statement
+3,1126560,マイ,マイ,"my, one's own"
+3,2067770,等,ら,pluralizing suffix
+3,1554840,力,りょく,"strength, power"
+3,2067900,間,かん,"interval, period of time"
+3,2098290,内,ない,"within ..., inside ..."
+3,1955970,感,かん,"feeling, sensation"
+3,1429740,長,ちょう,"head, chief"
+3,1450690,頭,とう,"counter for large animals (e.g. head of cattle), counter for insects in a collection"
+3,2068010,位,い,"rank, place (e.g. first place)"
+3,2227930,外,がい,"outside ..., beyond ..."
+3,1204860,各,かく,"each, every"
+3,1499730,風,ふう,"manner, way"
+3,2153770,小,こ,"small, little"
+3,2153730,業,ぎょう,"work, business"
+3,1500330,副,ふく,"assistant, associate"
+3,2080720,両,りょう,"both (hands, parents, sides, etc.)"
+3,2242840,未,み,"not yet, un-"
+3,1514300,歩,ほ,"step, stride"
+3,1480060,反,はん,anti-
+3,1427430,兆,ちょう,"10^12, 1,000,000,000,000"
+3,1143400,リンク,リンク,"link, linking"
+3,1055810,サイト,サイト,site
+3,1093020,ネット,ネット,network
+3,1021680,イベント,イベント,event
+3,1015230,アクセス,アクセス,"access (to a place, esp. using public transport)"
+3,1044910,クリック,クリック,(mouse) click
+3,1138270,ライブ,ライブ,"live (broadcasting, music, etc.)"
+3,1117210,プロジェクト,プロジェクト,project
+3,1136600,ユーザー,ユーザー,user
+3,1069720,スタッフ,スタッフ,"staff, staff member"
+3,1093120,ネットワーク,ネットワーク,network
+3,1083030,デジタル,デジタル,digital
+3,1057630,サポート,サポート,support
+3,1059720,シーン,シーン,"scene, sight"
+3,1141500,リスト,リスト,list
+3,1074730,セミナー,セミナー,seminar
+3,1075510,ソフトウェア,ソフトウェア,software
+3,1018210,アプリケーション,アプリケーション,"application, application software"
+3,1138390,ライン,ライン,line
+3,1132680,メイン,メイン,"main, principal"
+3,1114090,ブランド,ブランド,brand
+3,1124300,ボランティア,ボランティア,volunteer
+3,1035640,オリジナル,オリジナル,original
+3,1102990,パワー,パワー,power
+3,1078420,ツアー,ツアー,tour
+3,1070830,ストーリー,ストーリー,"story, tale"
+3,1017070,アドバイス,アドバイス,advice
+3,1077010,ダウンロード,ダウンロード,download
+3,1140590,リーダー,リーダー,leader
+3,1147600,ロック,ロック,lock
+3,2846323,ロック,ロック,rock (music)
+3,1148570,ワールドカップ,ワールドカップ,World Cup (e.g. soccer)
+3,1103800,ヒット,ヒット,"hit, base hit"
+3,2397590,パー,パー,paper (in rock-paper-scissors)
+3,1923480,キャラ,キャラ,(fictional) character
+3,1076730,ダイエット,ダイエット,"diet, dieting"
+3,1040970,キーワード,キーワード,"key word, key phrase"
+3,1063870,シンプル,シンプル,"simple, plain"
+3,1134030,メリット,メリット,"advantage, benefit"
+3,1013640,アート,アート,art
+3,1128870,マニュアル,マニュアル,(instruction) manual
+3,1030100,エリア,エリア,area
+3,1013560,アーティスト,アーティスト,"artist, musician"
+3,1042250,キャンペーン,キャンペーン,"(sales) promotion, (sales, advertising) campaign"
+3,1140990,リアル,リアル,"real, realistic"
+3,1041920,キャラクター,キャラクター,"character, personality"
+3,1025450,ウイルス,ウイルス,virus
+3,1036930,カウンター,カウンター,"counter, counting device"
+3,1137950,ライト,ライト,light
+3,1083630,デビュー,デビュー,"debut, doing something for the first time"
+3,1070550,ステップ,ステップ,"step (of a staircase, etc.), running board (of a bus, train)"
+3,1117820,プロフィール,プロフィール,profile
+3,1108210,ファッション,ファッション,fashion
+3,1014200,アイテム,アイテム,item
+3,1143680,ルート,ルート,"route, path"
+3,1062760,ショッピング,ショッピング,shopping
+3,1032320,オーナー,オーナー,owner (esp. of a business)
+3,1035040,オプション,オプション,"option, choice"
+3,1015170,アクション,アクション,action
+3,1116540,プレイヤー,プレイヤー,player
+3,1115010,ブロック,ブロック,"block (solid piece of material), chunk (e.g. of meat)"
+3,1029620,エピソード,エピソード,"episode, anecdote"
+3,1120510,ペース,ペース,pace
+3,1101520,パスワード,パスワード,password
+3,1078020,チャレンジ,チャレンジ,"taking on (a challenge), attempt"
+3,1029100,エッセイ,エッセイ,essay
+3,1083120,デスク,デスク,desk
+3,1101710,パッケージ,パッケージ,package
+3,1100850,パートナー,パートナー,(dance) partner
+3,1136950,ユーロ,ユーロ,euro (currency)
+3,1097080,バージョン,バージョン,version
+3,1131240,ミニ,ミニ,mini-
+3,1286930,国内,こくない,"within the country, inside the county"
+3,1294090,最新,さいしん,"latest, newest"
+3,1512850,弁護士,べんごし,"lawyer, attorney"
+3,1407860,多数,たすう,"large number (of), many"
+3,1392680,前回,ぜんかい,"previous time, last time"
+3,1316470,次回,じかい,next time (occasion)
+3,1197610,画面,がめん,"screen (of a TV, computer, etc.)"
+3,1415190,大量,たいりょう,"large quantity, massive (quantity)"
+3,1182580,沖縄,おきなわ,"Okinawa (city, prefecture)"
+3,1250630,掲示板,けいじばん,"bulletin board, display board"
+3,1589930,書き込み,かきこみ,writing
+3,1343730,書き込む,かきこむ,"to fill in (field, entry, etc.), to fill out (form)"
+3,1284030,高齢,こうれい,"advanced age, old age"
+3,1607450,戦後,せんご,"postwar period, period after Second World War"
+3,1412840,台湾,たいわん,Taiwan
+3,1491520,不可能,ふかのう,impossible
+3,1308640,市内,しない,"in the city, within the city"
+3,1606650,我が家,わがや,"one's house, one's home"
+3,1413530,大型,おおがた,"large, large-sized"
+3,1547510,翌日,よくじつ,next day
+3,1580700,人数,にんずう,the number of people
+3,1308610,市長,しちょう,mayor
+3,1183880,音声,おんせい,"voice, speech"
+3,1445030,都道府県,とどうふけん,"prefectures (of Japan), largest administrative divisions of Japan: Tokyo-to, Osaka-fu, Kyoto-fu, Hokkaido and the remaining prefectures"
+3,1243710,九州,きゅうしゅう,Kyūshū (southernmost of the four main islands of Japan)
+3,1596250,税込み,ぜいこみ,"including tax (of a price), pretax (income or profits)"
+3,1392330,選択肢,せんたくし,"choices, alternatives"
+3,1602900,不要,ふよう,"unnecessary, unneeded"
+3,1524230,魔法,まほう,"magic, witchcraft"
+3,1225490,疑い,うたがい,"doubt, question"
+3,1179810,応える,こたえる,"to respond, to answer"
+3,1296160,裁判所,さいばんしょ,"court, courthouse"
+3,1333460,週刊,しゅうかん,weekly publication
+3,2850709,渋谷,しぶや,"Shibuya City (special ward of Tokyo), Shibuya"
+3,2164660,札幌,さっぽろ,Sapporo (city in Hokkaido)
+3,1611970,明治,めいじ,Meiji era (1868.9.8-1912.7.30)
+3,1279870,江戸,えど,"Edo (shogunate capital; former name of Tokyo), Yedo"
+3,1501930,仏教,ぶっきょう,Buddhism
+3,1500920,幅広い,はばひろい,"extensive, wide"
+3,1628260,頂ける,いただける,"to be able to receive, to be able to take"
+3,1329810,受信,じゅしん,"receiving (a message, letter, email, etc.), reception (radio, TV, etc.)"
+3,1402820,送信,そうしん,"transmission, sending"
+3,1512240,返信,へんしん,"reply (e.g. email, fax, letter), answer"
+3,1167180,一覧,いちらん,"look, glance"
+3,1293720,最悪,さいあく,worst
+3,1409610,体調,たいちょう,"physical condition, state of health"
+3,1276150,口座,こうざ,account (e.g. bank)
+3,1441210,転職,てんしょく,"change of job, change of occupation"
+2,1595125,心,しん,"heart, mind"
+2,1606800,割り,わり,"rate, ratio"
+2,1282270,講座,こうざ,course (e.g. of lectures)
+2,1204500,概要,がいよう,"outline, summary"
+2,1342630,初期,しょき,"early days, early years"
+2,1545380,容疑,ようぎ,"suspicion, charge"
+2,1440800,店舗,てんぽ,"shop, store"
+2,1466790,入門,にゅうもん,"becoming a pupil (of), becoming a disciple"
+2,1510950,変換,へんかん,"change, conversion"
+2,1158960,違法,いほう,"illegal, illicit"
+2,1559510,連載,れんさい,"serialization, serialisation"
+2,1399630,想定,そうてい,"hypothesis, supposition"
+2,1199040,解消,かいしょう,"cancellation, liquidation"
+2,1591250,奇跡,きせき,"miracle, wonder"
+2,1590300,数々,かずかず,"many, numerous"
+2,1601820,久々,ひさびさ,"(in a) long time, long time (ago)"
+2,1557730,霊,れい,"soul, spirit"
+2,1153270,圧倒的,あっとうてき,overwhelming
+2,1261750,原子力,げんしりょく,"atomic energy, nuclear power"
+2,1467590,認定,にんてい,"authorization, authorisation"
+2,1329790,受賞,じゅしょう,"winning a prize, receiving an award"
+2,1467580,認知,にんち,"acknowledgement, acknowledgment"
+2,1500720,復帰,ふっき,"return, reversion"
+2,1481130,反論,はんろん,"objection, refutation"
+2,1373160,数値,すうち,numerical value
+2,1316510,次元,じげん,dimension
