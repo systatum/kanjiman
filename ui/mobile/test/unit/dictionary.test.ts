@@ -407,6 +407,15 @@ describe("prepareDictionary", () => {
     ])
   })
 
+  it("refuses a row that belongs to nothing", async () => {
+    const { dictionaryFile } = require("@db/driver")
+    const add = dictionaryFile.executeTogether([
+      ["INSERT INTO meanings (id, reading_id, position) VALUES (-1, -1, 0)"],
+    ])
+
+    await expect(add).rejects.toThrow(/foreign key/i)
+  })
+
   it("takes the readings of an example for no translation", async () => {
     const { db } = require("@db/driver")
     const schema = require("@db/schema/dictionary")
@@ -647,7 +656,10 @@ describe("prepareDictionary", () => {
   it("reports damage once that a screen finds, and repairs it", async () => {
     const reportDamage = jest.fn()
     app.onDictionaryDamage(reportDamage)
-    await getFile().connection.execute("DROP TABLE kanji")
+    const { connection } = getFile()
+    // Loses the table as damage would, since SQLite refuses to drop one in use.
+    connection.executeSync("PRAGMA foreign_keys = OFF")
+    await connection.execute("DROP TABLE kanji")
     await expect(findKanji(Level.JLPT_N5)).rejects.toThrow()
     await expect(findKanji(Level.JLPT_N5)).rejects.toThrow()
     expect(reportDamage).toHaveBeenCalledTimes(1)

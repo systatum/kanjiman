@@ -31,6 +31,8 @@ export class DatabaseFile {
       // Waits until each change is safe on the disk, so that even a power cut loses
       // nothing.
       this.handle.executeSync("PRAGMA synchronous = FULL")
+      // Refuses rows that point to nothing. SQLite only checks them if it is told to.
+      this.handle.executeSync("PRAGMA foreign_keys = ON")
       this.isReady = true
     }
     return this.handle
