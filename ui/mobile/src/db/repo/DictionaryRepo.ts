@@ -1,4 +1,4 @@
-import { fillPlaceholders, getTableColumns, inArray, sql } from "drizzle-orm"
+import { getTableColumns, inArray, sql } from "drizzle-orm"
 import type { SQLiteTable } from "drizzle-orm/sqlite-core"
 import type { Scalar } from "@op-engineering/op-sqlite"
 import type { Row } from "@db/dictionary/DictionaryRows"
@@ -29,14 +29,21 @@ const TABLES: SQLiteTable[] = [
   kanji,
 ]
 
-function createInsert(table: SQLiteTable) {
-  const placeholders = Object.keys(getTableColumns(table)).map((key) => [
-    key,
-    sql.placeholder(key),
-  ])
+/**
+ * Writes one statement for all rows of a table. SQLite prepares a statement again for
+ * each run, which takes longer than adding the row itself.
+ */
+function createInsert(table: SQLiteTable, rows: Row[]) {
+  const keys = Object.keys(getTableColumns(table))
+  const values = rows.map((row) => keys.map((key) => row[key]))
+  const columns = keys.map((_, index) => sql`value ->> ${sql.raw(`${index}`)}`)
+  // Needs a condition, or SQLite takes ON CONFLICT for a part of the join.
   return db
     .insert(table)
-    .values(Object.fromEntries(placeholders))
+    .select(
+      sql`SELECT ${sql.join(columns, sql`, `)}
+        FROM json_each(${JSON.stringify(values)}) WHERE true`,
+    )
     .onConflictDoNothing()
     .toSQL()
 }
@@ -45,12 +52,9 @@ class DictionaryRepo {
   /** Adds rows in one transaction and skips those that are there already. */
   async add(rowsByTable: Map<SQLiteTable, Row[]>): Promise<void> {
     const commands = [...rowsByTable].map(
-      ([table, rows]): [string, Scalar[][]] => {
-        const insert = createInsert(table)
-        const values = rows.map(
-          (row) => fillPlaceholders(insert.params, row) as Scalar[],
-        )
-        return [insert.sql, values]
+      ([table, rows]): [string, Scalar[]] => {
+        const insert = createInsert(table, rows)
+        return [insert.sql, insert.params as Scalar[]]
       },
     )
     await opsqlite.executeBatch(commands)

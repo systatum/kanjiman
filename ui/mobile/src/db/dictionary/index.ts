@@ -7,7 +7,7 @@ import { DICTIONARY_VERSION } from "./dataset"
 import { DictionaryRows } from "./DictionaryRows"
 import { EntryReader } from "./EntryReader"
 
-const ROWS_PER_BATCH = 10_000
+const ROWS_PER_BATCH = 20_000
 // Leaves room in the progress for the rows that wait until everything is read.
 const READING_SHARE = 0.9
 
@@ -49,6 +49,7 @@ export async function prepareDictionary(
     await saveFullBatch(rows.count)
     onProgress(progress * READING_SHARE)
   }
+  reader.finish().forEach((entry) => rows.addEntry(entry))
   for (const count of rows.finish()) {
     await saveFullBatch(count)
   }
