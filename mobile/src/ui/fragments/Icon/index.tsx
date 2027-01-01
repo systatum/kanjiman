@@ -1,0 +1,35 @@
+import React from "react"
+import { SvgXml } from "react-native-svg"
+import levels from "./icons/levels.svg"
+import previous from "./icons/previous.svg"
+
+const ICONS = {
+  levels,
+  previous,
+} as const
+
+export type IconName = keyof typeof ICONS
+
+interface Props {
+  name: IconName
+  color: string
+  size?: number
+  /** Replaces the line width of the file, where a design asks for a thinner icon. */
+  strokeWidth?: number
+}
+
+function Icon(props: Props): React.JSX.Element {
+  const { name, color, size = 24, strokeWidth } = props
+  const lineWidth = strokeWidth === undefined ? {} : { strokeWidth }
+  return (
+    <SvgXml
+      xml={ICONS[name]}
+      width={size}
+      height={size}
+      color={color}
+      {...lineWidth}
+    />
+  )
+}
+
+export default Icon
