@@ -3,10 +3,11 @@ import { Pressable } from "react-native"
 import { StyleSheet } from "react-native-unistyles"
 import AppText from "@ui/fragments/AppText"
 import JapaneseText from "@ui/fragments/JapaneseText"
+import { fitFontSize } from "./fitFontSize"
 
-const MIN_FONT_SIZE = 18
 const LINE_HEIGHT = 1.2
 const PADDING = 4
+const BORDER_WIDTH = 1.5
 
 interface Props {
   text: string
@@ -19,15 +20,14 @@ interface Props {
   onPress?: () => void
 }
 
-/** Shrinks a long word until one line holds it, or two lines once it gets too small. */
-function fitFontSize(text: string, width: number, fontSize: number): number {
-  const sizeOfOneLine = Math.floor((width - 2 * PADDING) / text.length)
-  return Math.max(MIN_FONT_SIZE, Math.min(fontSize, sizeOfOneLine))
-}
-
 function MasteryTile(props: Props): React.JSX.Element {
   const { text, width, height, fontSize, caption, onPress } = props
-  const fittingSize = fitFontSize(text, width, fontSize)
+  const fittingSize = fitFontSize(text, {
+    width: width - 2 * (PADDING + BORDER_WIDTH),
+    height: height - 2 * BORDER_WIDTH,
+    fontSize,
+    lineHeight: LINE_HEIGHT,
+  })
   const lineHeight = Math.round(fittingSize * LINE_HEIGHT)
   return (
     <Pressable
@@ -58,7 +58,7 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: PADDING,
-    borderWidth: 1.5,
+    borderWidth: BORDER_WIDTH,
     borderColor: theme.colors.tileBorder,
     borderRadius: 12,
     backgroundColor: theme.colors.background,
