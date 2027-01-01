@@ -39,4 +39,18 @@ describe("runMigrations", () => {
     expect(level).toBe(Level.SCHOOL_3)
     expect(system).toBe(LevelSystem.SCHOOL)
   })
+
+  it("undoes a migration that fails halfway, and applies it the next time", async () => {
+    const bundled = migrations.migrations as Record<string, string>
+    const breakpoint = "--> statement-breakpoint"
+    bundled.m9999 = `CREATE TABLE half (id integer);${breakpoint} not SQL`
+    await expect(runMigrations()).rejects.toThrow()
+
+    bundled.m9999 = "CREATE TABLE half (id integer);"
+    await runMigrations()
+
+    const { rows } = await opsqlite.execute("SELECT * FROM half")
+    expect(rows).toEqual([])
+    delete bundled.m9999
+  })
 })

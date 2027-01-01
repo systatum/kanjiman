@@ -24,12 +24,11 @@ export async function runMigrations(): Promise<void> {
       continue
     }
 
+    // Saves the change together with its tag, so that no launch finds half of it.
     const statements = migrationSQL.split("--> statement-breakpoint")
-    for (const statement of statements) {
-      await opsqlite.execute(statement)
-    }
-    await opsqlite.execute(`INSERT INTO ${MIGRATIONS_TABLE} (tag) VALUES (?)`, [
-      tag,
+    await opsqlite.executeBatch([
+      ...statements.map((statement): [string] => [statement]),
+      [`INSERT INTO ${MIGRATIONS_TABLE} (tag) VALUES (?)`, [tag]],
     ])
   }
 }
