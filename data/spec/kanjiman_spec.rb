@@ -20,7 +20,13 @@ describe Kanjiman::Build do
     File.write(target, content)
   end
 
-  def create_word(id, *spellings, common: true, glosses: ["gloss"])
+  def create_word(
+    id,
+    *spellings,
+    reading: "よみ#{id}",
+    common: true,
+    glosses: ["gloss"]
+  )
     form = { common: common, tags: [] }
     senses = glosses.map do |gloss|
       { partOfSpeech: ["n"], gloss: [{ text: gloss }], misc: [], info: [] }
@@ -29,7 +35,7 @@ describe Kanjiman::Build do
     {
       id: id,
       kanji: spellings.map { |spelling| form.merge(text: spelling) },
-      kana: [form.merge(text: "よみ#{id}", appliesToKanji: ["*"])],
+      kana: [form.merge(text: reading, appliesToKanji: ["*"])],
       sense: senses
     }
   end
@@ -43,6 +49,60 @@ describe Kanjiman::Build do
     }
   end
 
+  def write_bzip2(path, lines)
+    target = File.join(sources, path)
+    FileUtils.mkdir_p(File.dirname(target))
+    Bzip2::FFI::Writer.write(target, lines.map { |line| "#{line}\n" }.join)
+  end
+
+  # Writes the sources whose sentences do not say which JMdict sense they use.
+  def write_unlabeled_sentences
+    japanese = [
+      "1\tjpn\t昨日、手紙を書いた。",
+      "2\tjpn\t生物を食べた。",
+      "3\tjpn\t生物だ。",
+      "7\tjpn\t私たちは握手した。"
+    ]
+    english = [
+      "4\teng\tI wrote a letter yesterday.",
+      "5\teng\tI ate raw food.",
+      "6\teng\tThere it is.",
+      "8\teng\tWe shook hands."
+    ]
+    wiktionary = [
+      create_wiktionary_entry("海の生物", "a sea organism", "example"),
+      create_wiktionary_entry("古い生物", "an old organism", "quotation"),
+      create_wiktionary_entry("小さな生物", "a tiny organism\n(a note)", "example")
+    ]
+    kyoto_japanese = "寺院を建てた。\n手紙を受け取った。\n"
+    kyoto_english = "He built a temple.\nHe received a letter.\n"
+
+    write_bzip2("tatoeba/jpn_sentences.tsv.bz2", japanese)
+    write_bzip2("tatoeba/eng_sentences.tsv.bz2", english)
+    write_bzip2("tatoeba/jpn-eng_links.tsv.bz2", ["1\t4", "2\t5", "3\t6", "7\t8"])
+    write_source("wiktionary-ja.jsonl.gz", Zlib.gzip(wiktionary.join("\n")))
+    write_source("kyoto/kyoto-train.ja", kyoto_japanese)
+    write_source("kyoto/kyoto-train.en", kyoto_english)
+  end
+
+  # Creates an entry for 生物 in the reading せいぶつ, with one example.
+  def create_wiktionary_entry(ja, en, type)
+    example = { text: ja, translation: en, type: type }
+    JSON.generate(
+      word: "生物",
+      sounds: [{ other: "せいぶつ" }],
+      senses: [{ glosses: ["organism"], examples: [example] }]
+    )
+  end
+
+  # Lists the Japanese examples of each reading of a word.
+  def list_examples(dataset, spelling)
+    dataset["words"][spelling]["readings"].map do |reading|
+      ids = reading["meanings"].flat_map { |meaning| meaning.fetch("examples", []) }
+      ids.map { |id| dataset["examples"][id.to_s]["ja"] }
+    end
+  end
+
   # Writes the smallest set of sources that a build accepts.
   def write_sources
     listed_ids = (1..20).map(&:to_s)
@@ -50,7 +110,15 @@ describe Kanjiman::Build do
     unlisted_common = create_word("21", "学び", glosses: %w[study learning])
     other_reading = create_word("23", "学び", "学び方", common: false)
     unlisted_rare = create_word("22", "学匪", common: false, glosses: %w[gloss gloss])
-    words = [*listed, unlisted_common, unlisted_rare, other_reading]
+    unlabeled = [
+      create_word("31", "書く", glosses: ["to write"]),
+      create_word("32", "手紙", glosses: ["letter"]),
+      create_word("33", "寺院", "ＴＥＲＡ", glosses: ["temple"]),
+      create_word("34", "生物", reading: "せいぶつ", glosses: ["organism"]),
+      create_word("35", "生物", reading: "なまもの", glosses: ["raw food"]),
+      create_word("36", "握手", glosses: ["handshake", "joining hands"])
+    ]
+    words = [*listed, unlisted_common, unlisted_rare, other_reading, *unlabeled]
     grades = { "学" => 1, "給" => 4, "込" => 8, "伊" => 9 }
     characters = grades.map { |literal, grade| create_character(literal, grade) }
     sentences = +<<~TEXT
@@ -94,6 +162,7 @@ describe Kanjiman::Build do
     write_source("ninjal/kyoikukihongoi_2009B.csv", school_list)
     write_source("ninjal/rokusyutaisyo.csv", "")
     write_source("examples.utf.gz", Zlib.gzip(sentences))
+    write_unlabeled_sentences
     write_source("english-wordnet.xml.gz", Zlib.gzip(""))
 
     header = "jmdict_seq,kana,kanji,waller_definition\n"
@@ -155,6 +224,29 @@ describe Kanjiman::Build do
 
       expect(meaning["id"]).to eq(80_030_221_140)
       expect(repeated_ids).to eq([195_257_067_627, 87_031_743_683])
+    end
+
+    it "adds an unlabeled sentence to a word that it contains in another form" do
+      examples = list_examples(build_dataset, "書く")
+
+      expect(examples).to eq([["昨日、手紙を書いた。"]])
+    end
+
+    it "places an unlabeled sentence by its source or translation, or skips it" do
+      examples = list_examples(build_dataset, "生物")
+
+      expect(examples).to eq([["海の生物"], ["生物を食べた。"]])
+    end
+
+    it "skips a sentence that shares only one word with a later sense" do
+      expect(list_examples(build_dataset, "握手")).to eq([[]])
+    end
+
+    it "uses the Kyoto corpus only for words without another sentence" do
+      dataset = build_dataset
+
+      expect(list_examples(dataset, "寺院")).to eq([["寺院を建てた。"]])
+      expect(list_examples(dataset, "手紙")).to eq([["昨日、手紙を書いた。"]])
     end
 
     it "derives the ID of a kanji from its code point" do

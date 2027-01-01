@@ -27,12 +27,17 @@ There is no official JLPT word or kanji list since 2010, so all levels are estim
 | Words: spellings, readings, senses, common flag | JMdict (English) via jmdict-simplified | CC BY-SA 4.0 (EDRDG) |
 | Example sentences | [Tatoeba](https://tatoeba.org/), as linked to JMdict senses (jmdict-examples-eng) | CC BY 2.0 FR |
 | More example sentences, indexed by word and sense | [Tanaka Corpus](https://www.edrdg.org/wiki/index.php/Tanaka_Corpus), maintained in Tatoeba and [distributed by EDRDG](http://ftp.edrdg.org/pub/Nihongo/examples.utf.gz) | CC BY 2.0 FR |
+| More example sentences, new since that index | [Tatoeba exports](https://tatoeba.org/en/downloads) | CC BY 2.0 FR |
+| Usage examples, without quotations | [Wiktionary](https://en.wiktionary.org/wiki/Wiktionary:Copyrights), extracted by [kaikki.org](https://kaikki.org/dictionary/Japanese/) | CC BY-SA 4.0 |
+| Formal sentences for words without other examples | [Japanese-English Bilingual Corpus of Wikipedia's Kyoto Articles](https://alaginrc.nict.go.jp/WikiCorpus/index_E.html) (NICT), from the [Kyoto Free Translation Task](https://www.phontron.com/kftt/) | CC BY-SA 3.0 |
 | Per-kanji furigana of words | [JmdictFurigana](https://github.com/Doublevil/JmdictFurigana) | CC BY-SA 4.0 |
 | Word JLPT level | [yomitan-jlpt-vocab](https://github.com/stephenmk/yomitan-jlpt-vocab) | CC BY-SA 4.0 |
 | Word JLPT level, where the list above has none | [open-anki-jlpt-decks](https://github.com/jamsinclair/open-anki-jlpt-decks) (pinned commit) | MIT |
 | Word school grade, and learner word lists for the word level estimate | NINJAL [Database of Basic Vocabulary in Education and in Japanese Language Education](https://mmsrv.ninjal.ac.jp/brfvep/en/index.html) | CC BY 4.0 |
 | Word frequency rank | Leeds University internet corpus (via web.archive.org) | CC BY |
 | Pitch accent of word readings | [Kanjium](https://github.com/mifunetoshiro/kanjium) `accents.txt` (pinned to its 2024-06-16 version) | CC BY-SA 4.0 |
-| English lemmas and synonyms (meaning order only) | [Open English WordNet](https://github.com/globalwordnet/english-wordnet) | CC BY 4.0 |
+| English lemmas and synonyms (meaning order and example matching only) | [Open English WordNet](https://github.com/globalwordnet/english-wordnet) | CC BY 4.0 |
+
+NICT asks every user of its data to show this credit: "The translated sentences used in this service contain English contents which is translated by the National Institute of Information and Communications Technology (NICT) from Japanese sentences on Wikipedia. Our use of this data is licensed by the Creative Commons Attribution-Share-Alike License 3.0. Please refer to http://creativecommons.org/licenses/by-sa/3.0/ or http://alaginrc.nict.go.jp/WikiCorpus/ for details."
 
 If the app ships this data, the EDRDG licence requires attribution; see <https://www.edrdg.org/edrdg/licence.html>. Kanjium asks apps to show: "The pitch accent notation, verb particle data, phonetics, homonyms and other additions or modifications to EDICT, KANJIDIC or KRADFILE were provided by Uros O. through his free database."

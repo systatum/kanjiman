@@ -21,3 +21,12 @@ gem "rspec", "~> 3.13"
 
 # Compresses the dataset.
 gem "zstd-ruby", "~> 2.1"
+
+# Reads the Tatoeba exports.
+gem "bzip2-ffi", "~> 1.1"
+
+# Splits Japanese sentences into words.
+gem "suika", "~> 0.3"
+
+# Splits sentences on several processor cores.
+gem "parallel", "~> 1.26"

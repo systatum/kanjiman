@@ -18,6 +18,7 @@ require "csv"
 require "digest"
 require "json"
 require "matrix"
+require "parallel"
 require "zlib"
 require "set"
 require "net/http"
@@ -26,7 +27,9 @@ require "fileutils"
 require "rubygems/package"
 require "stringio"
 require "time"
+require "bzip2/ffi"
 require "roo"
+require "suika"
 require "thor"
 require "zstd-ruby"
 
@@ -65,10 +68,26 @@ module Kanjiman
   # Tatoeba sentence pairs, each indexed by the words and senses that it uses.
   EXAMPLES_URL = "http://ftp.edrdg.org/pub/Nihongo/examples.utf.gz"
   EXAMPLES_FILE = "examples.utf.gz"
+  TATOEBA_BASE_URL = "https://downloads.tatoeba.org/exports/per_language/"
+  TATOEBA_FILES = %w[
+    jpn/jpn_sentences.tsv.bz2
+    jpn/jpn-eng_links.tsv.bz2
+    eng/eng_sentences.tsv.bz2
+  ].freeze
+  # English Wiktionary, extracted to JSON lines by kaikki.org.
+  WIKTIONARY_URL = "https://kaikki.org/dictionary/Japanese/" \
+                   "kaikki.org-dictionary-Japanese.jsonl.gz"
+  WIKTIONARY_FILE = "wiktionary-ja.jsonl.gz"
+  # Wikipedia articles about Kyoto, translated by NICT.
+  KYOTO_URL = "https://www.phontron.com/kftt/download/kftt-data-1.0.tar.gz"
+  KYOTO_FILES = %w[kyoto-train.ja kyoto-train.en].freeze
+  # Enough to choose from, since splitting all of its sentences takes many minutes.
+  KYOTO_SENTENCES_PER_WORD = 20
   # A sense keeps this share of its sentences, rounded up, but never above the maximum.
   EXAMPLE_SHARE = 0.4r
   MAX_EXAMPLES = 6
   EXAMPLE_LENGTH = 20 # Preferred number of characters in a sentence.
+  EXAMPLE_LENGTHS = (4..60) # Accepted numbers of characters.
 
   LEEDS_FREQ_URL = "https://web.archive.org/web/20230924010025id_/http://corpus.leeds.ac.uk/frqc/internet-jp.num"
   # Pitch accents from Kanjium (https://github.com/mifunetoshiro/kanjium, CC BY-SA 4.0), pinned to the
@@ -82,6 +101,9 @@ module Kanjiman
   IGNORED_FORM_TAGS = %w[iK oK sK ik ok sk].freeze
 
   KANJI_RE = /[\p{Han}々〆ヶ]/
+  # Ends at the last kanji, without most endings that change: 食べ歩 in 食べ歩く.
+  KANJI_STEM = /\A.*#{KANJI_RE}/
+  MAX_STEM_LENGTH = 10
 
   # Meanings are { language => values } so translations can be added next to English.
   LANGUAGE = "en"
@@ -204,8 +226,13 @@ module Kanjiman
 
     # Lemmatizes every content word of an English text.
     def content_lemmas(text)
-      content = normalize(text).split.reject { |word| STOPWORDS.include?(word) }
-      content.map { |word| lemmas(word) }.reduce(Set.new, :|)
+      lemmatize_words(text).reduce(Set.new, :|)
+    end
+
+    # Lists the lemmas of each content word, such as hand and hands for hands.
+    def lemmatize_words(text)
+      content = normalize(text).split.uniq - STOPWORDS.to_a
+      content.map { |word| lemmas(word) }
     end
 
     # Lowercases a text and drops its notes, punctuation and leading article.
@@ -348,6 +375,120 @@ module Kanjiman
     end
   end
 
+  # Finds the dictionary words and senses that a Japanese sentence uses.
+  class SentenceMatcher
+    MAX_TOKENS = 6 # Per word, since long words are split into several tokens.
+    BASE_FORM = 6 # Position in the features of a token.
+    PROCESSES = 4
+    BATCH_SIZE = 500 # Sentences that a process handles at a time.
+    # Shared words that a later sense needs beyond any other, since the first sense is
+    # the usual one. This raised the right choices from 83% to 93% in a test.
+    LATER_SENSE_LEAD = 2
+
+    # Shared, since loading its dictionary takes seconds.
+    def self.tagger
+      @tagger ||= Suika::Tagger.new
+    end
+
+    def initialize(words, wordnet)
+      @wordnet = wordnet
+      @entries = Hash.new { |index, spelling| index[spelling] = [] }
+      words.each_value { |word| word[:spellings].each { |s| @entries[s] << word } }
+      @gloss_lemmas = {}.compare_by_identity
+    end
+
+    def entries(spelling)
+      @entries.fetch(spelling, [])
+    end
+
+    # Yields each sense that a pair of sentences uses, if the translation tells which.
+    def each_match(pairs, strict: false)
+      split_sentences(pairs.map(&:first)).zip(pairs) do |spellings, (ja, en)|
+        senses = spellings.filter_map do |spelling|
+          find_sense(entries(spelling), en, strict: strict)
+        end
+        senses.uniq(&:object_id).each { |sense| yield sense, ja, en }
+      end
+    end
+
+    # Picks the sense whose glosses share the most words with the text, or nil when
+    # there is no clear winner. An only sense needs no shared word, unless strict.
+    def find_sense(entries, text, strict: false, later_lead: LATER_SENSE_LEAD)
+      senses = entries.flat_map { |word| word[:senses] }
+      return senses.first if senses.one? && !strict
+
+      words = @wordnet.lemmatize_words(text)
+      overlaps = senses.map do |sense|
+        words.count { |lemmas| lemmas.intersect?(gloss_lemmas(sense)) }
+      end
+      best, second = overlaps.max(2)
+      return if best.nil?
+
+      index = overlaps.index(best)
+      needed_lead = index.zero? ? 1 : later_lead
+      senses[index] if best - (second || 0) >= needed_lead
+    end
+
+    # Checks that a text suits the sense at least as well as the word's other senses,
+    # since the index predates some changes to the sense numbers in JMdict.
+    def fits?(word, sense, text)
+      return true if word[:senses].one?
+
+      lemmas = @wordnet.content_lemmas(text)
+      overlaps = word[:senses].map { |other| (gloss_lemmas(other) & lemmas).size }
+      overlap = (gloss_lemmas(sense) & lemmas).size
+      overlap.positive? && overlap == overlaps.max
+    end
+
+    private
+
+    # Lists the dictionary words of each sentence, in the order of the sentences.
+    def split_sentences(sentences)
+      self.class.tagger # Loads it once, before the processes start.
+      batches = sentences.each_slice(BATCH_SIZE).to_a
+      Parallel.flat_map(batches, in_processes: PROCESSES) do |batch|
+        batch.map { |sentence| find_spellings(sentence) }
+      end
+    end
+
+    # Prefers the longest word at each position.
+    def find_spellings(sentence)
+      tokens = self.class.tagger.parse(sentence).map { |line| read_token(line) }
+      found = []
+      position = 0
+      while position < tokens.size
+        size, spelling = find_longest(tokens, position)
+        found << spelling if spelling
+        position += size
+      end
+      found
+    end
+
+    def find_longest(tokens, position)
+      longest = [MAX_TOKENS, tokens.size - position].min
+      longest.downto(1) do |size|
+        *head, last = tokens[position, size]
+        prefix = head.map(&:first).join
+        last.reverse_each do |form|
+          spelling = prefix + form
+          return [size, spelling] if @entries.key?(spelling)
+        end
+      end
+      [1, nil]
+    end
+
+    # Returns the text of a token and its base form, such as 書い and 書く.
+    def read_token(line)
+      text, features = line.split("\t")
+      base = features.split(",")[BASE_FORM]
+      base.nil? || base == "*" ? [text] : [text, base]
+    end
+
+    def gloss_lemmas(sense)
+      @gloss_lemmas[sense] ||= @wordnet.content_lemmas(sense[:gloss].join(" "))
+    end
+  end
+
   # ---------------------------------------------------------------------------
   # Word level estimate
   # ---------------------------------------------------------------------------
@@ -455,6 +596,12 @@ module Kanjiman
       end
 
       fetch(EXAMPLES_URL, File.join(DOWNLOAD_DIR, EXAMPLES_FILE), force: force)
+      TATOEBA_FILES.each do |path|
+        export = File.join(DOWNLOAD_DIR, "tatoeba", File.basename(path))
+        fetch(TATOEBA_BASE_URL + path, export, force: force)
+      end
+      fetch(WIKTIONARY_URL, File.join(DOWNLOAD_DIR, WIKTIONARY_FILE), force: force)
+      fetch_kyoto(File.join(DOWNLOAD_DIR, "kyoto"), force: force)
       fetch(LEEDS_FREQ_URL, File.join(DOWNLOAD_DIR, "internet-jp.num"), force: force)
       fetch(KANJIUM_ACCENTS_URL, File.join(DOWNLOAD_DIR, "kanjium-accents.txt"), force: force)
       fetch_kanji_dojo(File.join(DOWNLOAD_DIR, "kanji-dojo"), force: force)
@@ -513,6 +660,28 @@ module Kanjiman
 
       FileUtils.rm_rf(dest)
       File.rename(partial, dest)
+    end
+
+    # Downloads the original Kyoto sentences, in both languages, into +dest+.
+    def fetch_kyoto(dest, force:)
+      paths = KYOTO_FILES.map { |name| File.join(dest, name) }
+      is_complete = paths.all? { |path| File.exist?(path) }
+      return log("skip   #{rel(dest)} (exists)") if is_complete && !force
+
+      log("fetch  #{KYOTO_URL}")
+      FileUtils.mkdir_p(dest)
+      archive = StringIO.new(http_get(KYOTO_URL))
+      Gem::Package::TarReader.new(Zlib::GzipReader.new(archive)) do |tar|
+        tar.each do |entry|
+          folder, name = File.split(entry.full_name)
+          next unless folder.end_with?("/orig") && KYOTO_FILES.include?(name)
+
+          File.binwrite(File.join(dest, name), entry.read)
+        end
+      end
+
+      missing = paths.reject { |path| File.exist?(path) }
+      raise "No #{missing.join(", ")} in #{KYOTO_URL}" if missing.any?
     end
 
     def http_get(url, redirects: 5)
@@ -879,35 +1048,152 @@ module Kanjiman
       (?<checked> ~ )? \z
     /x
 
-    ExampleSentence = Struct.new(:ja, :en, :checked, keyword_init: true)
+    # Sources with a lower priority number come first.
+    ExampleSentence = Struct.new(:ja, :en, :priority, keyword_init: true)
+    CHECKED_PRIORITY = 0
+    INDEXED_PRIORITY = 1
+    WIKTIONARY_PRIORITY = 2
+    MATCHED_PRIORITY = 3
 
-    # Adds indexed sentences to the senses, then keeps the best ones of each sense.
+    # Collects sentences for the senses, then keeps the best ones of each sense.
     def add_examples(words, wordnet)
-      log("parse  example sentences")
-      by_spelling = Hash.new { |index, spelling| index[spelling] = [] }
-      words.each_value { |word| word[:spellings].each { |s| by_spelling[s] << word } }
       # Compares senses by identity, since two words can have equal senses.
-      candidates = {}.compare_by_identity
+      candidates = Hash.new { |found, sense| found[sense] = [] }.compare_by_identity
+      matcher = SentenceMatcher.new(words, wordnet)
 
-      each_indexed_sentence do |ja, en, tokens|
-        tokens.each do |text|
-          token = INDEX_TOKEN.match(text)
-          # Skips words written in kana there, since learners look for the kanji.
-          next unless token && (token[:form] || token[:headword]).match?(KANJI_RE)
-
-          word = find_indexed_word(words, by_spelling, token)
-          sense = word && find_indexed_sense(word, token)
-          next unless sense && translation_fits?(wordnet, word, sense, en)
-
-          sentence = ExampleSentence.new(ja: ja, en: en, checked: !token[:checked].nil?)
-          (candidates[sense] ||= []) << sentence
-        end
-      end
+      log("parse  indexed sentences")
+      indexed = collect_indexed_sentences(words, matcher, candidates)
+      log("parse  wiktionary sentences")
+      collect_wiktionary_sentences(matcher, candidates)
+      log("parse  tatoeba sentences")
+      collect_tatoeba_sentences(matcher, candidates, indexed)
+      log("parse  kyoto sentences")
+      collect_kyoto_sentences(words, matcher, candidates)
 
       senses = words.values.flat_map { |word| word[:senses] }
       senses.each { |sense| choose_examples(sense, candidates.fetch(sense, [])) }
       total = senses.sum { |sense| sense[:examples].size }
       log("link   #{total} example sentences to words")
+    end
+
+    # Collects sentences that name their words. Returns the texts that it has read.
+    def collect_indexed_sentences(words, matcher, candidates)
+      texts = Set.new
+
+      each_indexed_sentence do |ja, en, tokens|
+        texts << ja
+        tokens.each do |text|
+          token = INDEX_TOKEN.match(text)
+          # Skips words written in kana there, since learners look for the kanji.
+          next unless token && (token[:form] || token[:headword]).match?(KANJI_RE)
+
+          word = find_indexed_word(words, matcher, token)
+          next unless word
+
+          sense = find_indexed_sense(word, token)
+          sense = nil if sense && !matcher.fits?(word, sense, en)
+          sense ||= matcher.find_sense([word], en) if token[:sense].nil?
+          next unless sense
+
+          priority = token[:checked] ? CHECKED_PRIORITY : INDEXED_PRIORITY
+          candidates[sense] << ExampleSentence.new(ja: ja, en: en, priority: priority)
+        end
+      end
+      texts
+    end
+
+    # Collects usage examples, which name the word, its reading and a gloss.
+    def collect_wiktionary_sentences(matcher, candidates)
+      each_wiktionary_example do |spelling, readings, gloss, ja, en|
+        entries = matcher.entries(spelling)
+        named = entries.select { |word| (word[:kana] & readings).any? }
+        entries = named if readings.any?
+        text = "#{gloss} #{en}"
+        # A small lead is enough, since the gloss already names the sense.
+        sense = matcher.find_sense(entries, text, strict: true, later_lead: 1)
+        next unless sense
+
+        sentence = ExampleSentence.new(ja: ja, en: en, priority: WIKTIONARY_PRIORITY)
+        candidates[sense] << sentence
+      end
+    end
+
+    # Skips quotations, since the quoted works may be under copyright.
+    def each_wiktionary_example
+      path = download_path(WIKTIONARY_FILE)
+      Zlib::GzipReader.open(path, external_encoding: Encoding::UTF_8) do |gz|
+        gz.each_line do |line|
+          next unless line.include?('"translation"')
+
+          entry = JSON.parse(line)
+          readings = entry.fetch("sounds", []).filter_map { |sound| sound["other"] }
+          entry["senses"].each do |sense|
+            sense.fetch("examples", []).each do |example|
+              ja, en = example.values_at("text", "translation")
+              next if example["type"] == "quotation" || example["ref"]
+              next unless en && EXAMPLE_LENGTHS.cover?(ja.length)
+              # Skips verses and notes, which span several lines.
+              next if [ja, en].any? { |text| text.include?("\n") }
+
+              yield entry["word"], readings, sense.fetch("glosses", []).last, ja, en
+            end
+          end
+        end
+      end
+    end
+
+    # Collects the Tatoeba sentences that the index does not hold yet.
+    def collect_tatoeba_sentences(matcher, candidates, indexed)
+      pairs = enum_for(:each_tatoeba_pair).reject { |ja, _en| indexed.include?(ja) }
+      matcher.each_match(pairs) do |sense, ja, en|
+        sentence = ExampleSentence.new(ja: ja, en: en, priority: MATCHED_PRIORITY)
+        candidates[sense] << sentence
+      end
+    end
+
+    # Yields each Japanese sentence with its oldest English translation.
+    def each_tatoeba_pair
+      translation_ids = {}
+      each_tatoeba_row("jpn-eng_links.tsv.bz2") do |japanese_id, english_id|
+        oldest = [translation_ids[japanese_id], english_id.to_i].compact.min
+        translation_ids[japanese_id] = oldest
+      end
+
+      wanted = translation_ids.values.to_set
+      translations = {}
+      each_tatoeba_row("eng_sentences.tsv.bz2") do |id, _language, text|
+        translations[id.to_i] = text if wanted.include?(id.to_i)
+      end
+
+      each_tatoeba_row("jpn_sentences.tsv.bz2") do |id, _language, text|
+        translation = translations[translation_ids[id]]
+        yield text, translation if translation && EXAMPLE_LENGTHS.cover?(text.length)
+      end
+    end
+
+    def each_tatoeba_row(name)
+      content = Bzip2::FFI::Reader.read(download_path("tatoeba", name))
+      content.force_encoding(Encoding::UTF_8).each_line(chomp: true) do |line|
+        yield(*line.split("\t"))
+      end
+    end
+
+    # Collects formal sentences for the words that no other source covers.
+    def collect_kyoto_sentences(words, matcher, candidates)
+      uncovered = words.values.reject do |word|
+        word[:senses].any? { |s| s[:examples].any? || candidates.key?(s) }
+      end
+      senses = Set.new.compare_by_identity.merge(uncovered.flat_map { |w| w[:senses] })
+      spellings = uncovered.flat_map { |word| word[:spellings] }
+      stems = spellings.filter_map { |spelling| spelling[KANJI_STEM] }.to_set
+      pairs = select_kyoto_pairs(stems)
+
+      matcher.each_match(pairs, strict: true) do |sense, ja, en|
+        next unless senses.include?(sense)
+
+        sentence = ExampleSentence.new(ja: ja, en: en, priority: MATCHED_PRIORITY)
+        candidates[sense] << sentence
+      end
     end
 
     # Yields the Japanese text, English text and index tokens of each pair.
@@ -923,11 +1209,11 @@ module Kanjiman
     end
 
     # Finds the word that a token names, or nil when several words fit.
-    def find_indexed_word(words, by_spelling, token)
+    def find_indexed_word(words, matcher, token)
       reading = token[:reading]
       return words[reading.delete_prefix("#")] if reading&.start_with?("#")
 
-      matches = by_spelling.fetch(token[:headword], [])
+      matches = matcher.entries(token[:headword])
       matches = matches.select { |word| word[:kana].include?(reading) } if reading
       common = matches.select { |word| word[:common] }
       matches = common if common.one?
@@ -943,31 +1229,49 @@ module Kanjiman
       senses.first if senses.one?
     end
 
-    # Checks that a translation suits its sense at least as well as the other senses,
-    # since the index predates some changes to the sense numbers in JMdict.
-    def translation_fits?(wordnet, word, sense, translation)
-      return true if word[:senses].one?
-
-      lemmas = wordnet.content_lemmas(translation)
-      overlaps = word[:senses].map do |other|
-        (gloss_lemmas(wordnet, other) & lemmas).size
+    # Picks the pairs of the best length that hold a wanted stem, up to a limit per stem.
+    def select_kyoto_pairs(stems)
+      paths = KYOTO_FILES.map { |name| download_path("kyoto", name) }
+      japanese, english = paths.map { |path| File.foreach(path, chomp: true) }
+      pairs = japanese.zip(english).select do |ja, _en|
+        ja.end_with?("。") && EXAMPLE_LENGTHS.cover?(ja.length)
       end
-      position = word[:senses].index { |other| other.equal?(sense) }
-      overlaps[position].positive? && overlaps[position] == overlaps.max
+      pairs = pairs.uniq(&:first).sort_by { |ja, _en| [length_distance(ja), ja] }
+
+      longest = [stems.map(&:length).max || 0, MAX_STEM_LENGTH].min
+      counts = Hash.new(0)
+      pairs.select do |ja, _en|
+        found = find_stems(ja, stems, longest)
+        is_wanted = found.any? { |stem| counts[stem] < KYOTO_SENTENCES_PER_WORD }
+        found.each { |stem| counts[stem] += 1 } if is_wanted
+        is_wanted
+      end
     end
 
-    def gloss_lemmas(wordnet, sense)
-      @gloss_lemmas ||= {}.compare_by_identity
-      @gloss_lemmas[sense] ||= wordnet.content_lemmas(sense[:gloss].join(" "))
+    # Skips matches inside a longer run of kanji, which are usually another word.
+    def find_stems(sentence, stems, longest)
+      is_kanji = sentence.each_char.map { |char| char.match?(KANJI_RE) }
+      starts = is_kanji.each_index.select do |i|
+        is_kanji[i] && (i.zero? || !is_kanji[i - 1])
+      end
+
+      starts.flat_map do |start|
+        last = [start + longest, sentence.length].min - 1
+        ends = (start..last).select { |i| is_kanji[i] && !is_kanji[i + 1] }
+        ends.map { |i| sentence[start..i] }.select { |text| stems.include?(text) }
+      end
     end
 
-    # Ranks the sentences from JMdict first, then checked ones of a moderate length.
+    def length_distance(sentence)
+      (sentence.length - EXAMPLE_LENGTH).abs
+    end
+
+    # Ranks the sentences from JMdict first, then by source and moderate length.
     def choose_examples(sense, sentences)
       present = sense[:examples].map { |example| example[:ja] }
       fresh = sentences.uniq(&:ja).reject { |sentence| present.include?(sentence.ja) }
       ranked = fresh.sort_by do |sentence|
-        distance = (sentence.ja.length - EXAMPLE_LENGTH).abs
-        [sentence.checked ? 0 : 1, distance, sentence.ja]
+        [sentence.priority, length_distance(sentence.ja), sentence.ja]
       end
 
       added = ranked.map do |sentence|
@@ -1135,7 +1439,6 @@ module Kanjiman
       ).compact
     end
 
-    # { spelling => [entry, ...] }, entries for the same spelling most useful first.
     # Lists each sentence once, since several words can use the same one.
     def export_examples(words)
       senses = words.values.flat_map { |word| word[:senses] }

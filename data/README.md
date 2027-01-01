@@ -6,8 +6,10 @@ A Ruby script that builds one JSON dataset of **kanji** (readings, meanings, lev
 
 - **Ruby ≥ 3.1** (developed on 3.4.5) with **Bundler** (ships with Ruby).
 - **Gems** from `data/Gemfile`: [`roo`](https://github.com/roo-rb/roo) (reads the `.xlsx` ranker), [`csv`](https://github.com/ruby/csv) (reads the word lists), [`matrix`](https://github.com/ruby/matrix) (fits the level estimate), [`thor`](https://github.com/rails/thor) (command-line interface), [`rspec`](https://github.com/rspec/rspec) (tests) and [`zstd-ruby`](https://github.com/SpringMT/zstd-ruby) (compresses the output). Versions are pinned in `Gemfile.lock`.
-- **Network access** for the `download` step: GitHub (API + release assets), `codeload.github.com`, `raw.githubusercontent.com` and `web.archive.org`. Unauthenticated GitHub API calls are limited to 60/hour, which is plenty (3 per run).
-- **Disk**: ~230 MB for downloaded sources, ~16 MB for the output (~81 MB uncompressed).
+- **Network access** for the `download` step: GitHub (API + release assets), `codeload.github.com`, `raw.githubusercontent.com`, `web.archive.org`, `downloads.tatoeba.org`, `kaikki.org` and `www.phontron.com`. Unauthenticated GitHub API calls are limited to 60/hour, which is plenty (3 per run).
+- **Disk**: ~400 MB for downloaded sources, ~25 MB for the output (~105 MB uncompressed).
+- **Memory**: about 6 GB free, since the build splits sentences in 4 processes. Lower `PROCESSES` in the script if you have less.
+- **libbz2**, which most systems already have, to read the Tatoeba exports.
 - **Memory**: the build peaks at ~1.5 GB RAM (JMdict is parsed in one go).
 
 ### 2200 Kanji Frequency List
@@ -30,7 +32,7 @@ From the repository root:
 
 ```sh
 ruby data/kanjiman.rb download   # fetch sources into parser_data/kanjiman/  (~1 min)
-ruby data/kanjiman.rb build      # write data/dist/kanjiman.json.zst    (~40 s)
+ruby data/kanjiman.rb build      # write data/dist/kanjiman.json.zst    (~4 min)
 ruby data/kanjiman.rb all        # both (default when no command is given)
 ruby data/kanjiman.rb help build # options of a command
 ```
@@ -58,7 +60,7 @@ All sources and their licenses are listed in the [main README](../README.md#data
 ```jsonc
 {
   "meta": { "generated_at": "...", "languages": ["en"], "sources": { ... },
-            "kanji_count": 10384, "word_count": 175232, "example_count": 44169 },
+            "kanji_count": 10384, "word_count": 175232, "example_count": 101612 },
   "kanji": {
     "給": {
       "id": 32102,                         // Unicode code point
@@ -152,7 +154,15 @@ Notes:
 
   Several numbers mean several accepted pronunciations, most common first. Readings of one entry can differ (端: はし `[0]`, はな `[1]`), which is why it sits on each reading. Standard (Tokyo) Japanese. ~84k of 178k entries have it (17k of the 18k common ones); `accent` is omitted where unknown. For ~130 words Kanjium gives accents per part of speech; only the numbers are kept.
 - **Strokes** are KanjiVG SVG paths in a `0 0 109 109` viewBox, one per stroke in writing order (6.4k kanji; rarer ones have none).
-- **Examples** (~28k words) are Tatoeba sentences, listed once under `examples` and referred to by ID from each meaning. The ones that JMdict links come first, then the best matches from the Tanaka Corpus index. A meaning keeps 40% of its sentences, rounded up, and never more than 6. The choice depends only on the sentences, so every build picks the same ones. For words with several senses, a sentence is added only if its translation matches the glosses of that sense at least as well as the other senses, because some sense numbers in the index are outdated.
+- **Examples** (~57k words) are listed once under `examples` and referred to by ID from each meaning. A meaning keeps 40% of its sentences, rounded up, and never more than 6. The choice depends only on the sentences, so the same sources always give the same ones. They are picked in this order:
+
+  1. Sentences that JMdict itself links.
+  2. Tanaka Corpus sentences, whose index names the word and often the sense.
+  3. Wiktionary usage examples, which name the word, its reading and a gloss. Quotations are left out, since the quoted works may be under copyright.
+  4. Tatoeba sentences, in which the script finds the words.
+  5. Sentences from Wikipedia articles about Kyoto, only for words that have nothing else. They are formal and mostly about history and religion.
+
+  When a source does not say which sense it means, the script takes the sense whose glosses share the most words with the translation. A later sense must share at least two more words than any other, since the first sense is the usual one. Without a clear winner, the sentence is skipped. In a test on words with several senses, this choice was right about 93% of the time, so a few examples are still under the wrong sense.
 - Absent fields are omitted rather than `null`. About 4.7k of the 10.4k kanji are rare ones with no words.
 
 ### About `rank.general` and `kfl_avg_rank`
