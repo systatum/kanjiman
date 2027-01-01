@@ -51,6 +51,13 @@ module Kanjiman
   NINJAL_SCHOOL_FILE = "kyoikukihongoi_2009B.csv"
   NINJAL_LEARNER_FILE = "rokusyutaisyo.csv"
   HARDEST_LEVEL = 1
+
+  # Grades are bit flags holding one bit per school year, with year 1 as the lowest.
+  ELEMENTARY_YEARS = (1..6)
+  JUNIOR_HIGH_YEARS = (7..9)
+  JUNIOR_HIGH_CODE = 8 # KANJIDIC's single code for all kanji taught in junior high.
+  STAGE_YEARS = { "1" => (1..3), "2" => (4..6), "3" => JUNIOR_HIGH_YEARS }.freeze
+
   LEEDS_FREQ_URL = "https://web.archive.org/web/20230924010025id_/http://corpus.leeds.ac.uk/frqc/internet-jp.num"
   # Pitch accents from Kanjium (https://github.com/mifunetoshiro/kanjium, CC BY-SA 4.0), pinned to the
   # last commit that changed the file (2024-06-16). Kanjium asks for this attribution: "The pitch accent
@@ -525,7 +532,9 @@ module Kanjiman
       link_words_to_kanji(kanji, words)
       order_meanings(kanji, words)
       # Runs after the ordering steps, so only listed levels influence them.
-      estimate_jlpt_levels(words)
+      school = ninjal_index(NINJAL_SCHOOL_FILE)
+      estimate_jlpt_levels(words, school)
+      add_word_grades(words, school)
       add_phonetic_families(kanji)
 
       document = {
@@ -585,7 +594,7 @@ module Kanjiman
           level: {
             jlpt: jlpt[literal] && "N#{jlpt[literal]}",
             jlpt_old: misc["jlptLevel"],
-            grade: grade[literal] || misc["grade"],
+            grade: kanji_grade(grade[literal] || misc["grade"]),
             wanikani: wanikani[literal]
           }.compact,
           rank: {
@@ -598,6 +607,15 @@ module Kanjiman
         }
       end
     end
+
+    # Converts a KANJIDIC grade to year bits, or nil for name kanji and ungraded kanji.
+    def kanji_grade(code)
+      return grade_bits(JUNIOR_HIGH_YEARS) if code == JUNIOR_HIGH_CODE
+
+      grade_bits([code]) if ELEMENTARY_YEARS.cover?(code)
+    end
+
+    def grade_bits(years) = years.sum { |year| 1 << (year - 1) }
 
     # Reads KanjiVG stroke paths (109x109 viewBox) and parts, or nil for rarer kanji.
     def writing_data(dir, literal)
@@ -857,9 +875,8 @@ module Kanjiman
     end
 
     # Gives every remaining word a level: an estimate if common, else the hardest.
-    def estimate_jlpt_levels(words)
+    def estimate_jlpt_levels(words, school)
       known, unknown = words.values.partition { |word| word[:jlpt] }
-      school = ninjal_index(NINJAL_SCHOOL_FILE)
       learner = ninjal_index(NINJAL_LEARNER_FILE)
       estimator = LevelEstimator.new(deck_levels("n"), school, learner).fit(known)
 
@@ -868,6 +885,16 @@ module Kanjiman
       rare.each { |word| word[:jlpt] = HARDEST_LEVEL }
       log("jlpt   #{common.size} common words have an estimated level")
       log("jlpt   #{rare.size} rare words default to N1")
+    end
+
+    # Sets the school years in which NINJAL places each word that it lists.
+    def add_word_grades(words, school)
+      words.each_value do |word|
+        forms = word[:spellings].product(word[:kana])
+        entry = school.values_at(*forms).compact.first
+        word[:grade] = grade_bits(STAGE_YEARS.fetch(entry["語彙配当"])) if entry
+      end
+      log("grade  #{words.count { |_, word| word[:grade] }} words have a school grade")
     end
 
     # Reads a NINJAL database as { [spelling, reading] => row }.
@@ -954,6 +981,11 @@ module Kanjiman
     # { spelling => [entry, ...] }, entries for the same spelling most useful first.
     def export_words(words)
       words.values.sort_by { |w| word_sort_key(w) }.each_with_object({}) do |word, result|
+        level = {
+          jlpt: "N#{word[:jlpt]}",
+          grade: word[:grade]
+        }.compact
+
         (result[word[:spellings].first] ||= []) << {
           id: word[:id],
           spellings: word[:spellings],
@@ -969,7 +1001,7 @@ module Kanjiman
             }.compact
           end,
           common: word[:common],
-          level: { jlpt: "N#{word[:jlpt]}" },
+          level: level,
           rank: word[:rank],
           tags: word[:tags].empty? ? nil : word[:tags]
         }.compact

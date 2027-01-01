@@ -71,7 +71,7 @@ All sources and their licenses are listed in the [main README](../README.md#data
       "variants": ["國", "囶", "圀"],                        // (shown for 国)
       "phonetic": { "component": "青", "reading": "セイ",    // (shown for 晴)
                     "family": ["青", "情", "精", "静", "清", "晴", "請", ...] },
-      "level": { "jlpt": "N3", "jlpt_old": 2, "grade": 4, "wanikani": 27 },
+      "level": { "jlpt": "N3", "jlpt_old": 2, "grade": 8, "wanikani": 27 },
       "rank": { "newspaper": 615, "general": 766 },
       "kfl_avg_rank": 812.69,
       "words": ["供給", "給料", "支給", "給与", "月給", ...]   // keys into "words", most useful first
@@ -92,7 +92,7 @@ All sources and their licenses are listed in the [main README](../README.md#data
                            "translation": { "en": "He won't get fat on his salary." } }]
           }
         ],
-        "common": true, "level": { "jlpt": "N3" }, "rank": 3559, "tags": ["Minna 1"]
+        "common": true, "level": { "jlpt": "N3", "grade": 56 }, "rank": 3559, "tags": ["Minna 1"]
       }
     ],
     "生物": [
@@ -112,6 +112,16 @@ Notes:
 - Irregular, outdated and search-only spellings (JMdict `iK`/`oK`/`sK`) are dropped, so they don't link a word to a kanji.
 - `furigana` readings are hiragana while kanji `on` readings are katakana; convert before matching (e.g. to group words by which reading of the kanji they use). ~4.7k words have no furigana.
 - **Word JLPT level** (`level.jlpt`) comes from yomitan-jlpt-vocab by JMdict id. Words it lacks are filled from open-anki-jlpt-decks when spelling and reading match exactly one word. Other common words get an estimate, from their kanji, their corpus frequency and the NINJAL word lists. The data does not mark which levels are estimates. Tested on words with a known level, the estimate is exact for about 45% and within one level for about 92%. Rare words outside the lists are set to N1. Words without kanji are not in the dataset.
+- **Grade** (`level.grade`, on kanji and words) is a bit flag with one bit per Japanese school year, where year `n` has the value `1 << (n - 1)`. Years 1 to 6 are elementary school and 7 to 9 are junior high.
+
+  | Years | Bits | `grade` | Used for |
+  |---|---|---|---|
+  | one of 1 to 6 | one bit | `1`, `2`, `4`, `8`, `16` or `32` | kanji |
+  | 1 to 3 | `000000111` | `7` | words |
+  | 4 to 6 | `000111000` | `56` | words |
+  | 7 to 9 | `111000000` | `448` | kanji and words |
+
+  To find everything for year 4, test `(grade & (1 << 3)) !== 0`. To find everything for elementary school, test `(grade & 63) !== 0`. Kanji grades come from KANJIDIC, which gives no exact year for junior high. Kanji used only in names have no `grade`, since schools do not teach them. Word grades come from NINJAL's stages and are omitted for words that NINJAL does not list.
 - **Pitch accent** (`kana[].accent`): where the pitch drops, counted in morae (small ゃゅょ join the kana before them: きゅ・う・りょ・う).
 
   | Accent | Pattern | Example |
