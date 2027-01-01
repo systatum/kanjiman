@@ -80,11 +80,11 @@ describe("LevelDetailsScreen", () => {
     expect(texts).toEqual(["包む", "くるむ, つつむ"])
   })
 
-  it("shows a word without kanji only once", async () => {
+  it("shows the reading of a word without kanji too", async () => {
     const word = createWord({ text: "カメラ", kana: ["カメラ"] })
     jest.mocked(repo.words.findByLevel).mockResolvedValue([word])
     const screen = await renderLevel()
 
-    expect(screen.getAllByText("カメラ")).toHaveLength(1)
+    expect(screen.getAllByText("カメラ")).toHaveLength(2)
   })
 })

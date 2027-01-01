@@ -24,9 +24,8 @@ interface WordRowProps {
 function WordRow(props: WordRowProps): React.JSX.Element {
   const { word, onPress } = props
   const { text, kana, gloss } = word
-  // Leaves out the reading of a word without kanji, such as カメラ.
-  const reading = kana.filter((entry) => entry !== text).join(", ")
-  const label = [text, reading, gloss].filter(Boolean).join(", ")
+  const reading = kana.join(", ")
+  const label = [text, reading, gloss].join(", ")
   return (
     <Pressable
       style={styles.row}
@@ -41,11 +40,9 @@ function WordRow(props: WordRowProps): React.JSX.Element {
         fontSize={TILE_FONT_SIZE}
       />
       <View style={styles.details}>
-        {reading ? (
-          <AppText style={styles.reading} numberOfLines={1}>
-            {reading}
-          </AppText>
-        ) : null}
+        <AppText style={styles.reading} numberOfLines={1}>
+          {reading}
+        </AppText>
         <AppText style={styles.gloss} numberOfLines={1}>
           {gloss}
         </AppText>
