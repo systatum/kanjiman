@@ -14,6 +14,7 @@
 ENV["BUNDLE_GEMFILE"] ||= File.join(__dir__, "Gemfile")
 require "bundler/setup"
 
+require "csv"
 require "json"
 require "zlib"
 require "set"
@@ -42,6 +43,9 @@ module Kanjiman
                    "7b9e42b6063138954efc4d0bec9aca24aa7e6402"
   KANJI_DOJO_FOLDERS = %w[letter_decks characters].freeze
   JLPT_VOCAB_BASE_URL = "https://raw.githubusercontent.com/stephenmk/yomitan-jlpt-vocab/refs/heads/main/original_data/"
+  # Pinned so rebuilds give the same word levels.
+  JLPT_DECKS_BASE_URL = "https://raw.githubusercontent.com/jamsinclair/open-anki-jlpt-decks/" \
+                        "9b0bf31aa0359f1bfeef4199342f4d1eac2afee4/src/"
   LEEDS_FREQ_URL = "https://web.archive.org/web/20230924010025id_/http://corpus.leeds.ac.uk/frqc/internet-jp.num"
   # Pitch accents from Kanjium (https://github.com/mifunetoshiro/kanjium, CC BY-SA 4.0), pinned to the
   # last commit that changed the file (2024-06-16). Kanjium asks for this attribution: "The pitch accent
@@ -335,6 +339,8 @@ module Kanjiman
 
       (1..5).each do |n|
         fetch(JLPT_VOCAB_BASE_URL + "n#{n}.csv", File.join(DOWNLOAD_DIR, "jlpt-vocab", "n#{n}.csv"), force: force)
+        deck = File.join(DOWNLOAD_DIR, "jlpt-decks", "n#{n}.csv")
+        fetch(JLPT_DECKS_BASE_URL + "n#{n}.csv", deck, force: force)
       end
 
       fetch(LEEDS_FREQ_URL, File.join(DOWNLOAD_DIR, "internet-jp.num"), force: force)
@@ -437,6 +443,7 @@ module Kanjiman
     def run
       FileUtils.mkdir_p(File.dirname(@output))
       words = build_words
+      fill_jlpt_levels(words)
       kanji = build_kanji
       link_words_to_kanji(kanji, words)
       order_meanings(kanji, words)
@@ -745,6 +752,34 @@ module Kanjiman
           map[id] = n if id&.match?(/\A\d+\z/)
         end
       end
+    end
+
+    # Fills missing word levels by spelling and reading, keeping levels already set.
+    def fill_jlpt_levels(words)
+      index = Hash.new { |h, k| h[k] = [] }
+      words.each_value do |word|
+        word[:spellings].product(word[:kana]).each { |form| index[form] << word }
+      end
+
+      before = words.count { |_, word| word[:jlpt] }
+      lists = [%w[jlpt-vocab kanji kana], %w[jlpt-decks expression reading]]
+      lists.each do |dir, *columns|
+        (1..5).reverse_each do |level|
+          CSV.foreach(download_path(dir, "n#{level}.csv"), headers: true) do |row|
+            spellings, readings = row.values_at(*columns).map { |cell| jlpt_forms(cell) }
+            matches = spellings.product(readings).flat_map { |f| index.fetch(f, []) }.uniq
+            # Skips homographs, since the list does not say which word it means.
+            matches.first[:jlpt] ||= level if matches.one?
+          end
+        end
+      end
+      total = words.count { |_, word| word[:jlpt] }
+      log("jlpt   #{total} words have a level (#{total - before} matched by spelling)")
+    end
+
+    # Splits a list cell into plain forms: "伯父; 叔父さん" or "～年" => "年".
+    def jlpt_forms(cell)
+      cell.to_s.gsub(/[(（][^)）]*[)）]/, "").split(%r{[;；/]}).map { |f| f.delete("～〜~").strip }
     end
 
     # "箸|はし" => [1]: where the pitch drops (0 = flat, n = after the n-th mora), possibly several.

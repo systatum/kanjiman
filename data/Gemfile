@@ -7,6 +7,9 @@ ruby ">= 3.1"
 # Reads the 2200 Kanji Frequency List spreadsheet (input/2200KFL1.3.xlsx).
 gem "roo", "~> 4.0"
 
+# Reads the JLPT word lists.
+gem "csv", "~> 3.3"
+
 # Command-line interface (download / build / all subcommands and their options).
 gem "thor", "~> 1.3"
 

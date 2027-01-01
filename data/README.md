@@ -5,7 +5,7 @@ A Ruby script that builds one JSON dataset of **kanji** (readings, meanings, lev
 ## Prerequisites
 
 - **Ruby ≥ 3.1** (developed on 3.4.5) with **Bundler** (ships with Ruby).
-- **Gems** from `data/Gemfile`: [`roo`](https://github.com/roo-rb/roo) (reads the `.xlsx` ranker), [`thor`](https://github.com/rails/thor) (command-line interface) and [`zstd-ruby`](https://github.com/SpringMT/zstd-ruby) (compresses the output). Versions are pinned in `Gemfile.lock`.
+- **Gems** from `data/Gemfile`: [`roo`](https://github.com/roo-rb/roo) (reads the `.xlsx` ranker), [`csv`](https://github.com/ruby/csv) (reads the word lists), [`thor`](https://github.com/rails/thor) (command-line interface) and [`zstd-ruby`](https://github.com/SpringMT/zstd-ruby) (compresses the output). Versions are pinned in `Gemfile.lock`.
 - **Network access** for the `download` step: GitHub (API + release assets), `codeload.github.com`, `raw.githubusercontent.com` and `web.archive.org`. Unauthenticated GitHub API calls are limited to 60/hour, which is plenty (3 per run).
 - **Disk**: ~230 MB for downloaded sources, ~16 MB for the output (~81 MB uncompressed).
 - **Memory**: the build peaks at ~1.5 GB RAM (JMdict is parsed in one go).
@@ -111,6 +111,7 @@ Notes:
 - A kanji's `words` are sorted: common first, then easier JLPT level, then corpus frequency (`rank`), then shorter. Single-kanji words (e.g. 給う) are included; filter on the key's kanji count for compounds only.
 - Irregular, outdated and search-only spellings (JMdict `iK`/`oK`/`sK`) are dropped, so they don't link a word to a kanji.
 - `furigana` readings are hiragana while kanji `on` readings are katakana; convert before matching (e.g. to group words by which reading of the kanji they use). ~4.7k words have no furigana.
+- **Word JLPT level** (`jlpt`) comes from yomitan-jlpt-vocab by JMdict id. Words it lacks are filled from open-anki-jlpt-decks when spelling and reading match exactly one word. Words in neither list have no `jlpt`.
 - **Pitch accent** (`kana[].accent`): where the pitch drops, counted in morae (small ゃゅょ join the kana before them: きゅ・う・りょ・う).
 
   | Accent | Pattern | Example |

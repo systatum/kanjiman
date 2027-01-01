@@ -15,6 +15,8 @@ Setup, output format and design decisions are in [data/README.md](data/README.md
 
 ## Data sources and licenses
 
+There is no official JLPT word or kanji list since 2010, so all levels are estimates. Both word lists descend from Jonathan Waller's [JLPT Resources](http://www.tanos.co.uk/jlpt/) (CC BY).
+
 | Data | Source | License |
 |---|---|---|
 | Kanji readings, meanings, stroke count, radical, grade, newspaper rank, variants | KANJIDIC2 via [jmdict-simplified](https://github.com/scriptin/jmdict-simplified) | CC BY-SA 4.0 (EDRDG) |
@@ -26,6 +28,7 @@ Setup, output format and design decisions are in [data/README.md](data/README.md
 | Example sentences | [Tatoeba](https://tatoeba.org/), as linked to JMdict senses (jmdict-examples-eng) | CC BY 2.0 FR |
 | Per-kanji furigana of words | [JmdictFurigana](https://github.com/Doublevil/JmdictFurigana) | CC BY-SA 4.0 |
 | Word JLPT level | [yomitan-jlpt-vocab](https://github.com/stephenmk/yomitan-jlpt-vocab) | CC BY-SA 4.0 |
+| Word JLPT level, where the list above has none | [open-anki-jlpt-decks](https://github.com/jamsinclair/open-anki-jlpt-decks) (pinned commit) | MIT |
 | Word frequency rank | Leeds University internet corpus (via web.archive.org) | CC BY |
 | Pitch accent of word readings | [Kanjium](https://github.com/mifunetoshiro/kanjium) `accents.txt` (pinned to its 2024-06-16 version) | CC BY-SA 4.0 |
 | English lemmas and synonyms (meaning order only) | [Open English WordNet](https://github.com/globalwordnet/english-wordnet) | CC BY 4.0 |
