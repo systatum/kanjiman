@@ -1,0 +1,16 @@
+{
+  "extends": "@react-native/typescript-config",
+  "compilerOptions": {
+    "resolveJsonModule": true,
+    "paths": {
+      "@ui/*": ["./ui/*"],
+      "@i18n": ["./services/i18n"],
+      "@i18n/*": ["./services/i18n/*"],
+      "@db/*": ["./services/db/*"],
+      "@constants/*": ["./constants/*"],
+      "@test/*": ["./test/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["**/node_modules", "**/Pods", "test", "**/__mocks__"]
+}

@@ -7,11 +7,11 @@ kanjiman/
 ├── data/              Ruby script that builds the dataset
 │   ├── input/         Kanji ranks, word levels, word tags and meaning overrides
 │   └── dist/          The finished dataset, kanjiman.json.zst
-├── mobile/            React Native app that explores the dataset
+├── ui/mobile/         React Native app that explores the dataset
 └── parser_data/       Downloaded dictionary sources (not in git)
 ```
 
-Setup, output format and design decisions are in [data/README.md](data/README.md). The app is described in [mobile/README.md](mobile/README.md).
+Setup, output format and design decisions are in [data/README.md](data/README.md). The app is described in [ui/mobile/README.md](ui/mobile/README.md).
 
 ## Data sources and licenses
 

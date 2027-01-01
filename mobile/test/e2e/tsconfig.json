@@ -1,8 +1,0 @@
-{
-  "extends": "../../tsconfig.json",
-  "compilerOptions": {
-    /* Excluding automatic @types/* avoids Detox and Jest global `expect` conflicts. */
-    "types": []
-  },
-  "include": ["./**/*.ts", "../../src/unistyles.ts"]
-}
