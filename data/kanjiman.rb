@@ -54,10 +54,54 @@ module Kanjiman
   NINJAL_BASE_URL = "https://mmsrv.ninjal.ac.jp/brfvep/"
   NINJAL_SCHOOL_FILE = "kyoikukihongoi_2009B.csv"
   NINJAL_LEARNER_FILE = "rokusyutaisyo.csv"
+  BASIC_LEVELS = [5, 4].freeze
   HARDEST_LEVEL = 1
 
   # Number of leading SHA-512 bytes in an ID. Fits a JavaScript number.
   ID_BYTES = 5
+
+  # Corrects the IDs of the JLPT word list that name another word with the same sound,
+  # such as これ (hey) for 此れ (this). Maps a level and a wrong ID to the right one.
+  JLPT_ID_CORRECTIONS = {
+    5 => {
+      "1182880" => "1123880", # ボタン: peony, button
+      "2216120" => "1628530", # これ: hey, this
+      "2216210" => "1006970", # それ: there!, that
+      "2546180" => "1597350", # だんだん: thank you, gradually
+      "2784220" => "1128430", # マッチ: a match for lighting a fire
+      "2846389" => "1050390", # コップ: a glass
+      "2847612" => "1000580"  # あれ: huh?, that
+    },
+    4 => {
+      "2524270" => "1313580", # こと: thing
+      "2607730" => "1012500"  # もし: if
+    },
+    3 => {
+      "1001560" => "1365040", # おや: oh!, parent
+      "1594530" => "1579490", # しまい: end, sisters
+      "1632200" => "1454350", # どうか: please, copper coin
+      "2179090" => "1005580", # しばしば: often
+      "2252690" => nil, # ド: extreme, listed with the meanings of 奴
+      "2771700" => "1570120"  # やや: a little
+    }
+  }.freeze
+
+  # Sets the basic words that the second list describes in other terms than JMdict.
+  BASIC_WORD_LEVELS = {
+    "1195960" => 5, # 過ぎ: past
+    "2022640" => 5, # 番: number in a series
+    "2083570" => 5, # 中 (じゅう): during, all through
+    "2137720" => 5, # 然う: so
+    "1009660" => 4, # に依る: according to
+    "1009780" => 4, # に就いて: about
+    "1156990" => 4, # 易い: easy to
+    "1577985" => 4, # 居る (おる): to be
+    "1585410" => 4, # 儘: as it is
+    "2220280" => 4  # 家 (か): person who does something
+  }.freeze
+
+  # Fills gaps in the JLPT kanji list. The JLPT of before 2010 had 分 in its easiest level.
+  ADDED_KANJI_LEVELS = { "分" => 5 }.freeze
 
   # Grades are bit flags holding one bit per school year, with year 1 as the lowest.
   ELEMENTARY_YEARS = (1..6)
@@ -104,6 +148,38 @@ module Kanjiman
   # Ends at the last kanji, without most endings that change: 食べ歩 in 食べ歩く.
   KANJI_STEM = /\A.*#{KANJI_RE}/
   MAX_STEM_LENGTH = 10
+  KATAKANA_RUN = /[ァ-ヶー]{2,}/
+  KATAKANA_WORD = /\A#{KATAKANA_RUN}\z/
+
+  # Tells whether a word is written only in kana, which then doubles as its spelling.
+  def self.kana_word?(word) = word[:spellings] == word[:kana]
+
+  # Lists the kana words that sound like a word with kanji, such as いくら and 幾ら.
+  def self.find_homophones(words)
+    kana_words, others = words.partition { |word| kana_word?(word) }
+    readings = others.flat_map { |word| word[:kana] }.to_set
+    kana_words.select { |word| word[:kana].any? { |text| readings.include?(text) } }
+  end
+
+  # Tells whether a sense belongs to a word that is usually written in kana.
+  def self.usually_kana?(sense) = sense[:misc].include?("uk")
+
+  # Tells whether a definition shares a word with the glosses, whatever their endings.
+  def self.similar_meaning?(definition, glosses)
+    definition_stems = meaning_stems(definition)
+    definition_stems.intersect?(meaning_stems(glosses.join(" ")))
+  end
+
+  # Keeps the filler words of a text that has no others, such as "this one".
+  def self.meaning_stems(text)
+    words = text.downcase.scan(/[a-z]+/)
+    content_words = words - FILLER_WORDS
+    content_words = words if content_words.empty?
+    content_words.map { |word| word.delete_suffix("s")[0, 5] }
+  end
+  FILLER_WORDS = %w[
+    a an the to of in on or and be is for with by at as it one something someone etc e g
+  ].freeze
 
   # Meanings are { language => values } so translations can be added next to English.
   LANGUAGE = "en"
@@ -394,6 +470,8 @@ module Kanjiman
       @wordnet = wordnet
       @entries = Hash.new { |index, spelling| index[spelling] = [] }
       words.each_value { |word| word[:spellings].each { |s| @entries[s] << word } }
+      homophones = Kanjiman.find_homophones(words.values)
+      @ambiguous_spellings = homophones.flat_map { |word| word[:spellings] }.to_set
       @gloss_lemmas = {}.compare_by_identity
     end
 
@@ -471,6 +549,7 @@ module Kanjiman
         prefix = head.map(&:first).join
         last.reverse_each do |form|
           spelling = prefix + form
+          next if @ambiguous_spellings.include?(spelling)
           return [size, spelling] if @entries.key?(spelling)
         end
       end
@@ -725,6 +804,7 @@ module Kanjiman
       FileUtils.mkdir_p(File.dirname(@output))
       words = build_words
       fill_jlpt_levels(words)
+      drop_rare_kana_words(words)
       kanji = build_kanji
       link_words_to_kanji(kanji, words)
       log("parse  wordnet")
@@ -733,6 +813,8 @@ module Kanjiman
       # Runs after the ordering steps, so only listed levels influence them.
       school = ninjal_index(NINJAL_SCHOOL_FILE)
       estimate_jlpt_levels(words, school)
+      # Runs after the estimate, so the other words keep their levels.
+      raise_basic_words(words)
       add_word_grades(words, school)
       add_examples(words, wordnet)
       add_phonetic_families(kanji)
@@ -775,7 +857,8 @@ module Kanjiman
       log("parse  kanjidic2")
       kanjidic = read_json("kanjidic2-en.json")
       components = read_json("kradfile.json")["kanji"]
-      jlpt = deck_levels("n") # Tanos-based new JLPT levels
+      # Tanos-based new JLPT levels
+      jlpt = deck_levels("n").merge(ADDED_KANJI_LEVELS)
       grade = deck_levels("g")
       wanikani = deck_levels("w")
       kfl = kanji_frequency_list
@@ -993,16 +1076,15 @@ module Kanjiman
 
       jmdict["words"].each_with_object({}) do |word, result|
         kanji_forms = word["kanji"].reject { |k| (k["tags"] & IGNORED_FORM_TAGS).any? }
-        next if kanji_forms.empty? # kana-only words never contain a kanji
-
         common = word["kanji"].any? { |k| k["common"] } || word["kana"].any? { |k| k["common"] }
         next if @common_only && !common
 
         id = word["id"]
         kana_forms = word["kana"].reject { |k| (k["tags"] & IGNORED_FORM_TAGS).any? }
         kana_forms = word["kana"] if kana_forms.empty?
-        primary = kanji_forms.first["text"]
-        spellings = kanji_forms.map { |k| k["text"] }
+        # A word without kanji uses its kana as the spelling.
+        spellings = (kanji_forms.empty? ? kana_forms : kanji_forms).map { |k| k["text"] }
+        primary = spellings.first
 
         result[id] = {
           id: id,
@@ -1084,8 +1166,7 @@ module Kanjiman
         texts << ja
         tokens.each do |text|
           token = INDEX_TOKEN.match(text)
-          # Skips words written in kana there, since learners look for the kanji.
-          next unless token && (token[:form] || token[:headword]).match?(KANJI_RE)
+          next unless token
 
           word = find_indexed_word(words, matcher, token)
           next unless word
@@ -1094,6 +1175,11 @@ module Kanjiman
           sense = nil if sense && !matcher.fits?(word, sense, en)
           sense ||= matcher.find_sense([word], en) if token[:sense].nil?
           next unless sense
+
+          # Skips kana forms, unless usual, since learners look for the kanji.
+          has_kanji = (token[:form] || token[:headword]).match?(KANJI_RE)
+          is_kana = Kanjiman.kana_word?(word) || Kanjiman.usually_kana?(sense)
+          next unless has_kanji || is_kana
 
           priority = token[:checked] ? CHECKED_PRIORITY : INDEXED_PRIORITY
           candidates[sense] << ExampleSentence.new(ja: ja, en: en, priority: priority)
@@ -1185,7 +1271,9 @@ module Kanjiman
       end
       senses = Set.new.compare_by_identity.merge(uncovered.flat_map { |w| w[:senses] })
       spellings = uncovered.flat_map { |word| word[:spellings] }
-      stems = spellings.filter_map { |spelling| spelling[KANJI_STEM] }.to_set
+      stems = spellings
+        .filter_map { |spelling| spelling[KANJI_STEM] || spelling[KATAKANA_WORD] }
+        .to_set
       pairs = select_kyoto_pairs(stems)
 
       matcher.each_match(pairs, strict: true) do |sense, ja, en|
@@ -1241,10 +1329,13 @@ module Kanjiman
       longest = [stems.map(&:length).max || 0, MAX_STEM_LENGTH].min
       counts = Hash.new(0)
       pairs.select do |ja, _en|
-        found = find_stems(ja, stems, longest)
-        is_wanted = found.any? { |stem| counts[stem] < KYOTO_SENTENCES_PER_WORD }
-        found.each { |stem| counts[stem] += 1 } if is_wanted
-        is_wanted
+        katakana = ja.scan(KATAKANA_RUN).uniq.select { |text| stems.include?(text) }
+        # Counts both kinds apart, so neither uses up the limit of the other.
+        wanted = [find_stems(ja, stems, longest), katakana].select do |found|
+          found.any? { |stem| counts[stem] < KYOTO_SENTENCES_PER_WORD }
+        end
+        wanted.flatten.each { |stem| counts[stem] += 1 }
+        wanted.any?
       end
     end
 
@@ -1304,9 +1395,11 @@ module Kanjiman
     # JMdict id => JLPT level (Integer). A word listed in several levels keeps the easiest.
     def jlpt_vocab
       (1..5).each_with_object({}) do |n, map|
+        corrections = JLPT_ID_CORRECTIONS.fetch(n, {})
         # Only the first column (jmdict_seq) is needed and it is never quoted.
         File.foreach(download_path("jlpt-vocab", "n#{n}.csv"), chomp: true).drop(1).each do |line|
           id = line.split(",", 2).first
+          id = corrections.fetch(id, id)
           map[id] = n if id&.match?(/\A\d+\z/)
         end
       end
@@ -1315,7 +1408,9 @@ module Kanjiman
     # Fills missing word levels by spelling and reading, keeping levels already set.
     def fill_jlpt_levels(words)
       index = Hash.new { |h, k| h[k] = [] }
-      words.each_value do |word|
+      # Skips homophones, since the list may mean the word with kanji.
+      clear_words = words.values - Kanjiman.find_homophones(words.values)
+      clear_words.each do |word|
         word[:spellings].product(word[:kana]).each { |form| index[form] << word }
       end
 
@@ -1335,14 +1430,62 @@ module Kanjiman
       log("jlpt   #{total} words have a level (#{total - before} matched by spelling)")
     end
 
+    # Raises the words that the second list has in N5 or N4, since the first list puts
+    # basic ones such as だけ (only) and 階 (floor) in N1.
+    def raise_basic_words(words)
+      index = Hash.new { |h, k| h[k] = [] }
+      words.each_value { |word| word[:kana].each { |kana| index[kana] << word } }
+
+      BASIC_LEVELS.each do |level|
+        path = download_path("jlpt-decks", "n#{level}.csv")
+        CSV.foreach(path, headers: true) do |row|
+          word = find_listed_word(index, row)
+          word[:jlpt] = [word[:jlpt], level].max if word
+        end
+      end
+      BASIC_WORD_LEVELS.each { |id, level| words[id][:jlpt] = level if words.key?(id) }
+    end
+
+    # Finds the word of a row by its form and meaning, or nil when several words fit.
+    def find_listed_word(index, row)
+      forms = jlpt_forms(row["expression"])
+      has_kanji = forms.any? { |form| form.match?(KANJI_RE) }
+      candidates = (forms | jlpt_forms(row["reading"]))
+        .flat_map { |kana| index.fetch(kana, []) }
+        .uniq
+
+      matches = candidates.select do |word|
+        glosses = word[:senses].flat_map { |sense| sense[:gloss] }
+        is_kana = Kanjiman.kana_word?(word) || Kanjiman.usually_kana?(word[:senses].first)
+        is_written_so = has_kanji ? word[:spellings].intersect?(forms) : is_kana
+        is_written_so && Kanjiman.similar_meaning?(row["meaning"], glosses)
+      end
+      common = matches.select { |word| word[:common] }
+      matches = common if common.any?
+      matches.first if matches.one?
+    end
+
+    # Drops the words without kanji that are neither common nor on a JLPT list.
+    def drop_rare_kana_words(words)
+      words.reject! do |_id, word|
+        Kanjiman.kana_word?(word) && !word[:common] && !word[:jlpt]
+      end
+    end
+
     # Gives every remaining word a level: an estimate if common, else the hardest.
     def estimate_jlpt_levels(words, school)
       known, unknown = words.values.partition { |word| word[:jlpt] }
       learner = ninjal_index(NINJAL_LEARNER_FILE)
-      estimator = LevelEstimator.new(deck_levels("n"), school, learner).fit(known)
-
+      kanji_levels = deck_levels("n")
       common, rare = unknown.partition { |word| word[:common] }
-      common.each { |word| word[:jlpt] = estimator.estimate(word) }
+
+      # Fits kana words apart, since the other model mostly relies on the kanji.
+      known_groups = known.group_by { |word| Kanjiman.kana_word?(word) }
+      common.group_by { |word| Kanjiman.kana_word?(word) }.each do |is_kana, group|
+        samples = known_groups.fetch(is_kana)
+        estimator = LevelEstimator.new(kanji_levels, school, learner).fit(samples)
+        group.each { |word| word[:jlpt] = estimator.estimate(word) }
+      end
       rare.each { |word| word[:jlpt] = HARDEST_LEVEL }
       log("jlpt   #{common.size} common words have an estimated level")
       log("jlpt   #{rare.size} rare words default to N1")
@@ -1363,7 +1506,11 @@ module Kanjiman
       path = download_path("ninjal", name)
       options = { headers: true, encoding: "Windows-31J:UTF-8" }
       CSV.foreach(path, **options).with_object({}) do |row, index|
-        jlpt_forms(row["表記"]).each { |form| index[[form, row["見出し"]]] ||= row }
+        reading, spelling = row.values_at("見出し", "表記")
+        forms = jlpt_forms(spelling)
+        # Kana words have no spelling there, or the foreign word that they come from.
+        forms << reading if spelling.to_s.match?(/\A\s*\z|\p{Latin}/)
+        forms.each { |form| index[[form, reading]] ||= row }
       end
     end
 
@@ -1382,6 +1529,7 @@ module Kanjiman
         spelling, reading, accents = line.split("\t")
         next unless accents
 
+        reading = spelling if reading.empty? # Kana words leave the reading out.
         numbers = accents.gsub(/\([^)]*\)/, "").split(",").grep(/\A\d+\z/).map(&:to_i).uniq
         map["#{spelling}|#{reading}"] = numbers unless numbers.empty?
       end

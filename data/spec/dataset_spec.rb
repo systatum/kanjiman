@@ -1,0 +1,166 @@
+# frozen_string_literal: true
+
+require_relative "../kanjiman"
+
+# Cross checks the built dataset against the lists that it comes from. Run it after each
+# build. Set DATASET to check another file, such as a trial build.
+describe "the built dataset" do
+  has_lists = Dir.exist?(File.join(Kanjiman::DOWNLOAD_DIR, "jlpt-vocab"))
+  needs_lists = "needs the downloads" unless has_lists
+
+  # IDs that are right, although the list describes them in the words of another.
+  reviewed_ids = %w[2210780 1270190 1230220 1310620 1253570 1502850 2800530]
+
+  # Maps the rows that describe a word in other terms to the word that they mean.
+  reviewed_rows = {
+    "売り場" => "1588550", "いらっしゃる" => "1000940", "致す" => "1421900",
+    "建て" => "2609780", "いくら～ても" => "1219980", "けんかする" => "1257040",
+    "決して" => "1254130", "なさる" => "1157090", "親切" => "1365250",
+    "辞典" => "1595270", "頂く" => "1587290", "または" => "1524990",
+    "けがする" => "1200220", "おる" => "1577985", "申す" => "1363090",
+    "ごらんになる" => "2217040", "チェックする" => "1077550",
+    "差し上げる" => "1291270", "伺う" => "1305700", "～やすい" => "1156990",
+    "びっくりする" => "1226360", "おいでになる" => "1001180",
+    "～まま" => "1585410", "～(に) よると" => "1009660", "召し上がる" => "1346370",
+    "おっしゃる" => "1238840", "～(に) ついて" => "1009780", "参る" => "1302070",
+    "お陰" => "1001640", "一" => "1160790", "喫茶店" => "1226440",
+    "コピーする" => "1050590", "～時間" => "1315920", "～すぎ" => "1195960",
+    "そう; そうです" => "2137720", "誰か" => "1416840", "～番" => "2022640",
+    "ゆっくりと" => "1013050", "ラジオカセ" => "1138960", "～中" => "2083570",
+    "～家" => "2220280"
+  }
+
+  # Basic words that no source has a clear sentence for.
+  words_without_examples = ["背 (せい): height"]
+
+  # Words whose sentences spell them in another way, such as キャンデー for キャンディ.
+  words_with_variants = %w[
+    ノー モーツァルト バーチャル バレエ ポジション スタジアム ゴールデンウィーク
+    コーディネート エディター カチカチ キャンディ ハロウィン アンドロイド
+    ミニスカート シンクロナイズ
+  ]
+
+  before(:context) do
+    path = ENV.fetch("DATASET", File.join(Kanjiman::DIST_DIR, "kanjiman.json.zst"))
+    content = File.binread(path)
+    content = Zstd.decompress(content) if path.end_with?(".zst")
+    @dataset = JSON.parse(content)
+    @readings = @dataset["words"].flat_map do |spelling, word|
+      word["readings"].map { |reading| reading.merge("spelling" => spelling) }
+    end
+    @by_id = @readings.to_h { |reading| [reading["jmdict_id"], reading] }
+    @by_kana = Hash.new { |index, kana| index[kana] = [] }
+    @readings.each do |reading|
+      reading["kana"].each { |kana| @by_kana[kana["text"]] << reading }
+    end
+  end
+
+  def read_level(reading) = reading["level"]["jlpt"].delete_prefix("N").to_i
+
+  def list_glosses(reading)
+    reading["meanings"].flat_map { |meaning| meaning["gloss"]["en"] }
+  end
+
+  def example_ids(reading)
+    reading["meanings"].flat_map { |meaning| meaning.fetch("examples", []) }
+  end
+
+  # Lists the rows of a JLPT list with their level, after the corrections of the build.
+  def read_list(name, levels)
+    levels.flat_map do |level|
+      corrections = Kanjiman::JLPT_ID_CORRECTIONS.fetch(level, {})
+      path = File.join(Kanjiman::DOWNLOAD_DIR, name, "n#{level}.csv")
+      CSV.read(path, headers: true).map do |row|
+        id = row["jmdict_seq"]
+        row.to_h.merge("level" => level, "id" => corrections.fetch(id, id))
+      end
+    end
+  end
+
+  def read_forms(cell) = Kanjiman::Build.new.send(:jlpt_forms, cell)
+
+  def describe_reading(reading)
+    kana = reading["kana"].first["text"]
+    "#{reading["spelling"]} (#{kana}): #{list_glosses(reading).first}"
+  end
+
+  it "counts its words, kanji and examples right" do
+    meta = @dataset["meta"]
+    used_ids = @readings.flat_map { |reading| example_ids(reading) }.uniq
+
+    expect(meta["word_count"]).to eq(@dataset["words"].size)
+    expect(meta["kanji_count"]).to eq(@dataset["kanji"].size)
+    expect(meta["example_count"]).to eq(@dataset["examples"].size)
+    expect(used_ids.map(&:to_s)).to match_array(@dataset["examples"].keys)
+  end
+
+  it "has every listed word at its level or an easier one", skip: needs_lists do
+    rows = read_list("jlpt-vocab", 1..5).select { |row| row["id"]&.match?(/\A\d+\z/) }
+    wrong = rows.reject do |row|
+      reading = @by_id[row["id"]]
+      reading && read_level(reading) >= row["level"]
+    end
+
+    expect(wrong).to be_empty, wrong.join("\n")
+  end
+
+  it "links no listed word to another word with the same sound", skip: needs_lists do
+    wrong = read_list("jlpt-vocab", 1..5).filter_map do |row|
+      definition = row["waller_definition"].to_s
+      reading = @by_id[row["id"]]
+      next if reading.nil? || reviewed_ids.include?(row["id"])
+      next if Kanjiman.similar_meaning?(definition, list_glosses(reading))
+
+      better = @by_kana.fetch(row["kana"], []).find do |other|
+        is_usual = other["common"] || !reading["common"]
+        is_usual && Kanjiman.similar_meaning?(definition, list_glosses(other))
+      end
+      next unless better
+
+      names = [reading, better].map { |found| describe_reading(found) }.join(" or ")
+      "N#{row["level"]} #{row["id"]} #{row["kana"]} #{definition} => #{names}"
+    end
+
+    expect(wrong).to be_empty, wrong.join("\n")
+  end
+
+  it "has the basic words of the second list in N5 or N4", skip: needs_lists do
+    missing = read_list("jlpt-decks", 4..5).filter_map do |row|
+      forms = read_forms(row["expression"]) | read_forms(row["reading"])
+      words = forms.flat_map { |form| @by_kana.fetch(form, []) }
+      reviewed_id = reviewed_rows[row["expression"]]
+      next if words.push(@by_id[reviewed_id]).compact.any? do |word|
+        is_same = Kanjiman.similar_meaning?(row["meaning"], list_glosses(word))
+        is_same ||= word["jmdict_id"] == reviewed_id
+        is_same && read_level(word) >= row["level"]
+      end
+
+      "N#{row["level"]} #{row["expression"]} (#{row["reading"]}): #{row["meaning"]}"
+    end
+
+    expect(missing).to be_empty, missing.join("\n")
+  end
+
+  it "shows an example for every common word in N5 and N4" do
+    basic = @readings.select { |word| word["common"] && read_level(word) >= 4 }
+    missing = basic.select { |word| example_ids(word).empty? }
+    names = missing.map { |word| describe_reading(word) }
+
+    expect(names - words_without_examples).to be_empty
+  end
+
+  it "shows a katakana word only in examples that hold it" do
+    katakana_words = @readings.select { |word| word["spelling"].match?(/\A[ァ-ヶー]+\z/) }
+    checked_words = katakana_words.reject do |word|
+      words_with_variants.include?(word["spelling"])
+    end
+    wrong = checked_words.flat_map do |word|
+      forms = word["kana"].map { |kana| kana["text"] }
+      texts = example_ids(word).map { |id| @dataset["examples"][id.to_s]["ja"] }
+      unrelated = texts.reject { |text| forms.any? { |form| text.include?(form) } }
+      unrelated.map { |text| "#{word["spelling"]}: #{text}" }
+    end
+
+    expect(wrong).to be_empty, wrong.join("\n")
+  end
+end

@@ -25,11 +25,12 @@ describe Kanjiman::Build do
     *spellings,
     reading: "よみ#{id}",
     common: true,
-    glosses: ["gloss"]
+    glosses: ["gloss"],
+    misc: []
   )
     form = { common: common, tags: [] }
     senses = glosses.map do |gloss|
-      { partOfSpeech: ["n"], gloss: [{ text: gloss }], misc: [], info: [] }
+      { partOfSpeech: ["n"], gloss: [{ text: gloss }], misc: misc, info: [] }
     end
 
     {
@@ -61,25 +62,30 @@ describe Kanjiman::Build do
       "1\tjpn\t昨日、手紙を書いた。",
       "2\tjpn\t生物を食べた。",
       "3\tjpn\t生物だ。",
-      "7\tjpn\t私たちは握手した。"
+      "7\tjpn\t私たちは握手した。",
+      "9\tjpn\tケーキを食べた。",
+      "11\tjpn\tいくらですか。"
     ]
     english = [
       "4\teng\tI wrote a letter yesterday.",
       "5\teng\tI ate raw food.",
       "6\teng\tThere it is.",
-      "8\teng\tWe shook hands."
+      "8\teng\tWe shook hands.",
+      "10\teng\tI ate cake.",
+      "12\teng\tHow much is it?"
     ]
     wiktionary = [
       create_wiktionary_entry("海の生物", "a sea organism", "example"),
       create_wiktionary_entry("古い生物", "an old organism", "quotation"),
       create_wiktionary_entry("小さな生物", "a tiny organism\n(a note)", "example")
     ]
-    kyoto_japanese = "寺院を建てた。\n手紙を受け取った。\n"
-    kyoto_english = "He built a temple.\nHe received a letter.\n"
+    kyoto_japanese = "寺院を建てた。\n手紙を受け取った。\nグローバルだ。\n"
+    kyoto_english = "He built a temple.\nHe received a letter.\nIt is global.\n"
 
     write_bzip2("tatoeba/jpn_sentences.tsv.bz2", japanese)
     write_bzip2("tatoeba/eng_sentences.tsv.bz2", english)
-    write_bzip2("tatoeba/jpn-eng_links.tsv.bz2", ["1\t4", "2\t5", "3\t6", "7\t8"])
+    links = ["1\t4", "2\t5", "3\t6", "7\t8", "9\t10", "11\t12"]
+    write_bzip2("tatoeba/jpn-eng_links.tsv.bz2", links)
     write_source("wiktionary-ja.jsonl.gz", Zlib.gzip(wiktionary.join("\n")))
     write_source("kyoto/kyoto-train.ja", kyoto_japanese)
     write_source("kyoto/kyoto-train.en", kyoto_english)
@@ -118,8 +124,29 @@ describe Kanjiman::Build do
       create_word("35", "生物", reading: "なまもの", glosses: ["raw food"]),
       create_word("36", "握手", glosses: ["handshake", "joining hands"])
     ]
-    words = [*listed, unlisted_common, unlisted_rare, other_reading, *unlabeled]
-    grades = { "学" => 1, "給" => 4, "込" => 8, "伊" => 9 }
+    kana_only = [
+      create_word("41", reading: "カメラ", common: false, glosses: ["camera"]),
+      create_word("42", reading: "ケーキ", glosses: ["cake"]),
+      create_word("43", reading: "ガバリ", common: false),
+      create_word("44", reading: "パパ", glosses: ["papa"]),
+      create_word("45", "幾ら", reading: "いくら", glosses: ["how much"]),
+      create_word("46", reading: "いくら", glosses: ["salmon roe"]),
+      create_word("47", "成る", reading: "なる", glosses: ["to become"]),
+      create_word("48", reading: "なる", common: false, glosses: ["clang"]),
+      create_word("1628530", "此れ", reading: "これ", glosses: ["this"], misc: ["uk"]),
+      create_word("2216120", reading: "これ", common: false, glosses: ["hey"]),
+      create_word("51", "丈", reading: "だけ", glosses: ["only"], misc: ["uk"]),
+      create_word("52", reading: "グローバル", glosses: ["global"])
+    ]
+    words = [
+      *listed,
+      unlisted_common,
+      unlisted_rare,
+      other_reading,
+      *unlabeled,
+      *kana_only
+    ]
+    grades = { "学" => 1, "給" => 4, "込" => 8, "伊" => 9, "分" => 2 }
     characters = grades.map { |literal, grade| create_character(literal, grade) }
     sentences = +<<~TEXT
       A: 学びは一。	Learning one.#ID=1_1
@@ -134,6 +161,12 @@ describe Kanjiman::Build do
       B: 学び は 五
       A: 学びは六。	Study six.#ID=6_6
       B: 学び[02]~ は 六
+      A: カメラだ。	It is a camera.#ID=7_7
+      B: カメラ だ
+      A: これだ。	It is this.#ID=8_8
+      B: 此れ{これ} だ
+      A: まなびだ。	It is study.#ID=9_9
+      B: 学び[01]{まなび} だ
     TEXT
     # Makes 20 candidates for one sense of 学び, and 7 for the only sense of 学1.
     (5..20).each do |number|
@@ -149,6 +182,7 @@ describe Kanjiman::Build do
       1,よみ1,学1
       2,よみ2,学2
       3,よみ3,学3
+      1,カメラ,camera
     CSV
 
     write_source("jmdict-examples-eng.json", JSON.generate(words: words))
@@ -156,7 +190,7 @@ describe Kanjiman::Build do
     write_source("kradfile.json", JSON.generate(kanji: {}))
     write_source("JmdictFurigana.json", "[]")
     write_source("internet-jp.num", "")
-    write_source("kanjium-accents.txt", "")
+    write_source("kanjium-accents.txt", "カメラ\t\t1\n")
     write_source("kanji-dojo/letter_decks/n5.csv", "学\n")
     write_source("kanji-dojo/characters/学.json", JSON.generate(strokes: []))
     write_source("ninjal/kyoikukihongoi_2009B.csv", school_list)
@@ -166,10 +200,19 @@ describe Kanjiman::Build do
     write_source("english-wordnet.xml.gz", Zlib.gzip(""))
 
     header = "jmdict_seq,kana,kanji,waller_definition\n"
+    basic_rows = <<~CSV
+      パパ,パパ,papa
+      なる,なる,to become
+      ～学3,～よみ3,gloss of a word
+      ～学4,～よみ4,something else
+      ～だけ,～だけ,only ~
+    CSV
     (1..5).each do |level|
-      rows = level == 4 ? listed_ids.map { |id| "#{id},,,\n" }.join : ""
+      ids = { 4 => [*listed_ids, "41"], 5 => ["2216120"] }.fetch(level, [])
+      rows = ids.map { |id| "#{id},,,\n" }.join
+      deck_rows = level == 5 ? basic_rows : ""
       write_source("jlpt-vocab/n#{level}.csv", header + rows)
-      write_source("jlpt-decks/n#{level}.csv", "expression,reading\n")
+      write_source("jlpt-decks/n#{level}.csv", "expression,reading,meaning\n#{deck_rows}")
     end
   end
 
@@ -191,6 +234,63 @@ describe Kanjiman::Build do
       expect(listed["level"]["jlpt"]).to eq("N4")
       expect(common["level"]["jlpt"]).to eq("N4")
       expect(rare["level"]["jlpt"]).to eq("N1")
+    end
+
+    it "includes words without kanji that are common or on a JLPT list" do
+      words = build_dataset["words"]
+      camera = words["カメラ"]["readings"].first
+
+      expect(words.keys).to include("カメラ", "ケーキ", "パパ")
+      expect(words).not_to have_key("ガバリ")
+      expect(camera["kana"]).to eq(["text" => "カメラ", "accent" => [1]])
+      expect(camera["level"]).to eq("jlpt" => "N4", "grade" => 0b000000111)
+    end
+
+    it "matches a listed kana word only if no word with kanji sounds the same" do
+      words = build_dataset["words"]
+      papa = words["パパ"]["readings"].first
+
+      expect(papa["level"]["jlpt"]).to eq("N5")
+      expect(words).not_to have_key("なる")
+    end
+
+    it "corrects a list ID that names a rare word with the same sound" do
+      words = build_dataset["words"]
+      usual = words["此れ"]["readings"].first
+
+      expect(usual["level"]["jlpt"]).to eq("N5")
+      expect(words).not_to have_key("これ")
+    end
+
+    it "raises a word that the second list has in N5, if the meaning is the same" do
+      words = build_dataset["words"]
+      levels = %w[学3 学4 丈].map do |spelling|
+        words[spelling]["readings"].first["level"]["jlpt"]
+      end
+
+      expect(levels).to eq(%w[N5 N4 N5])
+    end
+
+    it "puts 分 in N5, although the JLPT list lacks it" do
+      kanji = build_dataset["kanji"]
+
+      expect(kanji["分"]["level"]["jlpt"]).to eq("N5")
+      expect(kanji["給"]["level"]).not_to have_key("jlpt")
+    end
+
+    it "adds sentences to words without kanji, unless they may mean another word" do
+      dataset = build_dataset
+
+      expect(list_examples(dataset, "カメラ")).to eq([["カメラだ。"]])
+      expect(list_examples(dataset, "ケーキ")).to eq([["ケーキを食べた。"]])
+      expect(list_examples(dataset, "いくら")).to eq([[]])
+    end
+
+    it "adds sentences in kana only to words that are usually written so" do
+      dataset = build_dataset
+
+      expect(list_examples(dataset, "此れ")).to eq([["これだ。"]])
+      expect(list_examples(dataset, "学び").flatten).not_to include("まなびだ。")
     end
 
     it "adds sentences to the sense that the index names, checked ones first" do
@@ -246,6 +346,7 @@ describe Kanjiman::Build do
       dataset = build_dataset
 
       expect(list_examples(dataset, "寺院")).to eq([["寺院を建てた。"]])
+      expect(list_examples(dataset, "グローバル")).to eq([["グローバルだ。"]])
       expect(list_examples(dataset, "手紙")).to eq([["昨日、手紙を書いた。"]])
     end
 
@@ -289,7 +390,8 @@ describe Kanjiman::Build do
         "学" => 0b000000001,
         "給" => 0b000001000,
         "込" => 0b111000000,
-        "伊" => nil
+        "伊" => nil,
+        "分" => 0b000000010
       )
     end
 

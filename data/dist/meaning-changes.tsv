@@ -171,7 +171,6 @@ kanji	jlpt	kanjidic_order	new_order	reason
 仁	N1	humanity, virtue, benevolence, charity, man, kernel	humanity, virtue, charity, man, kernel, benevolence	benevolence (仁愛 仁恕 仁心)
 据	N1	set, lay a foundation, install, equip, squat down, sit down	set, lay a foundation, squat down, sit down, install, equip	install (据え付ける); equip (据え付ける)
 裾		cuff, hem, foot of mountain	cuff, foot of mountain, hem	cuff (裳裾); hem (裳裾)
-寸	N1	measurement, tenth of a shaku, a little, small	measurement, tenth of a shaku, small, a little	a little (一寸)
 世	N4	generation, world, society, public	generation, world, public, society	society (世界 世の中 世間)
 畝	N1	furrow, thirty tsubo, ridge, rib	ridge, thirty tsubo, rib, furrow	furrow (畝間)
 誠	N1	sincerity, admonish, warn, prohibit, truth, fidelity	truth, sincerity, fidelity, admonish, warn, prohibit	override
@@ -250,6 +249,7 @@ kanji	jlpt	kanjidic_order	new_order	reason
 膿		pus, fester, discharge	pus, discharge, fester	fester (化膿)
 覗		peep, peek, come in sight	peep, come in sight, peek	peep (覗き見 覗き込む 差し覗く); peek (覗き見 覗き込む 差し覗く)
 敗	N3	failure, defeat, reversal	defeat, reversal, failure	failure (失敗)
+杯	N3	counter for cupfuls, wine glass, glass, toast	counter for cupfuls, wine glass, toast, glass	glass (洋杯)
 倍	N2	double, twice, times, fold	times, fold, double, twice	double (倍増 倍加 三倍); twice (倍増 倍加 二倍)
 秤		balances, scales, steelyard	balances, steelyard, scales	scales (天秤 天秤座 天秤宮)
 薄	N2	dilute, thin, weak (tea), pampas grass	dilute, weak (tea), pampas grass, thin	thin (希薄 薄刃 薄々)
