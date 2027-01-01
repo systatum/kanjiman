@@ -149,6 +149,9 @@ module Kanjiman
   # Writes katakana as hiragana, so that クルマ and くるま compare as equal.
   def self.to_hiragana(text) = text.tr("ァ-ヶ", "ぁ-ゖ")
 
+  # Tells whether a text is free of katakana, such as めがね or 眼鏡.
+  def self.without_katakana?(text) = to_hiragana(text) == text
+
   # Tells whether a word is written only in kana, which then doubles as its spelling.
   def self.kana_word?(word) = word[:spellings] == word[:kana]
 
@@ -1661,7 +1664,7 @@ module Kanjiman
           jmdict_id: word[:id],
           spellings: (other_spellings + script_variants).uniq - [spelling],
           kana: kana,
-          furigana: word[:furigana],
+          furigana: export_furigana(word, kana),
           meanings: word[:senses].map do |sense|
             example_ids = sense[:examples].map { |example| example[:id] }
             {
@@ -1691,10 +1694,31 @@ module Kanjiman
     # クルマ is a way to write 車, next to くるま, but no other way to read it.
     def split_kana(word)
       groups = word[:kana].group_by { |text| Kanjiman.to_hiragana(text) }.values
-      kana = groups.map do |texts|
-        { text: texts.first, accent: word[:accent].values_at(*texts).compact.first }.compact
+      main_texts = groups.map { |texts| choose_script(word, texts) }
+      kana = main_texts.zip(groups).map do |text, texts|
+        accent = word[:accent].values_at(text, *texts).compact.first
+        { text: text, accent: accent }.compact
       end
-      [kana, groups.flat_map { |texts| texts.drop(1) }]
+      [kana, word[:kana] - main_texts]
+    end
+
+    # Prefers hiragana, as in めがね for 眼鏡, unless the word itself has katakana: バラ色.
+    def choose_script(word, texts)
+      return texts.first unless Kanjiman.without_katakana?(word[:spellings].first)
+
+      texts.find { |text| Kanjiman.without_katakana?(text) } || texts.first
+    end
+
+    # Writes the furigana in hiragana if the word is read so, as in たばこ for 煙草.
+    def export_furigana(word, kana)
+      text = word[:furigana]&.map { |part| part[:r] || part[:t] }&.join
+      is_same_script = text.nil? || kana.any? { |reading| reading[:text] == text }
+      hiragana = Kanjiman.to_hiragana(text.to_s)
+      return word[:furigana] if is_same_script || kana.none? { |r| r[:text] == hiragana }
+
+      word[:furigana].map do |part|
+        part.to_h { |key, value| [key, key == :r ? Kanjiman.to_hiragana(value) : value] }
+      end
     end
 
     # Stops the build when a reading lists the same sound twice, in whatever script.

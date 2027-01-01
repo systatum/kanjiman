@@ -431,13 +431,34 @@ describe Kanjiman::Build do
     it "lists a sound once and moves its other script to the spellings" do
       build = described_class.new(output: output, ranker: "")
       word = {
-        kana: %w[クルマ くるま しゃ],
-        accent: { "くるま" => [0] }
+        spellings: ["車"],
+        kana: %w[くるま クルマ しゃ],
+        accent: { "クルマ" => [0] }
       }
       kana, script_variants = build.send(:split_kana, word)
 
-      expect(kana).to eq([{ text: "クルマ", accent: [0] }, { text: "しゃ" }])
-      expect(script_variants).to eq(["くるま"])
+      expect(kana).to eq([{ text: "くるま", accent: [0] }, { text: "しゃ" }])
+      expect(script_variants).to eq(["クルマ"])
+    end
+
+    it "reads a word in hiragana, unless the word itself has katakana" do
+      build = described_class.new(output: output, ranker: "")
+      glasses = { spellings: ["眼鏡"], kana: %w[メガネ めがね], accent: {} }
+      rose = { spellings: ["バラ色"], kana: %w[バラいろ ばらいろ], accent: {} }
+
+      expect(build.send(:split_kana, glasses)).to eq([[{ text: "めがね" }], ["メガネ"]])
+      expect(build.send(:split_kana, rose)).to eq([[{ text: "バラいろ" }], ["ばらいろ"]])
+    end
+
+    it "writes the furigana in the script of the reading" do
+      build = described_class.new(output: output, ranker: "")
+      tobacco = { furigana: [{ t: "煙草", r: "タバコ" }] }
+      rose = { furigana: [{ t: "バラ" }, { t: "色", r: "いろ" }] }
+
+      expect(build.send(:export_furigana, tobacco, [{ text: "たばこ" }]))
+        .to eq([{ t: "煙草", r: "たばこ" }])
+      expect(build.send(:export_furigana, rose, [{ text: "バラいろ" }]))
+        .to eq(rose[:furigana])
     end
 
     it "stops when a reading lists the same sound twice" do
