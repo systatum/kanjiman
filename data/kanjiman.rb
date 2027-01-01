@@ -912,9 +912,12 @@ module Kanjiman
     def grade_bits(years) = years.sum { |year| 1 << (year - 1) }
 
     # Reads KanjiVG stroke paths (109x109 viewBox) and parts, or nil for rarer kanji.
+    # Looks for the exact name in the folder, since macOS would also open the file of the
+    # modern form for an old one, such as 神 (U+FA19), which has other strokes.
     def writing_data(dir, literal)
-      path = File.join(dir, "#{literal}.json")
-      JSON.parse(File.read(path)) if File.exist?(path)
+      @writing_names ||= Dir.children(dir).to_set
+      name = "#{literal}.json"
+      JSON.parse(File.read(File.join(dir, name))) if @writing_names.include?(name)
     end
 
     # KANJIDIC2 lists variants as codes (jis208 "1-52-02", ucs "56fd", ...);
