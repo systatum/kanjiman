@@ -136,7 +136,9 @@ describe Kanjiman::Build do
       create_word("1628530", "此れ", reading: "これ", glosses: ["this"], misc: ["uk"]),
       create_word("2216120", reading: "これ", common: false, glosses: ["hey"]),
       create_word("51", "丈", reading: "だけ", glosses: ["only"], misc: ["uk"]),
-      create_word("52", reading: "グローバル", glosses: ["global"])
+      create_word("52", reading: "グローバル", glosses: ["global"]),
+      create_word("53", "ＦＡＸ", reading: "ファックス", glosses: ["fax"]),
+      create_word("54", "２０", "二十", reading: "にじゅう", glosses: ["twenty"])
     ]
     words = [
       *listed,
@@ -244,6 +246,13 @@ describe Kanjiman::Build do
       expect(words).not_to have_key("ガバリ")
       expect(camera["kana"]).to eq(["text" => "カメラ", "accent" => [1]])
       expect(camera["level"]).to eq("jlpt" => "N4", "grade" => 0b000000111)
+    end
+
+    it "skips words that no spelling writes in kanji or kana" do
+      words = build_dataset["words"]
+
+      expect(words).not_to have_key("ＦＡＸ")
+      expect(words).to have_key("２０")
     end
 
     it "matches a listed kana word only if no word with kanji sounds the same" do

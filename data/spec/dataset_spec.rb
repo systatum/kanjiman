@@ -30,6 +30,11 @@ describe "the built dataset" do
     "～家" => "2220280"
   }
 
+  # Listed words that are not in the dataset, since they have no kanji or kana: ＦＡＸ,
+  # ＯＵＴ, ＯＫ and ｘ.
+  skipped_ids = %w[1031600 2197150 1014680 1108180]
+  skipped_rows = ["ファックス"]
+
   # Basic words that no source has a clear sentence for.
   words_without_examples = ["背 (せい): height"]
 
@@ -94,9 +99,21 @@ describe "the built dataset" do
     expect(used_ids.map(&:to_s)).to match_array(@dataset["examples"].keys)
   end
 
+  it "has only words with a kanji or kana in a spelling" do
+    wrong = @readings.reject do |word|
+      [word["spelling"], *word["spellings"]].any? do |spelling|
+        spelling.match?(Kanjiman::JAPANESE_RE)
+      end
+    end
+
+    expect(wrong).to be_empty, wrong.map { |word| word["spelling"] }.join("\n")
+  end
+
   it "has every listed word at its level or an easier one", skip: needs_lists do
     rows = read_list("jlpt-vocab", 1..5).select { |row| row["id"]&.match?(/\A\d+\z/) }
     wrong = rows.reject do |row|
+      next true if skipped_ids.include?(row["id"])
+
       reading = @by_id[row["id"]]
       reading && read_level(reading) >= row["level"]
     end
@@ -128,6 +145,8 @@ describe "the built dataset" do
     missing = read_list("jlpt-decks", 4..5).filter_map do |row|
       forms = read_forms(row["expression"]) | read_forms(row["reading"])
       words = forms.flat_map { |form| @by_kana.fetch(form, []) }
+      next if skipped_rows.include?(row["expression"])
+
       reviewed_id = reviewed_rows[row["expression"]]
       next if words.push(@by_id[reviewed_id]).compact.any? do |word|
         is_same = Kanjiman.similar_meaning?(row["meaning"], list_glosses(word))

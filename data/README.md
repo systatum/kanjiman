@@ -39,7 +39,7 @@ ruby data/kanjiman.rb help build # options of a command
 
 | Option | Commands | Meaning |
 |---|---|---|
-| `--common-only` | build, all | Keep only JMdict words flagged common: ~23k words instead of ~180k |
+| `--common-only` | build, all | Keep only JMdict words flagged common: ~23k words instead of ~178k |
 | `--pretty` | build, all | Pretty-print the JSON (much larger) |
 | `-o, --output PATH` | build, all | Output path (default `data/dist/kanjiman.json.zst`) |
 | `--ranker PATH` | build, all | Kanji ranker spreadsheet for `rank.general` (default `data/input/2200KFL1.3.xlsx`) |
@@ -60,7 +60,7 @@ All sources and their licenses are listed in the [main README](../README.md#data
 ```jsonc
 {
   "meta": { "generated_at": "...", "languages": ["en"], "sources": { ... },
-            "kanji_count": 10384, "word_count": 179743, "example_count": 107925 },
+            "kanji_count": 10384, "word_count": 178473, "example_count": 107896 },
   "kanji": {
     "給": {
       "id": 32102,                         // Unicode code point
@@ -131,9 +131,10 @@ Notes:
 - **Kanji order**: `kanji` is written in 2200 KFL order (`rank.general`: 人, 一, 大, 日, …, 鮭), followed by the kanji outside that list by KANJIDIC newspaper frequency, then stroke count. JSON parsers in JavaScript, Ruby, Python etc. keep this key order, but the JSON spec doesn't promise it; sort by `rank.general` yourself if you need a guarantee.
 - **Words** are keyed by their main spelling and have one `id`, so one bookmark covers the word with all its readings. `readings` holds one item per JMdict entry, most useful first: 生物 has せいぶつ "living thing" and なまもの "raw food" (~2k words have several). Readings with the same meaning share one item and are listed in its `kana`, like にほん and にっぽん for 日本. `spellings` lists only the ways to write it that differ from the key. A word is linked to a kanji when the key or any of its `spellings` contains it, so the key itself may lack the kanji (換 lists 取り替える because 取り換える is a spelling of it).
 - **Words without kanji**, such as これ and カメラ, are included if JMdict flags them as common or a JLPT list has them. Their key is the kana itself, they have no `furigana`, and no kanji links to them. A kana word can sound like a word with kanji, such as いくら (salmon roe) and 幾ら (how much). Then its level never comes from a match by spelling, and it only gets sentences from sources that name the word.
+- **Words without kanji or kana** in any spelling, such as ＦＡＸ, ＪＲ and Ω, are left out, since they teach no Japanese writing. Numbers such as ２０ stay, because they also have a kanji spelling (二十).
 - A kanji's `words` are sorted: common first, then easier listed JLPT level (estimates do not count), then corpus frequency (`rank`), then shorter. Single-kanji words (e.g. 給う) are included; filter on the key's kanji count for compounds only.
 - Irregular, outdated and search-only spellings (JMdict `iK`/`oK`/`sK`) are dropped, so they don't link a word to a kanji.
-- `furigana` readings are hiragana while kanji `on` readings are katakana; convert before matching (e.g. to group words by which reading of the kanji they use). ~9.3k words have no furigana, half of them since they have no kanji.
+- `furigana` readings are hiragana while kanji `on` readings are katakana; convert before matching (e.g. to group words by which reading of the kanji they use). ~8.2k words have no furigana, over half of them since they have no kanji.
 - **Word JLPT level** (`level.jlpt`) comes from yomitan-jlpt-vocab by JMdict id. Some of its IDs name another word with the same sound, such as これ (hey) for 此れ (this), so `JLPT_ID_CORRECTIONS` in the script corrects them. Words it lacks are filled from open-anki-jlpt-decks when spelling and reading match exactly one word. That second list also wins if it has a word in N5 or N4 with the same meaning and the first list has it in a harder level, such as 冊 (counter for books) in N1. Other common words get an estimate, from their kanji, their corpus frequency and the NINJAL word lists. Words without kanji have their own estimate. The data does not mark which levels are estimates. Tested on words with a known level, the estimate is exact for about 45% and within one level for about 92%, or 40% and 85% for words without kanji. Rare words outside the lists are set to N1.
 - **Grade** (`level.grade`, on kanji and words) is a bit flag with one bit per Japanese school year, where year `n` has the value `1 << (n - 1)`. Years 1 to 6 are elementary school and 7 to 9 are junior high.
 
@@ -153,7 +154,7 @@ Notes:
   | `1` | first mora high, the rest low | 箸 **は**し(を) |
   | `n ≥ 2` | first mora low, morae 2…n high, the rest low; particle low | 橋 は**し**(を) |
 
-  Several numbers mean several accepted pronunciations, most common first. Readings of one entry can differ (端: はし `[0]`, はな `[1]`), which is why it sits on each reading. Standard (Tokyo) Japanese. ~88k of 182k entries have it (21k of the 23k common ones); `accent` is omitted where unknown. For ~130 words Kanjium gives accents per part of speech; only the numbers are kept.
+  Several numbers mean several accepted pronunciations, most common first. Readings of one entry can differ (端: はし `[0]`, はな `[1]`), which is why it sits on each reading. Standard (Tokyo) Japanese. ~88k of 181k entries have it (21k of the 23k common ones); `accent` is omitted where unknown. For ~130 words Kanjium gives accents per part of speech; only the numbers are kept.
 - **Strokes** are KanjiVG SVG paths in a `0 0 109 109` viewBox, one per stroke in writing order (6.4k kanji; rarer ones have none).
 - **Examples** (~60k words) are listed once under `examples` and referred to by ID from each meaning. A meaning keeps 40% of its sentences, rounded up, and never more than 6. The choice depends only on the sentences, so the same sources always give the same ones. They are picked in this order:
 

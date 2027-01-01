@@ -145,6 +145,7 @@ module Kanjiman
   IGNORED_FORM_TAGS = %w[iK oK sK ik ok sk].freeze
 
   KANJI_RE = /[\p{Han}々〆ヶ]/
+  JAPANESE_RE = /[\p{Han}\p{Hiragana}\p{Katakana}]/
   # Ends at the last kanji, without most endings that change: 食べ歩 in 食べ歩く.
   KANJI_STEM = /\A.*#{KANJI_RE}/
   MAX_STEM_LENGTH = 10
@@ -1084,6 +1085,9 @@ module Kanjiman
         kana_forms = word["kana"] if kana_forms.empty?
         # A word without kanji uses its kana as the spelling.
         spellings = (kanji_forms.empty? ? kana_forms : kanji_forms).map { |k| k["text"] }
+        # Skips words such as ＦＡＸ, which teach no Japanese writing.
+        next if spellings.none? { |spelling| spelling.match?(JAPANESE_RE) }
+
         primary = spellings.first
 
         result[id] = {
