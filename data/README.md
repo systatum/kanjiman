@@ -30,7 +30,7 @@ From the repository root:
 
 ```sh
 ruby data/kanjiman.rb download   # fetch sources into parser_data/kanjiman/  (~1 min)
-ruby data/kanjiman.rb build      # write data/dist/kanjiman.json.zst    (~30 s)
+ruby data/kanjiman.rb build      # write data/dist/kanjiman.json.zst    (~40 s)
 ruby data/kanjiman.rb all        # both (default when no command is given)
 ruby data/kanjiman.rb help build # options of a command
 ```
@@ -132,7 +132,7 @@ Notes:
 
   Several numbers mean several accepted pronunciations, most common first. Readings of one entry can differ (端: はし `[0]`, はな `[1]`), which is why it sits on each reading. Standard (Tokyo) Japanese. ~84k of 178k entries have it (17k of the 18k common ones); `accent` is omitted where unknown. For ~130 words Kanjium gives accents per part of speech; only the numbers are kept.
 - **Strokes** are KanjiVG SVG paths in a `0 0 109 109` viewBox, one per stroke in writing order (6.4k kanji; rarer ones have none).
-- **Examples** (~25k words) are curated Tatoeba sentences attached to a specific sense, usually one each.
+- **Examples** (~28k words) are Tatoeba sentences attached to a specific sense. The ones that JMdict links come first. The Tanaka Corpus index then fills each sense up to 3 sentences. For words with several senses, a sentence is added only if its translation matches the glosses of that sense at least as well as the other senses, because some sense numbers in the index are outdated.
 - Absent fields are omitted rather than `null`. About 4.7k of the 10.4k kanji are rare ones with no words.
 
 ### About `rank.general` and `kfl_avg_rank`

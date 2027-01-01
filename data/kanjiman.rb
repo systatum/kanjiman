@@ -58,6 +58,12 @@ module Kanjiman
   JUNIOR_HIGH_CODE = 8 # KANJIDIC's single code for all kanji taught in junior high.
   STAGE_YEARS = { "1" => (1..3), "2" => (4..6), "3" => JUNIOR_HIGH_YEARS }.freeze
 
+  # Tatoeba sentence pairs, each indexed by the words and senses that it uses.
+  EXAMPLES_URL = "http://ftp.edrdg.org/pub/Nihongo/examples.utf.gz"
+  EXAMPLES_FILE = "examples.utf.gz"
+  MAX_EXAMPLES = 3 # Per sense.
+  EXAMPLE_LENGTH = 20 # Preferred number of characters in a sentence.
+
   LEEDS_FREQ_URL = "https://web.archive.org/web/20230924010025id_/http://corpus.leeds.ac.uk/frqc/internet-jp.num"
   # Pitch accents from Kanjium (https://github.com/mifunetoshiro/kanjium, CC BY-SA 4.0), pinned to the
   # last commit that changed the file (2024-06-16). Kanjium asks for this attribution: "The pitch accent
@@ -130,6 +136,10 @@ module Kanjiman
     # Only a lemma's most common senses count, to keep rare senses from making
     # unrelated words look synonymous.
     SENSES_PER_LEMMA = 2
+    STOPWORDS = %w[
+      a an the to of in on for and or
+      be with by at as from into one's oneself something someone
+    ].to_set
     SUFFIX_RULES = [
       [/ies\z/, "y"], [/(ss|sh|ch|x|z)es\z/, '\1'], [/s\z/, ""],
       [/ied\z/, "y"], [/(\w)\1ed\z/, '\1'], [/ed\z/, ""], [/ed\z/, "e"],
@@ -185,6 +195,23 @@ module Kanjiman
     def synonyms(lemma)
       @synonym_cache[lemma] ||= @synsets[lemma].flat_map { |s| @members[s] }.to_set
     end
+
+    # Lemmatizes every content word of an English text.
+    def content_lemmas(text)
+      content = normalize(text).split.reject { |word| STOPWORDS.include?(word) }
+      content.map { |word| lemmas(word) }.reduce(Set.new, :|)
+    end
+
+    # Lowercases a text and drops its notes, punctuation and leading article.
+    def normalize(text)
+      text
+        .downcase
+        .gsub(/\([^)]*\)/, " ")
+        .gsub(/[^a-z' -]/, " ")
+        .squeeze(" ")
+        .strip
+        .sub(/\A(to|a|an|the) /, "")
+    end
   end
 
   # ---------------------------------------------------------------------------
@@ -221,7 +248,6 @@ module Kanjiman
     MIN_SUPPORT = 0.75
     SYNONYM_STRENGTH = 0.5
     AFFIXES = %w[様 性 的 品 物 者].to_set
-    STOPWORDS = %w[a an the to of in on for and or be with by at as from into one's oneself something someone].to_set
 
     Score = Struct.new(:meaning, :index, :exact, :synonyms, :support, :collision, :collisions, keyword_init: true) do
       def net = support - (COLLISION_PENALTY * collision)
@@ -295,18 +321,16 @@ module Kanjiman
       a.exact.intersect?(b.exact | b.synonyms) || b.exact.intersect?(a.synonyms)
     end
 
-    def normalize(text)
-      text.downcase.gsub(/\([^)]*\)/, " ").gsub(/[^a-z' -]/, " ").squeeze(" ").strip.sub(/\A(to|a|an|the) /, "")
-    end
-
     # A whole gloss as lemmas: "wages" => {"wage"}; phrases stay whole, plus
     # their head without a trailing particle ("bestow on" => "bestow").
     def phrase_lemmas(text)
       @phrase_cache[text] ||= begin
-        phrase = normalize(text)
+        phrase = @wordnet.normalize(text)
         words = phrase.split
         if words.size == 1 then @wordnet.lemmas(words.first)
-        elsif words.size > 1 && STOPWORDS.include?(words.last) then Set[phrase] | @wordnet.lemmas(words[0...-1].join(" "))
+        elsif words.size > 1 && WordNet::STOPWORDS.include?(words.last)
+          head = words[0...-1].join(" ")
+          Set[phrase] | @wordnet.lemmas(head)
         else Set[phrase]
         end
       end
@@ -314,10 +338,7 @@ module Kanjiman
 
     # Every content word of a gloss as lemmas, plus the whole gloss.
     def token_lemmas(text)
-      @token_cache[text] ||= begin
-        phrase = normalize(text)
-        phrase.split.reject { |w| STOPWORDS.include?(w) }.map { |w| @wordnet.lemmas(w) }.reduce(Set[phrase], :|)
-      end
+      @token_cache[text] ||= Set[@wordnet.normalize(text)] | @wordnet.content_lemmas(text)
     end
   end
 
@@ -427,6 +448,7 @@ module Kanjiman
         fetch(NINJAL_BASE_URL + name, database, force: force)
       end
 
+      fetch(EXAMPLES_URL, File.join(DOWNLOAD_DIR, EXAMPLES_FILE), force: force)
       fetch(LEEDS_FREQ_URL, File.join(DOWNLOAD_DIR, "internet-jp.num"), force: force)
       fetch(KANJIUM_ACCENTS_URL, File.join(DOWNLOAD_DIR, "kanjium-accents.txt"), force: force)
       fetch_kanji_dojo(File.join(DOWNLOAD_DIR, "kanji-dojo"), force: force)
@@ -530,11 +552,14 @@ module Kanjiman
       fill_jlpt_levels(words)
       kanji = build_kanji
       link_words_to_kanji(kanji, words)
-      order_meanings(kanji, words)
+      log("parse  wordnet")
+      wordnet = WordNet.new(download_path("english-wordnet.xml.gz"))
+      order_meanings(kanji, words, wordnet)
       # Runs after the ordering steps, so only listed levels influence them.
       school = ninjal_index(NINJAL_SCHOOL_FILE)
       estimate_jlpt_levels(words, school)
       add_word_grades(words, school)
+      add_examples(words, wordnet)
       add_phonetic_families(kanji)
 
       document = {
@@ -679,9 +704,7 @@ module Kanjiman
 
     # -- Meaning order --------------------------------------------------------
 
-    def order_meanings(kanji, words)
-      log("parse  wordnet")
-      wordnet = WordNet.new(download_path("english-wordnet.xml.gz"))
+    def order_meanings(kanji, words, wordnet)
       ranker = MeaningRanker.new(wordnet, kanji.transform_values { |e| e[:meanings] })
       overrides = meaning_overrides
       log("rank   kanji meanings")
@@ -823,6 +846,112 @@ module Kanjiman
       return unless sentences["jpn"]
 
       { ja: sentences["jpn"], translation: { LANGUAGE => sentences["eng"] }.compact }
+    end
+
+    # Matches an index token: headword(reading)[sense]{form in the sentence}~
+    INDEX_TOKEN = /
+      \A (?<headword> [^(\[{~|]+ ) (?: \|\d+ )?
+      (?: \( (?<reading> .+? ) \) )?
+      (?: \[ (?<sense> \d+ ) \] )?
+      (?: \{ (?<form> .*? ) \} )?
+      (?<checked> ~ )? \z
+    /x
+
+    ExampleSentence = Struct.new(:ja, :en, :checked, keyword_init: true)
+
+    # Adds indexed sentences to the senses that hold fewer than the maximum.
+    def add_examples(words, wordnet)
+      log("parse  example sentences")
+      by_spelling = Hash.new { |index, spelling| index[spelling] = [] }
+      words.each_value { |word| word[:spellings].each { |s| by_spelling[s] << word } }
+      # Compares senses by identity, since two words can have equal senses.
+      candidates = {}.compare_by_identity
+
+      each_indexed_sentence do |ja, en, tokens|
+        tokens.each do |text|
+          token = INDEX_TOKEN.match(text)
+          # Skips words written in kana there, since learners look for the kanji.
+          next unless token && (token[:form] || token[:headword]).match?(KANJI_RE)
+
+          word = find_indexed_word(words, by_spelling, token)
+          sense = word && find_indexed_sense(word, token)
+          next unless sense && translation_fits?(wordnet, word, sense, en)
+
+          sentence = ExampleSentence.new(ja: ja, en: en, checked: !token[:checked].nil?)
+          (candidates[sense] ||= []) << sentence
+        end
+      end
+
+      added = candidates.sum { |sense, sentences| fill_examples(sense, sentences) }
+      log("link   #{added} more example sentences to words")
+    end
+
+    # Yields the Japanese text, English text and index tokens of each pair.
+    def each_indexed_sentence
+      path = download_path(EXAMPLES_FILE)
+      Zlib::GzipReader.open(path, external_encoding: Encoding::UTF_8) do |gz|
+        gz.each_line.each_slice(2) do |pair, index|
+          text = pair.chomp.delete_prefix("A: ").sub(/#ID=\S*\z/, "")
+          ja, en = text.split("\t")
+          yield ja, en, index.chomp.delete_prefix("B: ").split
+        end
+      end
+    end
+
+    # Finds the word that a token names, or nil when several words fit.
+    def find_indexed_word(words, by_spelling, token)
+      reading = token[:reading]
+      return words[reading.delete_prefix("#")] if reading&.start_with?("#")
+
+      matches = by_spelling.fetch(token[:headword], [])
+      matches = matches.select { |word| word[:kana].include?(reading) } if reading
+      common = matches.select { |word| word[:common] }
+      matches = common if common.one?
+      matches.first if matches.one?
+    end
+
+    # Finds the sense that a token names, or nil when the index leaves it open.
+    def find_indexed_sense(word, token)
+      senses = word[:senses]
+      number = token[:sense].to_i
+      return senses[number - 1] if number.positive?
+
+      senses.first if senses.one?
+    end
+
+    # Checks that a translation suits its sense at least as well as the other senses,
+    # since the index predates some changes to the sense numbers in JMdict.
+    def translation_fits?(wordnet, word, sense, translation)
+      return true if word[:senses].one?
+
+      lemmas = wordnet.content_lemmas(translation)
+      overlaps = word[:senses].map do |other|
+        (gloss_lemmas(wordnet, other) & lemmas).size
+      end
+      position = word[:senses].index { |other| other.equal?(sense) }
+      overlaps[position].positive? && overlaps[position] == overlaps.max
+    end
+
+    def gloss_lemmas(wordnet, sense)
+      @gloss_lemmas ||= {}.compare_by_identity
+      @gloss_lemmas[sense] ||= wordnet.content_lemmas(sense[:gloss].join(" "))
+    end
+
+    # Tops up one sense, with checked sentences of a moderate length first.
+    def fill_examples(sense, sentences)
+      present = sense[:examples].map { |example| example[:ja] }
+      fresh = sentences.uniq(&:ja).reject { |sentence| present.include?(sentence.ja) }
+      ranked = fresh.sort_by do |sentence|
+        distance = (sentence.ja.length - EXAMPLE_LENGTH).abs
+        [sentence.checked ? 0 : 1, distance, sentence.ja]
+      end
+
+      room = [MAX_EXAMPLES - present.size, 0].max
+      picked = ranked.first(room)
+      sense[:examples] += picked.map do |sentence|
+        { ja: sentence.ja, translation: { LANGUAGE => sentence.en } }
+      end
+      picked.size
     end
 
     # First kana reading that applies to the given kanji spelling.
