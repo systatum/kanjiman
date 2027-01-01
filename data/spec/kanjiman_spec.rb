@@ -428,6 +428,25 @@ describe Kanjiman::Build do
       expect(spellings).to eq([[], ["学び方"]])
     end
 
+    it "lists a sound once and moves its other script to the spellings" do
+      build = described_class.new(output: output, ranker: "")
+      word = {
+        kana: %w[クルマ くるま しゃ],
+        accent: { "くるま" => [0] }
+      }
+      kana, script_variants = build.send(:split_kana, word)
+
+      expect(kana).to eq([{ text: "クルマ", accent: [0] }, { text: "しゃ" }])
+      expect(script_variants).to eq(["くるま"])
+    end
+
+    it "stops when a reading lists the same sound twice" do
+      allow_any_instance_of(described_class).to receive(:split_kana)
+        .and_return([[{ text: "くるま" }, { text: "クルマ" }], []])
+
+      expect { build_dataset }.to raise_error(/lists a sound twice/)
+    end
+
     it "stops when two entries share an ID" do
       stub_const("Kanjiman::ID_BYTES", 0)
 

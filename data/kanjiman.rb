@@ -146,6 +146,9 @@ module Kanjiman
   KATAKANA_RUN = /[ァ-ヶー]{2,}/
   KATAKANA_WORD = /\A#{KATAKANA_RUN}\z/
 
+  # Writes katakana as hiragana, so that クルマ and くるま compare as equal.
+  def self.to_hiragana(text) = text.tr("ァ-ヶ", "ぁ-ゖ")
+
   # Tells whether a word is written only in kana, which then doubles as its spelling.
   def self.kana_word?(word) = word[:spellings] == word[:kana]
 
@@ -1643,18 +1646,20 @@ module Kanjiman
 
     # Groups the dictionary entries by main spelling, since each one is a reading of it.
     def export_words(words)
-      words.values.sort_by { |w| word_sort_key(w) }.each_with_object({}) do |word, result|
+      sorted = words.values.sort_by { |word| word_sort_key(word) }
+      exported = sorted.each_with_object({}) do |word, result|
         level = {
           jlpt: "N#{word[:jlpt]}",
           grade: word[:grade]
         }.compact
 
         spelling, *other_spellings = word[:spellings]
+        kana, script_variants = split_kana(word)
         result[spelling] ||= { id: stable_id(spelling), readings: [] }
         result[spelling][:readings] << {
           jmdict_id: word[:id],
-          spellings: other_spellings,
-          kana: word[:kana].map { |text| { text: text, accent: word[:accent][text] }.compact },
+          spellings: (other_spellings + script_variants).uniq - [spelling],
+          kana: kana,
           furigana: word[:furigana],
           meanings: word[:senses].map do |sense|
             example_ids = sense[:examples].map { |example| example[:id] }
@@ -1672,6 +1677,30 @@ module Kanjiman
           rank: word[:rank],
           tags: word[:tags].empty? ? nil : word[:tags]
         }.compact
+      end
+      check_sounds(exported)
+      exported
+    end
+
+    # Splits the kana of a word into its sounds and the same sounds in the other script.
+    # クルマ is a way to write 車, next to くるま, but no other way to read it.
+    def split_kana(word)
+      groups = word[:kana].group_by { |text| Kanjiman.to_hiragana(text) }.values
+      kana = groups.map do |texts|
+        { text: texts.first, accent: word[:accent].values_at(*texts).compact.first }.compact
+      end
+      [kana, groups.flat_map { |texts| texts.drop(1) }]
+    end
+
+    # Stops the build when a reading lists the same sound twice, in whatever script.
+    def check_sounds(exported_words)
+      exported_words.each do |spelling, word|
+        word[:readings].each do |reading|
+          sounds = reading[:kana].map { |kana| Kanjiman.to_hiragana(kana[:text]) }
+          next if sounds.uniq.size == sounds.size
+
+          raise "#{spelling} lists a sound twice: #{sounds.join(", ")}"
+        end
       end
     end
 
