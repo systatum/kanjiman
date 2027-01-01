@@ -16,6 +16,7 @@ require "bundler/setup"
 
 require "csv"
 require "json"
+require "matrix"
 require "zlib"
 require "set"
 require "net/http"
@@ -46,6 +47,10 @@ module Kanjiman
   # Pinned so rebuilds give the same word levels.
   JLPT_DECKS_BASE_URL = "https://raw.githubusercontent.com/jamsinclair/open-anki-jlpt-decks/" \
                         "9b0bf31aa0359f1bfeef4199342f4d1eac2afee4/src/"
+  NINJAL_BASE_URL = "https://mmsrv.ninjal.ac.jp/brfvep/"
+  NINJAL_SCHOOL_FILE = "kyoikukihongoi_2009B.csv"
+  NINJAL_LEARNER_FILE = "rokusyutaisyo.csv"
+  HARDEST_LEVEL = 1
   LEEDS_FREQ_URL = "https://web.archive.org/web/20230924010025id_/http://corpus.leeds.ac.uk/frqc/internet-jp.num"
   # Pitch accents from Kanjium (https://github.com/mifunetoshiro/kanjium, CC BY-SA 4.0), pinned to the
   # last commit that changed the file (2024-06-16). Kanjium asks for this attribution: "The pitch accent
@@ -310,6 +315,73 @@ module Kanjiman
   end
 
   # ---------------------------------------------------------------------------
+  # Word level estimate
+  # ---------------------------------------------------------------------------
+  # Linear model of a word's JLPT level, fitted on the words whose level is known.
+  # It looks at the word's kanji, its corpus frequency and two NINJAL databases:
+  # one grading words by Japanese school stage, one comparing learner word lists.
+  class LevelEstimator
+    UNRANKED = 40_000 # Stands in for the rank of words outside the corpus list.
+    INTERCEPT = 1.0
+    RIDGE = 1.0
+    BASIC_MARK = "◎" # Marks the more basic words in NINJAL's own learner list.
+    STAGES = %w[1 2 3].freeze
+    LEARNER_LISTS = %w[初級500語 七種対照 工藤 木幡 玉村].freeze
+
+    def initialize(kanji_levels, school, learner)
+      @kanji_levels = kanji_levels
+      @school = school
+      @learner = learner
+    end
+
+    def fit(words)
+      x = Matrix.rows(words.map { |word| features(word) })
+      y = Vector.elements(words.map { |word| word[:jlpt].to_f })
+      # A small ridge term keeps the equations solvable.
+      ridge = Matrix.identity(x.column_count) * RIDGE
+      @weights = ((x.transpose * x) + ridge).lup.solve(x.transpose * y)
+      self
+    end
+
+    def estimate(word)
+      Vector.elements(features(word)).inner_product(@weights).round.clamp(1, 5)
+    end
+
+    private
+
+    def features(word)
+      levels = word[:spellings].first.scan(KANJI_RE).map { |c| @kanji_levels.fetch(c, 0) }
+      levels = [0] if levels.empty?
+      school = lookup(@school, word)
+      learner = lookup(@learner, word)
+
+      stages = STAGES.map { |stage| flag(school["語彙配当"] == stage) }
+      lists = LEARNER_LISTS.map { |list| flag(learner[list]) }
+
+      [
+        INTERCEPT,
+        levels.min.to_f,
+        levels.sum.fdiv(levels.size),
+        Math.log(word[:rank] || UNRANKED),
+        flag(word[:rank].nil?),
+        flag(word[:common]),
+        school["出現数"].to_f,
+        flag(school["国語研"]),
+        flag(school["国語研"] == BASIC_MARK),
+        *stages,
+        *lists
+      ]
+    end
+
+    def lookup(index, word)
+      forms = word[:spellings].product(word[:kana])
+      index.values_at(*forms).compact.first || {}
+    end
+
+    def flag(value) = value ? 1.0 : 0.0
+  end
+
+  # ---------------------------------------------------------------------------
   # Download
   # ---------------------------------------------------------------------------
   module Download
@@ -341,6 +413,11 @@ module Kanjiman
         fetch(JLPT_VOCAB_BASE_URL + "n#{n}.csv", File.join(DOWNLOAD_DIR, "jlpt-vocab", "n#{n}.csv"), force: force)
         deck = File.join(DOWNLOAD_DIR, "jlpt-decks", "n#{n}.csv")
         fetch(JLPT_DECKS_BASE_URL + "n#{n}.csv", deck, force: force)
+      end
+
+      [NINJAL_SCHOOL_FILE, NINJAL_LEARNER_FILE].each do |name|
+        database = File.join(DOWNLOAD_DIR, "ninjal", name)
+        fetch(NINJAL_BASE_URL + name, database, force: force)
       end
 
       fetch(LEEDS_FREQ_URL, File.join(DOWNLOAD_DIR, "internet-jp.num"), force: force)
@@ -447,6 +524,8 @@ module Kanjiman
       kanji = build_kanji
       link_words_to_kanji(kanji, words)
       order_meanings(kanji, words)
+      # Runs after the ordering steps, so only listed levels influence them.
+      estimate_jlpt_levels(words)
       add_phonetic_families(kanji)
 
       document = {
@@ -777,9 +856,35 @@ module Kanjiman
       log("jlpt   #{total} words have a level (#{total - before} matched by spelling)")
     end
 
+    # Gives every remaining word a level: an estimate if common, else the hardest.
+    def estimate_jlpt_levels(words)
+      known, unknown = words.values.partition { |word| word[:jlpt] }
+      school = ninjal_index(NINJAL_SCHOOL_FILE)
+      learner = ninjal_index(NINJAL_LEARNER_FILE)
+      estimator = LevelEstimator.new(deck_levels("n"), school, learner).fit(known)
+
+      common, rare = unknown.partition { |word| word[:common] }
+      common.each { |word| word[:jlpt] = estimator.estimate(word) }
+      rare.each { |word| word[:jlpt] = HARDEST_LEVEL }
+      log("jlpt   #{common.size} common words have an estimated level")
+      log("jlpt   #{rare.size} rare words default to N1")
+    end
+
+    # Reads a NINJAL database as { [spelling, reading] => row }.
+    def ninjal_index(name)
+      path = download_path("ninjal", name)
+      options = { headers: true, encoding: "Windows-31J:UTF-8" }
+      CSV.foreach(path, **options).with_object({}) do |row, index|
+        jlpt_forms(row["表記"]).each { |form| index[[form, row["見出し"]]] ||= row }
+      end
+    end
+
     # Splits a list cell into plain forms: "伯父; 叔父さん" or "～年" => "年".
     def jlpt_forms(cell)
-      cell.to_s.gsub(/[(（][^)）]*[)）]/, "").split(%r{[;；/]}).map { |f| f.delete("～〜~").strip }
+      without_notes = cell.to_s.gsub(/[(（][^)）]*[)）]/, "")
+      without_notes
+        .split(%r{[;；/・、，]})
+        .map { |form| form.delete("～〜~").strip }
     end
 
     # "箸|はし" => [1]: where the pitch drops (0 = flat, n = after the n-th mora), possibly several.
@@ -864,7 +969,7 @@ module Kanjiman
             }.compact
           end,
           common: word[:common],
-          jlpt: word[:jlpt] && "N#{word[:jlpt]}",
+          level: { jlpt: "N#{word[:jlpt]}" },
           rank: word[:rank],
           tags: word[:tags].empty? ? nil : word[:tags]
         }.compact

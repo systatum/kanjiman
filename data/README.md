@@ -5,7 +5,7 @@ A Ruby script that builds one JSON dataset of **kanji** (readings, meanings, lev
 ## Prerequisites
 
 - **Ruby ≥ 3.1** (developed on 3.4.5) with **Bundler** (ships with Ruby).
-- **Gems** from `data/Gemfile`: [`roo`](https://github.com/roo-rb/roo) (reads the `.xlsx` ranker), [`csv`](https://github.com/ruby/csv) (reads the word lists), [`thor`](https://github.com/rails/thor) (command-line interface) and [`zstd-ruby`](https://github.com/SpringMT/zstd-ruby) (compresses the output). Versions are pinned in `Gemfile.lock`.
+- **Gems** from `data/Gemfile`: [`roo`](https://github.com/roo-rb/roo) (reads the `.xlsx` ranker), [`csv`](https://github.com/ruby/csv) (reads the word lists), [`matrix`](https://github.com/ruby/matrix) (fits the level estimate), [`thor`](https://github.com/rails/thor) (command-line interface), [`rspec`](https://github.com/rspec/rspec) (tests) and [`zstd-ruby`](https://github.com/SpringMT/zstd-ruby) (compresses the output). Versions are pinned in `Gemfile.lock`.
 - **Network access** for the `download` step: GitHub (API + release assets), `codeload.github.com`, `raw.githubusercontent.com` and `web.archive.org`. Unauthenticated GitHub API calls are limited to 60/hour, which is plenty (3 per run).
 - **Disk**: ~230 MB for downloaded sources, ~16 MB for the output (~81 MB uncompressed).
 - **Memory**: the build peaks at ~1.5 GB RAM (JMdict is parsed in one go).
@@ -92,7 +92,7 @@ All sources and their licenses are listed in the [main README](../README.md#data
                            "translation": { "en": "He won't get fat on his salary." } }]
           }
         ],
-        "common": true, "jlpt": "N3", "rank": 3559, "tags": ["Minna 1"]
+        "common": true, "level": { "jlpt": "N3" }, "rank": 3559, "tags": ["Minna 1"]
       }
     ],
     "生物": [
@@ -108,10 +108,10 @@ Notes:
 - **Languages.** Everything translatable is a `{ language: … }` map (`meanings`, `gloss`, example `translation`). Only English (`en`) is filled; other languages are meant to be added by translating the English text. Kanji meanings should be translated *after* the build, since their order is computed.
 - **Kanji order**: `kanji` is written in 2200 KFL order (`rank.general`: 人, 一, 大, 日, …, 鮭), followed by the kanji outside that list by KANJIDIC newspaper frequency, then stroke count. JSON parsers in JavaScript, Ruby, Python etc. keep this key order, but the JSON spec doesn't promise it; sort by `rank.general` yourself if you need a guarantee.
 - **Words** are keyed by their main spelling. Each key holds an array because different words can share a spelling (生物 せいぶつ "living thing" / なまもの "raw food", ~2k such keys), most useful first. A word is linked to a kanji when any of its `spellings` contains it, so occasionally the key is an alternative spelling (換 lists 取り替える because 取り換える is a spelling of it).
-- A kanji's `words` are sorted: common first, then easier JLPT level, then corpus frequency (`rank`), then shorter. Single-kanji words (e.g. 給う) are included; filter on the key's kanji count for compounds only.
+- A kanji's `words` are sorted: common first, then easier listed JLPT level (estimates do not count), then corpus frequency (`rank`), then shorter. Single-kanji words (e.g. 給う) are included; filter on the key's kanji count for compounds only.
 - Irregular, outdated and search-only spellings (JMdict `iK`/`oK`/`sK`) are dropped, so they don't link a word to a kanji.
 - `furigana` readings are hiragana while kanji `on` readings are katakana; convert before matching (e.g. to group words by which reading of the kanji they use). ~4.7k words have no furigana.
-- **Word JLPT level** (`jlpt`) comes from yomitan-jlpt-vocab by JMdict id. Words it lacks are filled from open-anki-jlpt-decks when spelling and reading match exactly one word. Words in neither list have no `jlpt`.
+- **Word JLPT level** (`level.jlpt`) comes from yomitan-jlpt-vocab by JMdict id. Words it lacks are filled from open-anki-jlpt-decks when spelling and reading match exactly one word. Other common words get an estimate, from their kanji, their corpus frequency and the NINJAL word lists. The data does not mark which levels are estimates. Tested on words with a known level, the estimate is exact for about 45% and within one level for about 92%. Rare words outside the lists are set to N1. Words without kanji are not in the dataset.
 - **Pitch accent** (`kana[].accent`): where the pitch drops, counted in morae (small ゃゅょ join the kana before them: きゅ・う・りょ・う).
 
   | Accent | Pattern | Example |
@@ -149,6 +149,12 @@ About 150 kanji get a new first meaning (給 grant, 員 member, 園 garden, 市 
 - `variants`: other forms of the same character (国 ↔ 國, 竜 ↔ 龍), from KANJIDIC2's variant codes resolved to characters, in both directions.
 - `phonetic`: most kanji combine a meaning part (usually the radical) with a sound part shared by kanji read alike. A kanji joins the family of one of its KanjiVG `parts` when that part is a kanji, is not its classical radical, and both share an on reading, ignoring voicing (ハク ~ バク). Families need at least three members; a kanji in several keeps the largest. `reading` is the sound most members share. This is derived, not curated: expect some coincidental members among rare kanji.
 
+## Tests
+
+```sh
+cd data && bundle exec rspec
+```
+
 ## Adding your own data
 
 - `input/kanji_ranks/<name>.txt`: one kanji per line in rank order (or `kanji,rank`); `#` starts a comment. Becomes `kanji[c].rank.<name>`.
@@ -161,6 +167,7 @@ About 150 kanji get a new first meaning (給 grant, 員 member, 園 garden, 市 
 data/
   kanjiman.rb          the script
   Gemfile, Gemfile.lock
+  spec/                tests
   input/               your data (2200KFL1.3.xlsx, kanji_ranks/, word_tags/, meaning_overrides.tsv)
   dist/                build output: kanjiman.json.zst, meaning-changes.tsv (committed)
 parser_data/kanjiman/  downloaded sources (gitignored)

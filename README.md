@@ -29,6 +29,7 @@ There is no official JLPT word or kanji list since 2010, so all levels are estim
 | Per-kanji furigana of words | [JmdictFurigana](https://github.com/Doublevil/JmdictFurigana) | CC BY-SA 4.0 |
 | Word JLPT level | [yomitan-jlpt-vocab](https://github.com/stephenmk/yomitan-jlpt-vocab) | CC BY-SA 4.0 |
 | Word JLPT level, where the list above has none | [open-anki-jlpt-decks](https://github.com/jamsinclair/open-anki-jlpt-decks) (pinned commit) | MIT |
+| School stage and learner word lists, for the word level estimate | NINJAL [Database of Basic Vocabulary in Education and in Japanese Language Education](https://mmsrv.ninjal.ac.jp/brfvep/en/index.html) | CC BY 4.0 |
 | Word frequency rank | Leeds University internet corpus (via web.archive.org) | CC BY |
 | Pitch accent of word readings | [Kanjium](https://github.com/mifunetoshiro/kanjium) `accents.txt` (pinned to its 2024-06-16 version) | CC BY-SA 4.0 |
 | English lemmas and synonyms (meaning order only) | [Open English WordNet](https://github.com/globalwordnet/english-wordnet) | CC BY 4.0 |
