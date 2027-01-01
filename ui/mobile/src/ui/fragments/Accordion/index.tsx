@@ -1,10 +1,29 @@
-import React from "react"
+import React, { useEffect, useRef, useState } from "react"
 import { Pressable, View } from "react-native"
+import Animated, {
+  Easing,
+  interpolate,
+  interpolateColor,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated"
+import { scheduleOnRN } from "react-native-worklets"
 import { StyleSheet, useUnistyles } from "react-native-unistyles"
 import AppText from "@ui/fragments/AppText"
 import Icon from "@ui/fragments/Icon"
 
 const ARROW_SIZE = 20
+// Starts fast and settles softly, which suits something that reacts to a tap.
+const MOTION = {
+  duration: 320,
+  easing: Easing.bezier(0.2, 0, 0, 1),
+}
+
+// Counts only real content, since an empty one still has its border.
+const MIN_CONTENT_HEIGHT = 2
+
+const AnimatedText = Animated.createAnimatedComponent(AppText)
 
 interface Props {
   title: string
@@ -15,32 +34,110 @@ interface Props {
   children: React.ReactNode
 }
 
+/**
+ * Opens and closes with one movement: the content slides, the arrow turns and the colors
+ * of the header fade. Jumps to the end if the phone is set to reduce motion.
+ */
 function Accordion(props: Props): React.JSX.Element {
   const { title, summary, isOpen, onToggle, children } = props
   const { theme } = useUnistyles()
-  styles.useVariants({ isOpen })
+  const { onPrimary, primary, primaryPale, text } = theme.colors
+  // Keeps the content while it slides away.
+  const [isMounted, setIsMounted] = useState(isOpen)
+  const openness = useSharedValue(isOpen ? 1 : 0)
+  const windowHeight = useSharedValue(0)
+  const contentHeight = useRef(0)
+  // Shows the first content at once if it opens together with the screen.
+  const isInstant = useRef(isOpen)
+
+  if (isOpen && !isMounted) {
+    setIsMounted(true)
+  }
+
+  useEffect(() => {
+    openness.value = withTiming(isOpen ? 1 : 0, MOTION)
+    if (isOpen) {
+      // Opens again right away if the content is still sliding shut.
+      windowHeight.value = withTiming(contentHeight.current, MOTION)
+      return
+    }
+    isInstant.current = false
+    windowHeight.value = withTiming(0, MOTION, (isFinished) => {
+      if (isFinished) {
+        scheduleOnRN(setIsMounted, false)
+      }
+    })
+  }, [isOpen, openness, windowHeight])
+
+  useEffect(() => {
+    if (!isMounted) {
+      contentHeight.current = 0
+    }
+  }, [isMounted])
+
+  const fitContent = (height: number) => {
+    contentHeight.current = height
+    if (!isOpen || height < MIN_CONTENT_HEIGHT) {
+      return
+    }
+    windowHeight.value = isInstant.current ? height : withTiming(height, MOTION)
+    isInstant.current = false
+  }
+
+  const headerStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(
+      openness.value,
+      [0, 1],
+      [primaryPale, primary],
+    ),
+  }))
+  const textStyle = useAnimatedStyle(() => ({
+    color: interpolateColor(openness.value, [0, 1], [text, onPrimary]),
+  }))
+  const arrowStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${openness.value * 180}deg` }],
+  }))
+  const openArrowStyle = useAnimatedStyle(() => ({ opacity: openness.value }))
+  const windowStyle = useAnimatedStyle(() => ({
+    height: windowHeight.value,
+  }))
+  const contentStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(openness.value, [0, 0.3, 1], [0, 0.2, 1]),
+  }))
+
   return (
     <View style={styles.accordion}>
       <Pressable
-        style={styles.header}
         accessibilityRole="button"
         accessibilityState={{ expanded: isOpen }}
         accessibilityLabel={`${title}, ${summary}`}
         onPress={onToggle}
       >
-        <AppText style={styles.title}>{title}</AppText>
-        <AppText style={styles.summary} numberOfLines={1}>
-          {summary}
-        </AppText>
-        <View style={styles.arrow}>
-          <Icon
-            name="expand"
-            size={ARROW_SIZE}
-            color={isOpen ? theme.colors.onPrimary : theme.colors.text}
-          />
-        </View>
+        <Animated.View style={[styles.header, headerStyle]}>
+          <AnimatedText style={[styles.title, textStyle]}>{title}</AnimatedText>
+          <AnimatedText style={[styles.summary, textStyle]} numberOfLines={1}>
+            {summary}
+          </AnimatedText>
+          <Animated.View style={arrowStyle}>
+            <Icon name="expand" size={ARROW_SIZE} color={text} />
+            <Animated.View style={[styles.openArrow, openArrowStyle]}>
+              <Icon name="expand" size={ARROW_SIZE} color={onPrimary} />
+            </Animated.View>
+          </Animated.View>
+        </Animated.View>
       </Pressable>
-      {isOpen ? <View style={styles.content}>{children}</View> : null}
+      {isMounted ? (
+        <Animated.View style={[styles.window, windowStyle]}>
+          <Animated.View
+            style={[styles.measured, contentStyle]}
+            onLayout={({ nativeEvent }) =>
+              fitContent(nativeEvent.layout.height)
+            }
+          >
+            <View style={styles.content}>{children}</View>
+          </Animated.View>
+        </Animated.View>
+      ) : null}
     </View>
   )
 }
@@ -57,38 +154,31 @@ const styles = StyleSheet.create((theme) => ({
     minHeight: 54,
     paddingHorizontal: 16,
     gap: 14,
-    variants: {
-      isOpen: {
-        true: { backgroundColor: theme.colors.primary },
-      },
-    },
   },
   title: {
     ...theme.typeface("black", 21, "body"),
-    minWidth: 62,
-    variants: {
-      isOpen: {
-        true: { color: theme.colors.onPrimary },
-        false: { color: theme.colors.text },
-      },
-    },
+    flexShrink: 1,
   },
   summary: {
     ...theme.typeface("medium", 15, "body"),
-    flex: 1,
-    variants: {
-      isOpen: {
-        true: { color: theme.colors.onPrimary },
-        false: { color: theme.colors.text },
-      },
-    },
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    // Stays readable beside a long title, which then breaks into two lines.
+    minWidth: "30%",
+    textAlign: "right",
   },
-  arrow: {
-    variants: {
-      isOpen: {
-        true: { transform: [{ rotate: "180deg" }] },
-      },
-    },
+  openArrow: {
+    position: "absolute",
+  },
+  window: {
+    overflow: "hidden",
+  },
+  // Takes its full height at any time, so that it can be measured while it is hidden.
+  measured: {
+    position: "absolute",
+    left: 0,
+    right: 0,
   },
   // Lets one point of the background show around the content, as its border.
   content: {

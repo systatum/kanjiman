@@ -24,5 +24,7 @@ module.exports = {
       { extensions: [".sql", ".ftl", ".svg"], version: hashInlinedFiles() },
     ],
     ["react-native-unistyles/plugin", { root: "src" }],
+    // Lets animations run on the UI thread. Must be the last plugin in the list.
+    "react-native-worklets/plugin",
   ],
 }

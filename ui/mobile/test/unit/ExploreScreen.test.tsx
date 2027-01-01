@@ -96,6 +96,19 @@ describe("ExploreScreen", () => {
     expect(screen.queryByText("Show more")).toBeNull()
   })
 
+  it("removes the words of a reading after closing it", async () => {
+    const screen = await renderExplore([createGroup("せい", 1)])
+    const header = screen.getByLabelText("せい, せい1")
+
+    fireEvent.press(header)
+    await flush()
+    expect(screen.queryByText("meaning 1")).toBeNull()
+
+    fireEvent.press(header)
+    await flush()
+    expect(screen.getByText("meaning 1")).toBeTruthy()
+  })
+
   it("names the group of words that are read as a whole", async () => {
     const screen = await renderExplore([createGroup(undefined, 1)])
 

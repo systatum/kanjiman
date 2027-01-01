@@ -27,14 +27,21 @@ function ReadingGroup(props: Props): React.JSX.Element {
   const { sound, words } = group
   const { formatMessage } = useIntl()
   const [isOpen, setIsOpen] = useState(isOpenAtFirst)
+  // Keeps the words after closing, so that they can slide away.
+  const [wasOpened, setWasOpened] = useState(isOpenAtFirst)
   const [shownCount, setShownCount] = useState(FIRST_WORDS)
 
   const readings = useQuery(async () => {
     const shownWords = words.slice(0, shownCount)
-    return isOpen
+    return wasOpened
       ? repo.words.findReadings(shownWords.map(({ readingId }) => readingId))
       : undefined
-  }, [words, isOpen, shownCount])
+  }, [words, wasOpened, shownCount])
+
+  const toggle = () => {
+    setIsOpen(!isOpen)
+    setWasOpened(true)
+  }
 
   const firstWords = words.slice(0, WORDS_IN_SUMMARY)
   const summary = firstWords.map(({ word }) => word).join("、")
@@ -43,7 +50,7 @@ function ReadingGroup(props: Props): React.JSX.Element {
       title={sound ?? formatMessage({ id: messages.explore.specialReadings })}
       summary={summary}
       isOpen={isOpen}
-      onToggle={() => setIsOpen(!isOpen)}
+      onToggle={toggle}
     >
       {readings?.map((reading) => (
         <WordReading

@@ -33,6 +33,7 @@ import {
 import { toHiragana } from "@db/dictionary/sounds"
 import { findLevelName } from "./levelName"
 import { findPlaceInList, type ListPlace } from "./places"
+import { isWrittenWithKanji } from "./spelling"
 
 const GLOSSES_IN_SUMMARY = 2
 
@@ -186,9 +187,15 @@ class WordsRepo {
           inArray(partner.kanjiId, kanjiIds),
         ),
       )
-      .innerJoin(wordReadings, eq(wordReadings.wordId, kanjiWords.wordId))
+      .innerJoin(kanji, eq(kanji.id, kanjiWords.kanjiId))
+      .innerJoin(words, eq(words.id, kanjiWords.wordId))
+      .innerJoin(wordReadings, eq(wordReadings.wordId, words.id))
       .where(
-        and(eq(kanjiWords.kanjiId, kanjiId), eq(wordReadings.isCore, true)),
+        and(
+          eq(kanjiWords.kanjiId, kanjiId),
+          eq(wordReadings.isCore, true),
+          isWrittenWithKanji,
+        ),
       )
       .groupBy(wordReadings.id)
       .orderBy(
@@ -208,7 +215,8 @@ class WordsRepo {
       .select({ id: wordReadings.id })
       .from(kanjiWords)
       .innerJoin(kanji, eq(kanji.id, kanjiWords.kanjiId))
-      .innerJoin(wordReadings, eq(wordReadings.wordId, kanjiWords.wordId))
+      .innerJoin(words, eq(words.id, kanjiWords.wordId))
+      .innerJoin(wordReadings, eq(wordReadings.wordId, words.id))
       .leftJoin(
         readingFurigana,
         and(
@@ -219,6 +227,7 @@ class WordsRepo {
       )
       .where(eq(kanjiWords.kanjiId, kanjiId))
       .orderBy(
+        desc(isWrittenWithKanji),
         desc(wordReadings.isCore),
         desc(isNotNull(readingFurigana.kana)),
         kanjiWords.position,

@@ -8,6 +8,9 @@ import AppText from "@ui/fragments/AppText"
 import JapaneseText from "@ui/fragments/JapaneseText"
 
 const BOX_SIZE = 124
+const FONT_SIZE = 94
+// Klee One draws kanji low in their line, which shows in a box of this size.
+const RAISE = 0.08 * FONT_SIZE
 
 /** Names the levels of a kanji, such as JLPT N5, school year 1. */
 function useLevelText(kanji: KanjiDetails): string {
@@ -69,7 +72,8 @@ const styles = StyleSheet.create((theme) => ({
     borderColor: theme.colors.primary,
   },
   literal: {
-    ...theme.typeface("study", 94, "title"),
+    ...theme.typeface("study", FONT_SIZE, "title"),
+    transform: [{ translateY: -RAISE }],
     color: theme.colors.primary,
   },
   details: {

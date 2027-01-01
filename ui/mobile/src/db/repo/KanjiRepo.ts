@@ -26,6 +26,7 @@ import {
 } from "@db/schema"
 import { findLevelName } from "./levelName"
 import { findPlaceInList, type ListPlace } from "./places"
+import { isWrittenWithKanji } from "./spelling"
 
 class KanjiRepo {
   async findByLevel(level: Level): Promise<KanjiSummary[]> {
@@ -74,19 +75,22 @@ class KanjiRepo {
 
   /**
    * Groups the words of a kanji by its reading in them, the most common one first and
-   * words that are read as a whole last. Uses rare words only if there are no others.
+   * words that are read as a whole last. Uses rare words only if there are no others,
+   * and words with the kanji in another spelling only if nothing else shows it.
    */
   async findWordGroups(kanjiId: number): Promise<WordGroup[]> {
-    const coreWords = await this.findWords(kanjiId, true)
-    const entries =
-      coreWords.length > 0 ? coreWords : await this.findWords(kanjiId, false)
+    const found = await this.findWords(kanjiId)
+    const written = found.filter(({ isWritten }) => isWritten)
+    const shown = written.length > 0 ? written : found
+    const coreWords = shown.filter(({ isCore }) => isCore)
+    const entries = coreWords.length > 0 ? coreWords : shown
     const groups = new Map<string | undefined, WordGroup>()
-    for (const { sound, ...entry } of entries) {
+    for (const { sound, readingId, word } of entries) {
       const key = sound ?? undefined
       const group = groups.get(key) ?? { sound: key, words: [] }
       // Skips the second part of a word that repeats the kanji with the same reading.
-      if (group.words.at(-1)?.readingId !== entry.readingId) {
-        group.words.push(entry)
+      if (group.words.at(-1)?.readingId !== readingId) {
+        group.words.push({ readingId, word })
       }
       groups.set(key, group)
     }
@@ -247,12 +251,14 @@ class KanjiRepo {
     return new Set(nested.map(({ text }) => text))
   }
 
-  private findWords(kanjiId: number, isCore: boolean) {
+  private findWords(kanjiId: number) {
     return db
       .select({
         readingId: wordReadings.id,
         word: words.text,
         sound: readingFurigana.kana,
+        isCore: wordReadings.isCore,
+        isWritten: isWrittenWithKanji.mapWith(Boolean),
       })
       .from(kanjiWords)
       .innerJoin(kanji, eq(kanji.id, kanjiWords.kanjiId))
@@ -265,9 +271,7 @@ class KanjiRepo {
           eq(readingFurigana.text, kanji.literal),
         ),
       )
-      .where(
-        and(eq(kanjiWords.kanjiId, kanjiId), eq(wordReadings.isCore, isCore)),
-      )
+      .where(eq(kanjiWords.kanjiId, kanjiId))
       .orderBy(
         kanjiWords.position,
         wordReadings.position,

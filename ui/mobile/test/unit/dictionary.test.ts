@@ -125,6 +125,8 @@ const dataset = {
     }),
     込: createKanji("込", { jlpt: "N3", grade: 448 }),
     嘘: createKanji("嘘"),
+    私: createKanji("私", { words: ["囁く", "私立"] }),
+    惇: createKanji("惇", { words: ["敦朴"] }),
     此: createKanji("此"),
     二: createKanji("二", { jlpt: "N5", grade: 1 }),
     十: createKanji("十", { jlpt: "N5", grade: 1 }),
@@ -171,6 +173,16 @@ const dataset = {
     市人: [createReading("いちびと", "N1", rare)],
     カメラ: [createReading("カメラ", "N5")],
     二十: [createReading("にじゅう", "N3", { spellings: ["廿", "２０"] })],
+    囁く: [createReading("ささやく", "N4", { spellings: ["私語く"] })],
+    私立: [
+      createReading("しりつ", "N4", {
+        furigana: [
+          { t: "私", r: "し" },
+          { t: "立", r: "りつ" },
+        ],
+      }),
+    ],
+    敦朴: [createReading("とんぼく", "N4", { spellings: ["惇朴"] })],
     時: [createReading("とき", "N4")],
     間: [createReading("あいだ", "N4")],
     時間: [
@@ -349,6 +361,19 @@ describe("prepareDictionary", () => {
         words: [{ readingId: createId("reading がっかい"), word: "学会" }],
       },
     ])
+  })
+
+  it("leaves out words with the kanji only in another spelling", async () => {
+    const groups = await app.repo.kanji.findWordGroups("私".charCodeAt(0))
+
+    expect(groups.map(({ sound }) => sound)).toEqual(["し"])
+    expect(groups[0].words.map(({ word }) => word)).toEqual(["私立"])
+  })
+
+  it("shows such words for a kanji without any others", async () => {
+    const groups = await app.repo.kanji.findWordGroups("惇".charCodeAt(0))
+
+    expect(groups[0].words.map(({ word }) => word)).toEqual(["敦朴"])
   })
 
   it("lists the strokes of a kanji in the order of writing", async () => {
