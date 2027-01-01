@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react"
 import { ScrollView } from "react-native"
+import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { StyleSheet } from "react-native-unistyles"
 import { LevelSystem, type Level } from "@constants/levels"
 import type { LevelRecord } from "@constants/records/LevelRecord"
@@ -10,6 +11,7 @@ import { messages } from "@i18n/message"
 import AppText from "@ui/fragments/AppText"
 import Screen from "@ui/fragments/Screen"
 import Tabs, { type Tab } from "@ui/fragments/Tabs"
+import type { RootStackParamList } from "@ui/router"
 import { useQuery } from "@ui/useQuery"
 import LevelRow from "./LevelRow"
 
@@ -23,7 +25,10 @@ async function loadLevels(system: LevelSystem): Promise<LevelList> {
   return { system, levels }
 }
 
-function ChooseLevelScreen(): React.JSX.Element {
+type Props = NativeStackScreenProps<RootStackParamList, "ChooseLevel">
+
+function ChooseLevelScreen(props: Props): React.JSX.Element {
+  const { navigation } = props
   const { formatMessage } = useIntl()
   const [system, setSystem] = useState<LevelSystem>()
   const [activeLevel, setActiveLevel] = useState<Level>()
@@ -43,9 +48,10 @@ function ChooseLevelScreen(): React.JSX.Element {
     repo.registry.set(RegistryKey.LEVEL_SYSTEM, chosen)
   }
 
-  const openLevel = ({ level }: LevelRecord) => {
+  const openLevel = ({ level, title }: LevelRecord) => {
     setActiveLevel(level)
     repo.registry.set(RegistryKey.ACTIVE_LEVEL, level)
+    navigation.navigate("LevelDetails", { level, title })
   }
 
   const tabs: Tab<LevelSystem>[] = [

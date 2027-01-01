@@ -35,6 +35,7 @@ const lightTheme = {
     primaryPale: "#fbe9e9",
     onPrimary: "#ffffff",
     divider: "#efdcdc",
+    tileBorder: "#cdb9b9",
     text: "#1f1315",
     textSecondary: "#6b5558",
   },

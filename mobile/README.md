@@ -1,6 +1,6 @@
 # Kanjiman (mobile)
 
-Android app to explore kanji by level. It works offline and needs no account. The screens and rules come from the [work plan](../docs/app/work-plan.md). The project follows the setup of tix mobile:
+Android app to explore kanji by level. It works offline and needs no account. The project follows the setup of tix mobile:
 
 - React Native (TS)
 - react-native-unistyles for styles
@@ -59,5 +59,6 @@ The app opens `user.db` and attaches the dictionary, so one query can read both.
 
 ## Troubleshooting
 
+- **A changed text, migration or icon does not show up:** these files are copied into the code when Metro starts, so stop Metro and run `pnpm start` again.
 - **INSTALL_FAILED_INSUFFICIENT_STORAGE:** `pnpm run clear:storage` removes this app and large stock apps from the emulator.
 - **Animations look instant:** `pnpm run avd:animations` turns them on again after an emulator restart.

@@ -11,6 +11,7 @@ const fs = require("fs")
 const os = require("os")
 const path = require("path")
 const { execSync } = require("child_process")
+const { hashInlinedFiles } = require("./inlined-files")
 
 const root = path.resolve(__dirname, "..")
 const trackedFiles = ["babel.config.js", "metro.config.js", "package.json"]
@@ -21,6 +22,7 @@ function currentHash() {
   for (const file of trackedFiles) {
     hash.update(fs.readFileSync(path.join(root, file)))
   }
+  hash.update(hashInlinedFiles())
   return hash.digest("hex")
 }
 
@@ -34,7 +36,7 @@ if (newHash === previousHash) {
 }
 
 console.log(
-  "babel.config.js/metro.config.js/package.json changed, clearing the Metro cache...",
+  "A config, translation, migration or icon changed, clearing the Metro cache...",
 )
 
 const tmpDir = process.env.TMPDIR || os.tmpdir()

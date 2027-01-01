@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Removes our stale build (safe — next install replaces it) and unrelated preloaded
 # bloat apps (Maps, Photos, YouTube, …) that eat AVD disk and cause INSTALL_FAILED_INSUFFICIENT_STORAGE.
-# Keeps Play Store, Play Services, Gboard, WebView, and com.bilquran.app (not ours).
+# Keeps Play Store, Play Services, Gboard, and WebView.
 set -euo pipefail
 
 BLOAT_PACKAGES=(

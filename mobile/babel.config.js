@@ -1,3 +1,5 @@
+const { hashInlinedFiles } = require("./scripts/inlined-files")
+
 module.exports = {
   presets: ["module:@react-native/babel-preset"],
   plugins: [
@@ -14,8 +16,12 @@ module.exports = {
         },
       },
     ],
-    // Bundles migrations, translations and icons as inline strings.
-    ["inline-import", { extensions: [".sql", ".ftl", ".svg"] }],
+    // Bundles migrations, translations and icons as inline strings. The plugin ignores
+    // the version, which only makes Jest notice that one of these files changed.
+    [
+      "inline-import",
+      { extensions: [".sql", ".ftl", ".svg"], version: hashInlinedFiles() },
+    ],
     ["react-native-unistyles/plugin", { root: "src" }],
   ],
 }

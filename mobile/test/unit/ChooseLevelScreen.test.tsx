@@ -68,7 +68,7 @@ describe("ChooseLevelScreen", () => {
     )
   })
 
-  it("makes a tapped level the active one", async () => {
+  it("makes a tapped level the active one and opens it", async () => {
     const screen = await renderScreens({ name: "ChooseLevel" })
 
     fireEvent.press(screen.getByLabelText("JLPT N1, 1,232 kanji"))
@@ -78,6 +78,10 @@ describe("ChooseLevelScreen", () => {
       "active_level",
       Level.JLPT_N1,
     )
+    expect(screen.getByText("JLPT N1")).toBeTruthy()
+
+    fireEvent.press(screen.getByLabelText("Back"))
+    await flush()
     const row = screen.getByLabelText("JLPT N1, 1,232 kanji")
     expect(row.props.accessibilityState.selected).toBe(true)
   })

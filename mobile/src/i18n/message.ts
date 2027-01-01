@@ -5,6 +5,13 @@ export const messages = {
     school: "choose-level-school",
     kanjiCount: "choose-level-kanji-count",
   },
+  levelDetails: {
+    words: "level-details-words",
+    kanji: "level-details-kanji",
+  },
+  header: {
+    back: "back",
+  },
   tabBar: {
     levels: "tab-levels",
   },

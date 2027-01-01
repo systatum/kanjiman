@@ -4,3 +4,6 @@
 
 # Uncompressed copy of the dataset
 /data/dist/kanjiman.json
+
+# Plans and wireframes stay on this computer
+/docs/
