@@ -2,6 +2,7 @@ import React from "react"
 import { ScrollView, View } from "react-native"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { StyleSheet } from "react-native-unistyles"
+import { KANJI_RAISE } from "@constants/fonts"
 import { repo } from "@db/repo"
 import type { MeaningExamples } from "@constants/records/ExampleRecord"
 import { useIntl } from "@i18n"
@@ -13,8 +14,10 @@ import Screen from "@ui/fragments/Screen"
 import ScreenHeader from "@ui/fragments/ScreenHeader"
 import type { RootStackParamList } from "@ui/router"
 import { useQuery } from "@ui/useQuery"
+import Glosses from "./Glosses"
 
 const SENTENCE_SIZE = 19
+const WORD_SIZE = 42
 
 type Props = NativeStackScreenProps<RootStackParamList, "Examples">
 
@@ -25,10 +28,19 @@ function ExampleList(props: { meaning: MeaningExamples }): React.JSX.Element {
   return (
     <ScrollView contentContainerStyle={styles.list}>
       <View style={styles.heading}>
-        <JapaneseText style={styles.word}>{word}</JapaneseText>
-        <AppText style={styles.reading}>{kana.join(", ")}</AppText>
+        <JapaneseText
+          style={styles.word}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.5}
+        >
+          {word}
+        </JapaneseText>
+        <View style={styles.details}>
+          <AppText style={styles.reading}>{kana.join(", ")}</AppText>
+          <Glosses glosses={glosses} />
+        </View>
       </View>
-      <AppText style={styles.gloss}>{glosses.join(", ")}</AppText>
       {examples.map((example) => (
         <View key={example.id} style={styles.example}>
           <ExampleSentence
@@ -65,28 +77,28 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   heading: {
     flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "baseline",
-    columnGap: 12,
+    alignItems: "flex-start",
+    gap: 14,
+    marginBottom: 15,
   },
+  // Spans the lines of the reading and the meaning beside it.
   word: {
-    ...theme.typeface("study", 38, "title"),
+    ...theme.typeface("study", WORD_SIZE, "title"),
+    maxWidth: "50%",
     color: theme.colors.primary,
+    transform: [{ translateY: -KANJI_RAISE * WORD_SIZE }],
+  },
+  details: {
+    flex: 1,
   },
   reading: {
-    ...theme.typeface("black", 18, "body"),
+    ...theme.typeface("medium", 18, "body"),
     color: theme.colors.text,
-  },
-  gloss: {
-    ...theme.typeface("medium", 16, "body"),
-    marginBottom: 15,
-    color: theme.colors.textSecondary,
   },
   example: {
     paddingTop: 14,
     paddingBottom: 12,
-    // Leaves room for the bookmark beside the sentence.
-    paddingRight: 40,
+    paddingHorizontal: 5,
     borderTopWidth: 1,
     borderTopColor: theme.colors.divider,
   },

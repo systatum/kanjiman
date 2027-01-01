@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react"
 import { Pressable, View } from "react-native"
 import Animated, {
-  Easing,
   interpolate,
   interpolateColor,
   useAnimatedStyle,
@@ -12,14 +11,9 @@ import { scheduleOnRN } from "react-native-worklets"
 import { StyleSheet, useUnistyles } from "react-native-unistyles"
 import AppText from "@ui/fragments/AppText"
 import Icon from "@ui/fragments/Icon"
+import { TAP_MOTION } from "@ui/motion"
 
 const ARROW_SIZE = 20
-// Starts fast and settles softly, which suits something that reacts to a tap.
-const MOTION = {
-  duration: 320,
-  easing: Easing.bezier(0.2, 0, 0, 1),
-}
-
 // Counts only real content, since an empty one still has its border.
 const MIN_CONTENT_HEIGHT = 2
 
@@ -55,14 +49,14 @@ function Accordion(props: Props): React.JSX.Element {
   }
 
   useEffect(() => {
-    openness.value = withTiming(isOpen ? 1 : 0, MOTION)
+    openness.value = withTiming(isOpen ? 1 : 0, TAP_MOTION)
     if (isOpen) {
       // Opens again right away if the content is still sliding shut.
-      windowHeight.value = withTiming(contentHeight.current, MOTION)
+      windowHeight.value = withTiming(contentHeight.current, TAP_MOTION)
       return
     }
     isInstant.current = false
-    windowHeight.value = withTiming(0, MOTION, (isFinished) => {
+    windowHeight.value = withTiming(0, TAP_MOTION, (isFinished) => {
       if (isFinished) {
         scheduleOnRN(setIsMounted, false)
       }
@@ -80,7 +74,9 @@ function Accordion(props: Props): React.JSX.Element {
     if (!isOpen || height < MIN_CONTENT_HEIGHT) {
       return
     }
-    windowHeight.value = isInstant.current ? height : withTiming(height, MOTION)
+    windowHeight.value = isInstant.current
+      ? height
+      : withTiming(height, TAP_MOTION)
     isInstant.current = false
   }
 

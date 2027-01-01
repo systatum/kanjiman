@@ -1,6 +1,7 @@
 import React, { type PropsWithChildren } from "react"
 import { View } from "react-native"
 import { StyleSheet } from "react-native-unistyles"
+import { KANJI_RAISE } from "@constants/fonts"
 import type { KanjiDetails } from "@constants/records/KanjiRecord"
 import { useIntl } from "@i18n"
 import { messages } from "@i18n/message"
@@ -9,8 +10,6 @@ import JapaneseText from "@ui/fragments/JapaneseText"
 
 const BOX_SIZE = 124
 const FONT_SIZE = 94
-// Klee One draws kanji low in their line, which shows in a box of this size.
-const RAISE = 0.08 * FONT_SIZE
 
 /** Names the levels of a kanji, such as JLPT N5, school year 1. */
 function useLevelText(kanji: KanjiDetails): string {
@@ -73,7 +72,7 @@ const styles = StyleSheet.create((theme) => ({
   },
   literal: {
     ...theme.typeface("study", FONT_SIZE, "title"),
-    transform: [{ translateY: -RAISE }],
+    transform: [{ translateY: -KANJI_RAISE * FONT_SIZE }],
     color: theme.colors.primary,
   },
   details: {
