@@ -218,7 +218,7 @@ cd data && DATASET=/tmp/trial.json bundle exec rspec spec/dataset_spec.rb
 
 - `input/kanji_ranks/<name>.txt`: one kanji per line in rank order (or `kanji,rank`); `#` starts a comment. Becomes `kanji[c].rank.<name>`.
 - `input/word_tags/<tag>.txt`: one JMdict id or kanji spelling per line. Adds `<tag>` to the word's `tags` (e.g. `Minna 1.txt`, `Core 2k.txt`).
-- `input/word_levels.csv`: the JLPT level of words that were checked by hand, by JMdict id. It wins over the lists and the estimate. The word, reading and meaning are only for the reader. It covers the common words made only of N5 kanji that no list has: months, dates and counting are in N5, everyday words in N4, and the hard ones, such as 白書 (white paper), stay in N2 or N1. NINJAL's school stages, its learner lists and the corpus frequency helped to decide.
+- `input/word_levels.csv`: the JLPT level of words that were checked by hand, by JMdict id. It wins over the lists and the estimate. The word, reading and meaning are only for the reader. It covers the common words made only of N5 and N4 kanji that no list has and whose estimate was N2 or N1: months, dates and counting are in N5, everyday words in N4, and the hard ones, such as 白書 (white paper), stay in N2 or N1. NINJAL's school stages, its learner lists and the corpus frequency helped to decide.
 - `input/meaning_overrides.tsv`: `<kanji><TAB><meanings to put first, comma-separated>`, applied after the automatic meaning order. Meanings not in the kanji's list are added.
 
 ## Files

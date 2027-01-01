@@ -174,7 +174,7 @@ describe "the built dataset" do
     expect(wrong).to be_empty, wrong.join
   end
 
-  it "has no common word made only of N5 kanji in N2 or N1, unless a list or review does",
+  it "has no common word made only of N5 and N4 kanji in N2 or N1, unless a list or review does",
      skip: needs_lists do
     listed_ids = read_list("jlpt-vocab", 1..5).map { |row| row["id"] }
     listed_cells = read_list("jlpt-vocab", 1..2).map { |row| row["kanji"] } +
@@ -189,7 +189,7 @@ describe "the built dataset" do
     wrong = candidates.select do |word|
       characters = word["spelling"].scan(Kanjiman::KANJI_RE) - Kanjiman::KANJI_MARKS
       is_basic = characters.any? && characters.all? do |character|
-        kanji.dig(character, "level", "jlpt") == "N5"
+        %w[N5 N4].include?(kanji.dig(character, "level", "jlpt"))
       end
       is_listed = listed_ids.include?(word["jmdict_id"]) ||
         [word["spelling"], *word["spellings"]].any? { |form| listed_forms.include?(form) }
