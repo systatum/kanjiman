@@ -226,7 +226,11 @@ const dataset = {
     ],
   }),
   examples: {
-    1: { ja: "市場は休みだ。", en: "The market is closed." },
+    1: {
+      ja: "市場は休みだ。",
+      en: "The market is closed.",
+      readings: { 1: "いちば" },
+    },
     2: { ja: "市場へ行く。", en: "I go to the market." },
   },
 }
@@ -401,6 +405,15 @@ describe("prepareDictionary", () => {
       { id: 2, text: "市場へ行く。", translation: "I go to the market." },
       { id: 1, text: "市場は休みだ。", translation: "The market is closed." },
     ])
+  })
+
+  it("takes the readings of an example for no translation", async () => {
+    const { db } = require("@db/driver")
+    const schema = require("@db/schema/dictionary")
+    const rows = await db.select().from(schema.exampleTranslations)
+    const languages = rows.map(({ language }: { language: string }) => language)
+
+    expect(new Set(languages)).toEqual(new Set(["en"]))
   })
 
   it("stores the meanings of a kanji in order", async () => {

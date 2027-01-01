@@ -283,7 +283,10 @@ export class DictionaryRows {
       this.add(schema.meaningExamples, { ...use, exampleId: id })
     })
     for (const [language, text] of Object.entries(translations)) {
-      this.add(schema.exampleTranslations, { exampleId: id, language, text })
+      // Skips the readings, which are no translation.
+      if (typeof text === "string") {
+        this.add(schema.exampleTranslations, { exampleId: id, language, text })
+      }
     }
   }
 }

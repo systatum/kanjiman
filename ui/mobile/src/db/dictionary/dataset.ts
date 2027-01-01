@@ -38,7 +38,12 @@ export interface DatasetWord {
 }
 
 /** Holds a sentence in Japanese, under ja, and in the other languages. */
-export type DatasetExample = Record<string, string>
+export interface DatasetExample {
+  ja: string
+  /** Gives the reading of words that are easily misread, by their jmdict_id. */
+  readings?: Record<string, string>
+  [language: string]: string | Record<string, string> | undefined
+}
 
 /** Names the generated_at of the bundled dataset. */
 export const DATASET_VERSION = "2027-01-01T11:33:47Z"
