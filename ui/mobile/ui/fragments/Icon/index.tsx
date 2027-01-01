@@ -1,10 +1,14 @@
 import React from "react"
 import { SvgXml } from "react-native-svg"
+import expand from "./icons/expand.svg"
 import levels from "./icons/levels.svg"
+import next from "./icons/next.svg"
 import previous from "./icons/previous.svg"
 
 const ICONS = {
+  expand,
   levels,
+  next,
   previous,
 } as const
 

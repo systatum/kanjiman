@@ -11,6 +11,7 @@ module.exports = {
           "@ui": "./ui",
           "@i18n": "./services/i18n",
           "@db": "./services/db",
+          "@services": "./services",
           "@constants": "./constants",
           "@test": "./test",
         },

@@ -1,5 +1,5 @@
 import React from "react"
-import { FlatList, View } from "react-native"
+import { FlatList, Pressable, View } from "react-native"
 import { StyleSheet } from "react-native-unistyles"
 import type { WordSummary } from "@db/repo/WordsRepo"
 import AppText from "@ui/fragments/AppText"
@@ -13,15 +13,27 @@ const LIST_PADDING = 19
 
 interface Props {
   words: WordSummary[]
+  onOpen: (wordId: number) => void
 }
 
-function WordRow(props: { word: WordSummary }): React.JSX.Element {
-  const { word } = props
+interface WordRowProps {
+  word: WordSummary
+  onPress: () => void
+}
+
+function WordRow(props: WordRowProps): React.JSX.Element {
+  const { word, onPress } = props
   const { text, kana, gloss, isUsuallyKana } = word
   const main = isUsuallyKana ? kana : text
   const other = isUsuallyKana ? text : kana
+  const parts = other === main ? [main, gloss] : [main, other, gloss]
   return (
-    <View style={styles.row}>
+    <Pressable
+      style={styles.row}
+      accessibilityRole="button"
+      accessibilityLabel={parts.join(", ")}
+      onPress={onPress}
+    >
       <MasteryTile
         text={main}
         width={TILE_WIDTH}
@@ -38,12 +50,12 @@ function WordRow(props: { word: WordSummary }): React.JSX.Element {
           {gloss}
         </AppText>
       </View>
-    </View>
+    </Pressable>
   )
 }
 
 function WordList(props: Props): React.JSX.Element {
-  const { words } = props
+  const { words, onOpen } = props
   return (
     <FlatList
       data={words}
@@ -54,7 +66,9 @@ function WordList(props: Props): React.JSX.Element {
         offset: LIST_PADDING + ROW_HEIGHT * index,
         index,
       })}
-      renderItem={({ item }) => <WordRow word={item} />}
+      renderItem={({ item }) => (
+        <WordRow word={item} onPress={() => onOpen(item.id)} />
+      )}
     />
   )
 }

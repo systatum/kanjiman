@@ -36,6 +36,8 @@ export const lightTheme = {
     primaryPale: "#fbe9e9",
     onPrimary: "#ffffff",
     divider: "#efdcdc",
+    dividerPink: "#f6c9c9",
+    disabled: "#c9a9a9",
     tileBorder: "#cdb9b9",
     text: "#1f1315",
     textSecondary: "#6b5558",

@@ -7,6 +7,7 @@
       "@i18n": ["./services/i18n"],
       "@i18n/*": ["./services/i18n/*"],
       "@db/*": ["./services/db/*"],
+      "@services/*": ["./services/*"],
       "@constants/*": ["./constants/*"],
       "@test/*": ["./test/*"]
     }

@@ -23,13 +23,16 @@ const LevelTab = {
 type LevelTab = (typeof LevelTab)[keyof typeof LevelTab]
 
 function LevelDetailsScreen(props: Props): React.JSX.Element {
-  const { route } = props
+  const { navigation, route } = props
   const { level, title } = route.params
   const { formatMessage } = useIntl()
   const [activeTab, setActiveTab] = useState<LevelTab>(LevelTab.WORDS)
 
   const words = useQuery(() => repo.words.findByLevel(level), [level])
   const kanji = useQuery(() => repo.kanji.findByLevel(level), [level])
+
+  const openWord = (wordId: number) =>
+    navigation.navigate("Word", { wordId, level })
 
   const tabs: Tab<LevelTab>[] = [
     {
@@ -54,7 +57,7 @@ function LevelDetailsScreen(props: Props): React.JSX.Element {
   return (
     <Screen header={header} hasTabBar>
       <View style={isWordsActive ? styles.active : styles.hidden}>
-        {words ? <WordList words={words} /> : null}
+        {words ? <WordList words={words} onOpen={openWord} /> : null}
       </View>
       <View style={isWordsActive ? styles.hidden : styles.active}>
         {kanji ? <KanjiGrid kanji={kanji} /> : null}

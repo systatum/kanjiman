@@ -11,15 +11,21 @@ interface Props {
   onPress: () => void
   iconSize?: number
   strokeWidth?: number
+  /** Puts the icon on a pale pink circle. */
+  isFilled?: boolean
+  isDisabled?: boolean
 }
 
 function IconButton(props: Props): React.JSX.Element {
   const { icon, label, color, onPress, iconSize, strokeWidth } = props
+  const { isFilled = false, isDisabled = false } = props
+  styles.useVariants({ isFilled })
   return (
     <Pressable
       style={styles.button}
       accessibilityRole="button"
       accessibilityLabel={label}
+      disabled={isDisabled}
       onPress={onPress}
     >
       <Icon
@@ -32,13 +38,19 @@ function IconButton(props: Props): React.JSX.Element {
   )
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create((theme) => ({
   button: {
     width: 44,
     height: 44,
     alignItems: "center",
     justifyContent: "center",
+    borderRadius: 22,
+    variants: {
+      isFilled: {
+        true: { backgroundColor: theme.colors.primaryPale },
+      },
+    },
   },
-})
+}))
 
 export default IconButton

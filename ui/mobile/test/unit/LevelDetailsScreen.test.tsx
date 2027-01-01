@@ -50,6 +50,18 @@ describe("LevelDetailsScreen", () => {
     expect(screen.getByText("人")).toBeTruthy()
   })
 
+  it("opens a tapped word with the list of its level", async () => {
+    const screen = await renderLevel()
+
+    fireEvent.press(
+      screen.getByLabelText("先生, せんせい, teacher, instructor"),
+    )
+    await flush()
+
+    expect(repo.words.findById).toHaveBeenCalledWith(1)
+    expect(repo.words.findPlace).toHaveBeenCalledWith(1, Level.JLPT_N5)
+  })
+
   it("puts the kana first for a word that is usually written in kana", async () => {
     const word = createWord({
       text: "此れ",

@@ -1,0 +1,106 @@
+import { fireEvent } from "@testing-library/react-native"
+import { Level } from "@constants/levels"
+import { repo } from "@db/repo"
+import type { WordDetails } from "@db/repo/WordsRepo"
+import { flush, renderScreens } from "@test/unit/tools/screen"
+
+jest.mock("@db/repo")
+
+const word: WordDetails = {
+  id: 1,
+  text: "生物",
+  readings: [
+    {
+      id: 11,
+      kana: ["せいぶつ"],
+      spellings: [],
+      isUsuallyKana: false,
+      meanings: [
+        {
+          id: 111,
+          glosses: ["living thing", "organism"],
+          example: {
+            id: 1111,
+            text: "水がなければ、生物は生きられない。",
+            translation: "No living things could live without water.",
+          },
+        },
+        {
+          id: 112,
+          glosses: ["biology"],
+        },
+      ],
+    },
+    {
+      id: 12,
+      kana: ["なまもの"],
+      spellings: ["生もの"],
+      isUsuallyKana: true,
+      meanings: [
+        {
+          id: 121,
+          glosses: ["raw food"],
+        },
+      ],
+    },
+  ],
+}
+
+beforeEach(() => {
+  jest.clearAllMocks()
+  jest.mocked(repo.words.findById).mockResolvedValue(word)
+})
+
+describe("WordScreen", () => {
+  it("opens the first reading with its meanings and example", async () => {
+    const screen = await renderScreens({ name: "Word", params: { wordId: 1 } })
+
+    expect(screen.getByText("2 readings")).toBeTruthy()
+    expect(screen.getByText("living thing, organism")).toBeTruthy()
+    const translation = "No living things could live without water."
+    expect(screen.getByText(translation)).toBeTruthy()
+    expect(screen.queryByText("Usually written in kana")).toBeNull()
+  })
+
+  it("opens another reading when its title is tapped", async () => {
+    const screen = await renderScreens({ name: "Word", params: { wordId: 1 } })
+
+    fireEvent.press(screen.getByLabelText("なまもの, raw food"))
+
+    expect(screen.getByText("Usually written in kana")).toBeTruthy()
+  })
+
+  it("lets only meanings with an example open the examples", async () => {
+    const screen = await renderScreens({ name: "Word", params: { wordId: 1 } })
+
+    expect(screen.queryByLabelText("Examples of biology")).toBeNull()
+    fireEvent.press(screen.getByLabelText("Examples of living thing, organism"))
+    await flush()
+
+    expect(repo.examples.findByMeaning).toHaveBeenCalledWith(111)
+  })
+
+  it("moves through the list that the word was opened from", async () => {
+    jest.mocked(repo.words.findPlace).mockResolvedValue({
+      position: 1,
+      total: 706,
+      nextId: 2,
+    })
+    const params = { wordId: 1, level: Level.JLPT_N5 }
+    const screen = await renderScreens({ name: "Word", params })
+
+    expect(screen.getByText("1 / 706")).toBeTruthy()
+    const previous = screen.getByLabelText("Previous")
+    expect(previous.props.accessibilityState.disabled).toBe(true)
+    fireEvent.press(screen.getByLabelText("Next"))
+    await flush()
+
+    expect(repo.words.findById).toHaveBeenLastCalledWith(2)
+  })
+
+  it("hides the arrows without a list", async () => {
+    const screen = await renderScreens({ name: "Word", params: { wordId: 1 } })
+
+    expect(screen.queryByLabelText("Next")).toBeNull()
+  })
+})

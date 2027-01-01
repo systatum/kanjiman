@@ -9,6 +9,19 @@ export const messages = {
     words: "level-details-words",
     kanji: "level-details-kanji",
   },
+  word: {
+    readingCount: "word-reading-count",
+    usuallyKana: "word-usually-kana",
+    openExamples: "word-open-examples",
+  },
+  examples: {
+    title: "examples-title",
+  },
+  pager: {
+    position: "pager-position",
+    previous: "pager-previous",
+    next: "pager-next",
+  },
   header: {
     back: "back",
   },
