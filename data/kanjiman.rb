@@ -885,6 +885,7 @@ module Kanjiman
       words = build_words
       fill_jlpt_levels(words)
       drop_rare_kana_words(words)
+      drop_ignored_words(words)
       kanji = build_kanji
       link_words_to_kanji(kanji, words)
       log("parse  wordnet")
@@ -1610,6 +1611,15 @@ module Kanjiman
       words.reject! do |_id, word|
         Kanjiman.kana_word?(word) && !word[:common] && !word[:jlpt]
       end
+    end
+
+    # Drops the entries that a review found to be no words, such as てる, which is only the
+    # spoken ending of 食べている.
+    def drop_ignored_words(words)
+      path = File.join(INPUT_DIR, "ignored_words.csv")
+      return unless File.exist?(path)
+
+      CSV.foreach(path, headers: true) { |row| words.delete(row["jmdict_id"]) }
     end
 
     # Gives every remaining word a level: an estimate if common, else the hardest.

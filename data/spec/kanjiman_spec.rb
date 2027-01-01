@@ -302,6 +302,17 @@ describe Kanjiman::Build do
       expect(word["level"]["jlpt"]).to eq("N4")
     end
 
+    it "leaves out a word that a review found to be none" do
+      ignored = "jmdict_id,word,reading,meaning\n36,握手,あくしゅ,handshake\n"
+      write_source("input/ignored_words.csv", ignored)
+      stub_const("Kanjiman::INPUT_DIR", File.join(sources, "input"))
+      dataset = build_dataset
+
+      expect(dataset["words"]).not_to have_key("握手")
+      linked_words = dataset["kanji"].values.flat_map { |kanji| kanji["words"] }
+      expect(linked_words).not_to include("握手")
+    end
+
     it "names a number by its kanji and puts it in N5" do
       words = build_dataset["words"]
       twenty = words["二十"]["readings"].first
