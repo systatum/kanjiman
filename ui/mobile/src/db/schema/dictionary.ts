@@ -9,11 +9,10 @@ import {
 } from "drizzle-orm/sqlite-core"
 import type { Level } from "@constants/levels"
 
-/** Remembers single values, such as the chosen level and the stage of the dictionary. */
-export const registry = sqliteTable("registry", {
-  key: text().primaryKey(),
-  value: text({ mode: "json" }).notNull(),
-})
+// Holds only what the app can fill again from the bundled dataset.
+
+/** Holds the stage of the dictionary, which is lost and restored with its rows. */
+export { registry } from "./registry"
 
 // The tables below hold the dataset. Each list keeps its order in a position.
 

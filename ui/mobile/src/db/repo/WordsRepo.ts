@@ -29,7 +29,7 @@ import {
   readingLevels,
   words,
   wordReadings,
-} from "@db/schema"
+} from "@db/schema/dictionary"
 import { toHiragana } from "@db/dictionary/sounds"
 import { findLevelName } from "./levelName"
 import { findPlaceInList, type ListPlace } from "./places"

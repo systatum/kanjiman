@@ -2,12 +2,13 @@ import { getTableColumns, inArray, sql } from "drizzle-orm"
 import type { SQLiteTable } from "drizzle-orm/sqlite-core"
 import type { Scalar } from "@op-engineering/op-sqlite"
 import type { Row } from "@db/dictionary/DictionaryRows"
-import { db, opsqlite } from "@db/driver"
-import * as schema from "@db/schema"
+import { db, dictionaryFile } from "@db/driver"
+import * as schema from "@db/schema/dictionary"
 
 const { kanji, examples, meanings, words, wordReadings } = schema
 
 const TABLES: SQLiteTable[] = [
+  schema.registry,
   schema.meaningExamples,
   schema.exampleTranslations,
   examples,
@@ -57,7 +58,7 @@ class DictionaryRepo {
         return [insert.sql, insert.params as Scalar[]]
       },
     )
-    await opsqlite.executeBatch(commands)
+    await dictionaryFile.connection.executeBatch(commands)
   }
 
   async markCore(readingIds: number[]): Promise<void> {

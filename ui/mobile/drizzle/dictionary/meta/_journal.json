@@ -22,6 +22,13 @@
       "when": 1798806448271,
       "tag": "0002_use_integers",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798806766114,
+      "tag": "0003_separate_learner_data",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm"
-import { kanji, words } from "@db/schema"
+import { kanji, words } from "@db/schema/dictionary"
 
 /**
  * Tells whether a word is written with the kanji. The dataset also links words that

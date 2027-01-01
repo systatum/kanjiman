@@ -16,7 +16,8 @@
     "test:e2e": "pnpm run test:e2e:build && pnpm run test:e2e:run",
     "clear:storage": "bash scripts/clear-android-storage.sh",
     "avd:animations": "bash scripts/enable-android-animations.sh",
-    "db:generate": "drizzle-kit generate"
+    "db:generate:dictionary": "drizzle-kit generate --config=drizzle.dictionary.config.ts",
+    "db:generate:learner": "drizzle-kit generate --config=drizzle.learner.config.ts"
   },
   "dependencies": {
     "@dr.pogodin/react-native-fs": "^2.40.2",

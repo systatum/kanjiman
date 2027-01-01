@@ -2,7 +2,7 @@ import { asc, eq } from "drizzle-orm"
 import { LANGUAGE } from "@constants/language"
 import type { MeaningExamples } from "@constants/records/ExampleRecord"
 import { db } from "@db/driver"
-import { meanings } from "@db/schema"
+import { meanings } from "@db/schema/dictionary"
 
 class ExamplesRepo {
   async findByMeaning(meaningId: number): Promise<MeaningExamples | undefined> {

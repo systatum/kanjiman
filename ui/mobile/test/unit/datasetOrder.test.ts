@@ -9,7 +9,7 @@ import type {
 } from "@db/dictionary/dataset"
 import { db } from "@db/driver"
 import { prepareDictionary, runMigrations } from "@db/repo"
-import * as schema from "@db/schema"
+import * as schema from "@db/schema/dictionary"
 
 const PIECE_SIZE = 1_000_000
 const IMPORT_TIMEOUT = 180_000

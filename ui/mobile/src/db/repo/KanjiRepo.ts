@@ -23,7 +23,7 @@ import {
   soundFamilyMembers,
   words,
   wordReadings,
-} from "@db/schema"
+} from "@db/schema/dictionary"
 import { findLevelName } from "./levelName"
 import { findPlaceInList, type ListPlace } from "./places"
 import { isWrittenWithKanji } from "./spelling"

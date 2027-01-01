@@ -1,6 +1,6 @@
 import type { SQLiteTable } from "drizzle-orm/sqlite-core"
 import type { Level } from "@constants/levels"
-import * as schema from "@db/schema"
+import * as schema from "@db/schema/dictionary"
 import type {
   DatasetExample,
   DatasetKanji,

@@ -2,7 +2,7 @@ import { DictionaryStage } from "@constants/dictionary"
 import { RegistryKey } from "@constants/registry"
 import { waitUntilQuiet } from "@db/driver"
 import dictionary from "@db/repo/DictionaryRepo"
-import registry from "@db/repo/RegistryRepo"
+import { dictionaryRegistry } from "@db/repo/RegistryRepo"
 import { readDataset } from "@services/dataset"
 import { DICTIONARY_VERSION } from "./dataset"
 import { DictionaryRows } from "./DictionaryRows"
@@ -43,7 +43,7 @@ class Saver {
 
 async function markStage(stage: DictionaryStage): Promise<void> {
   const version = DICTIONARY_VERSION
-  await registry.set(RegistryKey.DICT_STAGE, { stage, version })
+  await dictionaryRegistry.set(RegistryKey.DICT_STAGE, { stage, version })
 }
 
 /** Reads the whole dataset, and reports when the words of all levels are saved. */
@@ -98,7 +98,9 @@ export async function prepareDictionary(
   onProgress: (progress: number) => void,
   onComplete: () => void = () => {},
 ): Promise<void> {
-  const { stage, version } = await registry.get(RegistryKey.DICT_STAGE)
+  const { stage, version } = await dictionaryRegistry.get(
+    RegistryKey.DICT_STAGE,
+  )
   const isCurrent = version === DICTIONARY_VERSION
   if (isCurrent && stage === DictionaryStage.COMPLETE) {
     return

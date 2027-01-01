@@ -247,6 +247,11 @@ async function installApp(): Promise<typeof import("@db/repo")> {
   return app
 }
 
+/** Returns what the dictionary of the app that was installed last remembers. */
+function getRegistry(): typeof import("@db/repo/RegistryRepo").dictionaryRegistry {
+  return require("@db/repo/RegistryRepo").dictionaryRegistry
+}
+
 /** Waits for the whole dictionary, including what the app adds in the background. */
 function fillCompletely(app: typeof import("@db/repo")): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -276,7 +281,7 @@ describe("prepareDictionary", () => {
     stage: DictionaryStage,
     version: string = DICTIONARY_VERSION,
   ) {
-    await app.repo.registry.set(RegistryKey.DICT_STAGE, { stage, version })
+    await getRegistry().set(RegistryKey.DICT_STAGE, { stage, version })
   }
 
   beforeAll(async () => {
@@ -528,7 +533,7 @@ describe("prepareDictionary", () => {
 
     expect(onComplete).not.toHaveBeenCalled()
     expect(await findReadings(Level.JLPT_N3)).toEqual(["いちば"])
-    const { stage } = await app.repo.registry.get(RegistryKey.DICT_STAGE)
+    const { stage } = await getRegistry().get(RegistryKey.DICT_STAGE)
     expect(stage).toBe(DictionaryStage.CORE_READY)
     const market = (await findWord("市場")).readings[0].meanings[0]
     expect(market.glosses).toEqual(["market", "marketplace"])
@@ -570,7 +575,7 @@ describe("prepareDictionary", () => {
 
     await expect(app.prepareDictionary(() => {})).rejects.toThrow()
 
-    const { stage } = await app.repo.registry.get(RegistryKey.DICT_STAGE)
+    const { stage } = await getRegistry().get(RegistryKey.DICT_STAGE)
     expect(stage).toBe(DictionaryStage.STARTED)
   })
 

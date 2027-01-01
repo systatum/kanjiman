@@ -7,7 +7,7 @@ import {
 } from "@constants/levels"
 import type { LevelRecord } from "@constants/records/LevelRecord"
 import { db } from "@db/driver"
-import { kanji, kanjiLevels } from "@db/schema"
+import { kanji, kanjiLevels } from "@db/schema/dictionary"
 
 const SAMPLE_SIZE = 5
 

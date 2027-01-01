@@ -1,56 +1,38 @@
-import { Level, LevelSystem } from "@constants/levels"
+import dictionaryMigrations from "../../drizzle/dictionary/migrations"
+import { DictionaryStage } from "@constants/dictionary"
 import { RegistryKey } from "@constants/registry"
-import { migrations, opsqlite } from "@db/driver"
-import { runMigrations } from "@db/migrate"
-import { repo } from "@db/repo"
+import { DatabaseFile } from "@db/DatabaseFile"
+import { dictionaryFile } from "@db/driver"
+import { migrate, runMigrations } from "@db/migrate"
+import { dictionaryRegistry } from "@db/repo/RegistryRepo"
 
-// Needs a phone, and no migration reads the dataset.
-jest.mock("@services/dataset", () => ({ readDataset: jest.fn() }))
+describe("migrate", () => {
+  it("undoes a migration that fails halfway, and applies it the next time", async () => {
+    const file = new DatabaseFile("test.db")
+    const change = "CREATE TABLE words (id integer);"
+    const broken = `${change}--> statement-breakpoint not SQL`
+    await expect(migrate(file, { m0000: broken })).rejects.toThrow()
 
-const allMigrations = { ...migrations.migrations } as Record<string, string>
+    await migrate(file, { m0000: change })
 
-/** Brings the database to the state that an older version of the app left. */
-async function installOlderApp(tags: string[]): Promise<void> {
-  const bundled = migrations.migrations as Record<string, string>
-  Object.keys(bundled)
-    .filter((tag) => !tags.includes(tag))
-    .forEach((tag) => delete bundled[tag])
-  await runMigrations()
-  Object.assign(bundled, allMigrations)
-}
+    const { rows } = await file.connection.execute("SELECT * FROM words")
+    expect(rows).toEqual([])
+  })
+})
 
 describe("runMigrations", () => {
-  it("keeps the chosen tab and level when the systems become numbers", async () => {
-    await installOlderApp(["m0000", "m0001"])
-    await opsqlite.execute(
-      "INSERT INTO registry (key, value) VALUES (?, ?), (?, ?)",
-      [
-        "active_level",
-        JSON.stringify(Level.SCHOOL_3),
-        "level_system",
-        JSON.stringify("school"),
-      ],
+  it("keeps the dictionary of an app that had everything in one file", async () => {
+    const { m0000, m0001, m0002 } = dictionaryMigrations.migrations
+    await migrate(dictionaryFile, { m0000, m0001, m0002 })
+    const state = { stage: DictionaryStage.COMPLETE, version: "2027" }
+    await dictionaryFile.connection.execute(
+      "INSERT INTO registry (key, value) VALUES (?, ?)",
+      [RegistryKey.DICT_STAGE, JSON.stringify(state)],
     )
 
     await runMigrations()
 
-    const level = await repo.registry.get(RegistryKey.ACTIVE_LEVEL)
-    const system = await repo.registry.get(RegistryKey.LEVEL_SYSTEM)
-    expect(level).toBe(Level.SCHOOL_3)
-    expect(system).toBe(LevelSystem.SCHOOL)
-  })
-
-  it("undoes a migration that fails halfway, and applies it the next time", async () => {
-    const bundled = migrations.migrations as Record<string, string>
-    const breakpoint = "--> statement-breakpoint"
-    bundled.m9999 = `CREATE TABLE half (id integer);${breakpoint} not SQL`
-    await expect(runMigrations()).rejects.toThrow()
-
-    bundled.m9999 = "CREATE TABLE half (id integer);"
-    await runMigrations()
-
-    const { rows } = await opsqlite.execute("SELECT * FROM half")
-    expect(rows).toEqual([])
-    delete bundled.m9999
+    const saved = await dictionaryRegistry.get(RegistryKey.DICT_STAGE)
+    expect(saved).toEqual(state)
   })
 })

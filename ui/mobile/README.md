@@ -48,9 +48,10 @@ pnpm run android
 
 ## Database
 
-The app ships only the dataset, `../../data/dist/kanjiman.json.zst`. On the first launch it creates `kanjiman.db` with the migrations, reads the dataset in pieces and adds the rows. This takes about a minute and shows a progress bar. An interrupted launch continues the next time and skips the rows that are there.
+The app ships only the dataset, `../../data/dist/kanjiman.json.zst`. On the first launch it creates `kanjiman.db` with the migrations, reads the dataset in pieces and adds the rows. It shows a progress bar until the kanji and the words of all levels are there, and adds the rest in the background. An interrupted launch continues the next time and skips the rows that are there.
 
-- **After a change in `src/db/schema.ts`:** run `pnpm run db:generate -- --name=describe_the_change`.
+- **The learner's data is in its own file, `learner.db`,** so that the dictionary can be deleted and filled again without touching it.
+- **After a change in `src/db/schema/`:** run `pnpm run db:generate:dictionary --name=describe_the_change`, or `db:generate:learner` for the learner's data.
 - **After a new dataset:** copy its `generated_at` to `DATASET_VERSION` in `src/db/dictionary/dataset.ts`. The app then replaces the old rows on the next launch. A unit test fails if you forget this.
 - **After a change to what the app stores from the same dataset**, such as a new table: increase `ROWS_VERSION` in the same file, so that installed apps fill it.
 

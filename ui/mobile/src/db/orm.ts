@@ -1,10 +1,12 @@
 import { drizzle, type AsyncRemoteCallback } from "drizzle-orm/sqlite-proxy"
-import * as schema from "./schema"
 
 type RemoteMethod = Parameters<AsyncRemoteCallback>[2]
 
 /** Creates the ORM on top of a function that runs one query and returns plain rows. */
-export function createOrm(execute: AsyncRemoteCallback) {
+export function createOrm<Schema extends Record<string, unknown>>(
+  execute: AsyncRemoteCallback,
+  schema: Schema,
+) {
   const executeAll = async (
     queries: { sql: string; params: unknown[]; method: RemoteMethod }[],
   ) => {
@@ -21,5 +23,3 @@ export function createOrm(execute: AsyncRemoteCallback) {
     casing: "snake_case",
   })
 }
-
-export type Orm = ReturnType<typeof createOrm>
