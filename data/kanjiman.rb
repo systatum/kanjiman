@@ -593,7 +593,6 @@ module Kanjiman
           variants: variants[literal]&.sort,
           level: {
             jlpt: jlpt[literal] && "N#{jlpt[literal]}",
-            jlpt_old: misc["jlptLevel"],
             grade: kanji_grade(grade[literal] || misc["grade"]),
             wanikani: wanikani[literal]
           }.compact,

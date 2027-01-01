@@ -71,7 +71,7 @@ All sources and their licenses are listed in the [main README](../README.md#data
       "variants": ["國", "囶", "圀"],                        // (shown for 国)
       "phonetic": { "component": "青", "reading": "セイ",    // (shown for 晴)
                     "family": ["青", "情", "精", "静", "清", "晴", "請", ...] },
-      "level": { "jlpt": "N3", "jlpt_old": 2, "grade": 8, "wanikani": 27 },
+      "level": { "jlpt": "N3", "grade": 8, "wanikani": 27 },
       "rank": { "newspaper": 615, "general": 766 },
       "kfl_avg_rank": 812.69,
       "words": ["供給", "給料", "支給", "給与", "月給", ...]   // keys into "words", most useful first
