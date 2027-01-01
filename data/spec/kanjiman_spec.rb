@@ -430,7 +430,7 @@ describe Kanjiman::Build do
       expect(list_examples(dataset, "手紙")).to eq([["昨日、手紙を書いた。"]])
     end
 
-    it "drops an ignored example from that word only and takes the next one" do
+    it "drops an ignored example from that word only and adds no other one" do
       id = find_example_id("昨日、手紙を書いた。")
       write_input("ignored_example.csv", <<~CSV)
         id,jmdict_id,word,reading,ja,reason
@@ -438,7 +438,7 @@ describe Kanjiman::Build do
       CSV
       dataset = build_dataset
 
-      expect(list_examples(dataset, "手紙")).to eq([["手紙を受け取った。"]])
+      expect(list_examples(dataset, "手紙")).to eq([[]])
       expect(list_examples(dataset, "書く")).to eq([["昨日、手紙を書いた。"]])
     end
 
@@ -558,6 +558,7 @@ describe Kanjiman::Build do
     end
 
     it "stops when two entries share an ID" do
+      write_input("custom_example.csv", "id,jp,en\n")
       stub_const("Kanjiman::ID_BYTES", 0)
 
       expect { build_dataset }.to raise_error(/share the ID/)

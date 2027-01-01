@@ -1238,27 +1238,25 @@ module Kanjiman
       collect_wiktionary_sentences(matcher, candidates)
       log("parse  tatoeba sentences")
       collect_tatoeba_sentences(matcher, candidates, indexed)
-      # Runs before the last source too, which fills the words that have nothing left.
-      drop_ignored_examples(words, candidates)
       log("parse  kyoto sentences")
       collect_kyoto_sentences(words, matcher, candidates)
-      drop_ignored_examples(words, candidates)
 
       senses = words.values.flat_map { |word| word[:senses] }
       senses.each { |sense| choose_examples(sense, candidates.fetch(sense, [])) }
+      drop_ignored_examples(words)
       add_custom_examples(words)
       total = senses.sum { |sense| sense[:examples].size }
       log("link   #{total} example sentences to words")
     end
 
     # Drops the examples that a review found wrong for a word, but not for other words.
-    def drop_ignored_examples(words, candidates)
+    # Runs after the choice, so that no unreviewed sentence takes their place.
+    def drop_ignored_examples(words)
       words.each do |id, word|
         word[:senses].each do |sense|
-          sense[:examples].reject! { |example| @reviewed.ignored?(example[:id], id) }
-          found = candidates.fetch(sense, [])
-          found.reject! { |sentence| @reviewed.ignored?(example_id(sentence.ja), id) }
-          candidates.delete(sense) if found.empty?
+          sense[:examples] = sense[:examples].reject do |example|
+            @reviewed.ignored?(example[:id], id)
+          end
         end
       end
     end

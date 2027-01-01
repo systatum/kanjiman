@@ -221,6 +221,9 @@ cd data && DATASET=/tmp/trial.json bundle exec rspec spec/dataset_spec.rb
 - `input/first_readings.csv`: the reading that comes first for a word, by JMdict id.
 - `input/word_levels.csv`: the reviewed JLPT level of words, by JMdict id. It wins over the lists and the estimate. It covers the common words made only of N5 and N4 kanji that no list has and whose estimate was N2 or N1: months, dates and counting are in N5, everyday words in N4, and the hard ones, such as 白書 (white paper), stay in N2 or N1. NINJAL's school stages, its learner lists and the corpus frequency helped to decide.
 - `input/ignored_words.csv`: entries to leave out, by JMdict id. It holds verb endings that JMdict lists as words, such as てる, the spoken form of ている.
+- `input/ignored_example.csv`: example sentences that a word must not show, with the reason, such as 30日 (にち) under the reading か. Other words may still show the sentence. The build does not pick another sentence in its place, since that one would be unreviewed.
+- `input/custom_example.csv`: reviewed sentences for words that have no good one, most of them our own. The `id` is the example ID of the sentence, and the build names the right ID when it does not fit.
+- `input/custom_example_links.csv`: the word, sense (counted from 1) and reading that each custom sentence belongs to.
 - `input/meaning_overrides.tsv`: `<kanji><TAB><meanings to put first, comma-separated>`, applied after the automatic meaning order. Meanings not in the kanji's list are added.
 
 ### Correcting a word level
@@ -251,7 +254,7 @@ data/
   kanjiman.rb          the script
   Gemfile, Gemfile.lock
   spec/                tests
-  input/               your data (2200KFL1.3.xlsx, kanji_ranks/, word_tags/, word_levels.csv, ignored_words.csv, first_readings.csv, meaning_overrides.tsv)
+  input/               your data (2200KFL1.3.xlsx, kanji_ranks/, word_tags/, word_levels.csv, ignored_words.csv, ignored_example.csv, custom_example.csv, custom_example_links.csv, first_readings.csv, meaning_overrides.tsv)
   dist/                build output: kanjiman.json.zst, meaning-changes.tsv (committed)
 parser_data/kanjiman/  downloaded sources (gitignored)
 ```
