@@ -8,16 +8,23 @@ const FIRST_TEST_TIMEOUT = 270_000
 
 describe("Exploring", () => {
   beforeAll(async () => {
-    await device.launchApp({ newInstance: true, delete: true })
+    // Detox waits for animations to end, and those of the welcome screen never do.
+    await device.launchApp({
+      newInstance: true,
+      delete: true,
+      launchArgs: { detoxEnableSynchronization: "NO" },
+    })
   })
 
   it(
-    "lists the levels of both systems from the bundled dataset",
+    "leads from the welcome screen to the levels of both systems",
     async () => {
+      await tapOn(by.text("Start Using"), FIRST_LAUNCH_TIMEOUT)
       await waitUntilVisible(
         by.label("JLPT N5, 80 kanji"),
         FIRST_LAUNCH_TIMEOUT,
       )
+      await device.enableSynchronization()
       await tapOn(by.text("School year"))
       await waitUntilVisible(by.label("School Year 1, 80 kanji"))
     },

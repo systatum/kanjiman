@@ -45,8 +45,10 @@ export const messages = {
   tabBar: {
     levels: "tab-levels",
   },
-  loading: {
-    progress: "loading-progress",
+  welcome: {
+    name: "welcome-name",
+    start: "welcome-start",
+    progress: "welcome-progress",
   },
   err: {
     startup: "err-startup",

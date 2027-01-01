@@ -8,7 +8,7 @@ import type {
   DatasetWord,
 } from "@db/dictionary/dataset"
 import { db } from "@db/driver"
-import { startDatabases } from "@db/repo"
+import { prepareDictionary } from "@db/repo"
 import * as schema from "@db/schema/dictionary"
 
 const PIECE_SIZE = 1_000_000
@@ -81,7 +81,7 @@ function listByReading(pick: (reading: DatasetReading) => unknown[]): List[] {
 describe("the order of the bundled dataset", () => {
   beforeAll(async () => {
     await new Promise<void>((resolve, reject) => {
-      startDatabases({ onProgress: () => {}, onComplete: resolve }).catch(
+      prepareDictionary({ onProgress: () => {}, onComplete: resolve }).catch(
         reject,
       )
     })

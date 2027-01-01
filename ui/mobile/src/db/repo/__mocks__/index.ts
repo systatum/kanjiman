@@ -32,7 +32,9 @@ export const repo = {
   },
 }
 
-export const startDatabases = jest.fn(async () => {})
+export const openLearnerData = jest.fn(async () => {})
+
+export const prepareDictionary = jest.fn(async () => {})
 
 export const repairDictionary = jest.fn(async () => {})
 

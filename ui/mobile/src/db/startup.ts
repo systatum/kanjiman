@@ -1,6 +1,6 @@
 import dictionaryMigrations from "../../drizzle/dictionary/migrations"
 import learnerMigrations from "../../drizzle/learner/migrations"
-import { prepareDictionary } from "./dictionary"
+import { fillDictionary } from "./dictionary"
 import { dictionaryFile, learnerFile } from "./driver"
 import { migrate } from "./migrate"
 
@@ -21,7 +21,7 @@ async function openDictionary(events: StartupEvents): Promise<void> {
   isOpening = true
   try {
     await migrate(dictionaryFile, dictionaryMigrations.migrations)
-    await prepareDictionary(events.onProgress, events.onComplete)
+    await fillDictionary(events.onProgress, events.onComplete)
   } finally {
     isOpening = false
   }
@@ -34,9 +34,12 @@ export async function repairDictionary(events: StartupEvents): Promise<void> {
   await openDictionary(events)
 }
 
-/** Prepares both databases, and repairs a dictionary that does not open. */
-export async function startDatabases(events: StartupEvents): Promise<void> {
+export async function openLearnerData(): Promise<void> {
   await migrate(learnerFile, learnerMigrations.migrations)
+}
+
+/** Opens the dictionary, and fills it if needed. Repairs one that does not open. */
+export async function prepareDictionary(events: StartupEvents): Promise<void> {
   try {
     await openDictionary(events)
   } catch (error) {

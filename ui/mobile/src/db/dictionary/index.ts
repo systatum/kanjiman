@@ -56,7 +56,7 @@ async function markStage(stage: DictionaryStage): Promise<void> {
 }
 
 /** Reads the whole dataset, and reports when the words of all levels are saved. */
-async function fillDictionary(
+async function addDataset(
   isCoreSaved: boolean,
   onProgress: (progress: number) => void,
   onCoreReady: () => void,
@@ -106,7 +106,7 @@ async function fillDictionary(
  * Adds rare words and examples after that, and then calls onComplete. Continues at the
  * next launch if the app is closed before.
  */
-export async function prepareDictionary(
+export async function fillDictionary(
   onProgress: (progress: number) => void,
   onComplete: () => void = () => {},
 ): Promise<void> {
@@ -125,7 +125,7 @@ export async function prepareDictionary(
 
   const isCoreSaved = isCurrent && stage === DictionaryStage.CORE_READY
   await new Promise<void>((resolve, reject) => {
-    fillDictionary(isCoreSaved, onProgress, resolve).then(() => {
+    addDataset(isCoreSaved, onProgress, resolve).then(() => {
       resolve()
       onComplete()
     }, reject)

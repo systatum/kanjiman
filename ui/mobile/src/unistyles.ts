@@ -41,6 +41,13 @@ const lightTheme = {
     text: "#1f1315",
     textSecondary: "#6b5558",
   },
+  // Show how well the learner knows something, from the first practice to mastery.
+  mastery: {
+    started: "#fad3d4",
+    learning: "#f0979b",
+    familiar: "#d91e36",
+    mastered: "#760a18",
+  },
   spacing: {
     screen: 20,
   },

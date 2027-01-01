@@ -2,8 +2,15 @@ import React, { useEffect, useState } from "react"
 import { StatusBar } from "react-native"
 import { DefaultTheme, NavigationContainer } from "@react-navigation/native"
 import { SafeAreaProvider } from "react-native-safe-area-context"
-import { onDictionaryDamage, repairDictionary, startDatabases } from "@db/repo"
-import LoadingScreen from "@ui/screens/LoadingScreen"
+import { RegistryKey } from "@constants/registry"
+import {
+  onDictionaryDamage,
+  openLearnerData,
+  prepareDictionary,
+  repairDictionary,
+  repo,
+} from "@db/repo"
+import WelcomeScreen from "@ui/screens/WelcomeScreen"
 import StartupFailure from "@ui/fragments/StartupFailure"
 import Router from "@ui/router"
 import { announceDictionaryUpdate } from "./dictionaryUpdates"
@@ -18,43 +25,66 @@ type Startup = (typeof Startup)[keyof typeof Startup]
 
 function App(): React.JSX.Element {
   const [startup, setStartup] = useState<Startup>(Startup.LOADING)
-
+  const [hasStarted, setHasStarted] = useState<boolean>()
   const [progress, setProgress] = useState<number>()
 
   useEffect(() => {
-    const prepare = (run: typeof startDatabases) => {
-      setStartup(Startup.LOADING)
-      run({
-        onProgress: setProgress,
-        onComplete: announceDictionaryUpdate,
-      }).then(
+    const events = {
+      onProgress: setProgress,
+      onComplete: announceDictionaryUpdate,
+    }
+    const follow = (preparation: Promise<void>) =>
+      preparation.then(
         () => setStartup(Startup.READY),
         () => setStartup(Startup.FAILED),
       )
+    async function prepare() {
+      await openLearnerData()
+      setHasStarted(await repo.registry.get(RegistryKey.HAS_STARTED))
+      await prepareDictionary(events)
     }
-    prepare(startDatabases)
-    return onDictionaryDamage(() => prepare(repairDictionary))
+    follow(prepare())
+    return onDictionaryDamage(() => {
+      setStartup(Startup.LOADING)
+      follow(repairDictionary(events))
+    })
   }, [])
 
-  if (startup === Startup.LOADING) {
-    // Stays blank on later launches, which have nothing to prepare.
-    return (
-      <SafeAreaProvider>
-        {progress === undefined ? null : <LoadingScreen progress={progress} />}
-      </SafeAreaProvider>
-    )
+  const start = () => {
+    setHasStarted(true)
+    repo.registry.set(RegistryKey.HAS_STARTED, true)
   }
 
-  if (startup === Startup.FAILED) {
-    return <StartupFailure />
+  const renderContent = () => {
+    if (startup === Startup.FAILED) {
+      return <StartupFailure />
+    }
+    if (hasStarted === false) {
+      return (
+        <WelcomeScreen
+          progress={progress ?? 0}
+          isReady={startup === Startup.READY}
+          onStart={start}
+        />
+      )
+    }
+    if (startup === Startup.READY) {
+      return (
+        <NavigationContainer theme={DefaultTheme}>
+          <Router />
+        </NavigationContainer>
+      )
+    }
+    // Stays blank on later launches, unless the dictionary has to be filled again.
+    return progress === undefined ? null : (
+      <WelcomeScreen progress={progress} isReady={false} />
+    )
   }
 
   return (
     <SafeAreaProvider>
       <StatusBar barStyle="dark-content" />
-      <NavigationContainer theme={DefaultTheme}>
-        <Router />
-      </NavigationContainer>
+      {renderContent()}
     </SafeAreaProvider>
   )
 }

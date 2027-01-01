@@ -240,9 +240,11 @@ function cutIntoPieces(content: object): Uint8Array[] {
 }
 
 /** Starts the app on a phone without a database. */
-function installApp(): typeof import("@db/repo") {
+async function installApp(): Promise<typeof import("@db/repo")> {
   jest.resetModules()
-  return require("@db/repo")
+  const app = require("@db/repo")
+  await app.openLearnerData()
+  return app
 }
 
 /** Returns what the dictionary of the app that was installed last remembers. */
@@ -258,12 +260,12 @@ function getFile(): typeof import("@db/driver").dictionaryFile {
 function fillCompletely(app: typeof import("@db/repo")): Promise<void> {
   return new Promise((resolve, reject) => {
     app
-      .startDatabases({ onProgress: () => {}, onComplete: resolve })
+      .prepareDictionary({ onProgress: () => {}, onComplete: resolve })
       .catch(reject)
   })
 }
 
-describe("startDatabases", () => {
+describe("prepareDictionary", () => {
   let app: typeof import("@db/repo")
 
   async function findKanji(level: Level) {
@@ -290,7 +292,7 @@ describe("startDatabases", () => {
 
   beforeAll(async () => {
     mockPieces = cutIntoPieces(dataset)
-    app = installApp()
+    app = await installApp()
     await fillCompletely(app)
   })
 
@@ -503,7 +505,7 @@ describe("startDatabases", () => {
   it("prepares nothing on the next launch", async () => {
     const onProgress = jest.fn()
 
-    await app.startDatabases({ onProgress, onComplete: () => {} })
+    await app.prepareDictionary({ onProgress, onComplete: () => {} })
 
     expect(onProgress).not.toHaveBeenCalled()
   })
@@ -519,7 +521,7 @@ describe("startDatabases", () => {
   })
 
   it("opens the app once the words of the levels are there", async () => {
-    app = installApp()
+    app = await installApp()
     const { words } = dataset
     const rareWord = createReading("まれ", "N1", rare)
     mockPieces = cutIntoPieces({
@@ -533,7 +535,7 @@ describe("startDatabases", () => {
     })
     const onComplete = jest.fn()
 
-    await app.startDatabases({ onProgress: () => {}, onComplete })
+    await app.prepareDictionary({ onProgress: () => {}, onComplete })
 
     expect(onComplete).not.toHaveBeenCalled()
     expect(await findReadings(Level.JLPT_N3)).toEqual(["いちば"])
@@ -549,7 +551,7 @@ describe("startDatabases", () => {
   it("pauses in the background while a screen is reading", async () => {
     await markStage(DictionaryStage.CORE_READY)
     const onComplete = jest.fn()
-    await app.startDatabases({ onProgress: () => {}, onComplete })
+    await app.prepareDictionary({ onProgress: () => {}, onComplete })
 
     for (let count = 0; count < 10; count += 1) {
       await findReadings(Level.JLPT_N5)
@@ -565,7 +567,7 @@ describe("startDatabases", () => {
     const onProgress = jest.fn()
     const onComplete = jest.fn()
 
-    await app.startDatabases({ onProgress, onComplete })
+    await app.prepareDictionary({ onProgress, onComplete })
 
     expect(onProgress).not.toHaveBeenCalled()
     expect(onComplete).not.toHaveBeenCalled()
@@ -573,12 +575,12 @@ describe("startDatabases", () => {
   })
 
   it("does not call an incomplete dataset finished", async () => {
-    app = installApp()
+    app = await installApp()
     const pieces = cutIntoPieces(dataset)
     mockPieces = pieces.slice(0, pieces.length / 3)
 
     await expect(
-      app.startDatabases({ onProgress: () => {}, onComplete: () => {} }),
+      app.prepareDictionary({ onProgress: () => {}, onComplete: () => {} }),
     ).rejects.toThrow()
 
     const { stage } = await getRegistry().get(RegistryKey.DICT_STAGE)
@@ -586,7 +588,7 @@ describe("startDatabases", () => {
   })
 
   it("replaces the words when the app brings a new dataset", async () => {
-    app = installApp()
+    app = await installApp()
     const fewerWords = { ...dataset.words }
     delete fewerWords.カメラ
     mockPieces = cutIntoPieces(dataset)
@@ -600,7 +602,7 @@ describe("startDatabases", () => {
   })
 
   it("refills a dictionary that does not open, and keeps the chosen level", async () => {
-    app = installApp()
+    app = await installApp()
     mockPieces = cutIntoPieces(dataset)
     await fillCompletely(app)
     await app.repo.registry.set(RegistryKey.ACTIVE_LEVEL, Level.JLPT_N1)
@@ -647,11 +649,11 @@ describe("startDatabases", () => {
   })
 
   it("completes the dictionary when a repair interrupts the filling", async () => {
-    app = installApp()
+    app = await installApp()
     mockPieces = cutIntoPieces(dataset)
     const onProgress = () => {}
     const onInterrupted = jest.fn()
-    await app.startDatabases({ onProgress, onComplete: onInterrupted })
+    await app.prepareDictionary({ onProgress, onComplete: onInterrupted })
 
     await new Promise<void>((resolve, reject) => {
       app.repairDictionary({ onProgress, onComplete: resolve }).catch(reject)

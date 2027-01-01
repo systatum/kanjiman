@@ -1,4 +1,6 @@
-loading-progress = Preparing the dictionary
+welcome-name = Kanjiman
+welcome-start = Start Using
+welcome-progress = Preparing the dictionary
 choose-level-title = Choose a level
 choose-level-jlpt = JLPT
 choose-level-school = School year

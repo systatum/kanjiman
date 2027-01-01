@@ -11,7 +11,10 @@ export async function waitUntilVisible(
   return element(matcher)
 }
 
-export async function tapOn(matcher: Detox.NativeMatcher): Promise<void> {
-  const target = await waitUntilVisible(matcher)
+export async function tapOn(
+  matcher: Detox.NativeMatcher,
+  timeout: number = COMMON_TIMEOUT,
+): Promise<void> {
+  const target = await waitUntilVisible(matcher, timeout)
   await target.tap()
 }
