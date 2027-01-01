@@ -1,17 +1,26 @@
-import { and, asc, eq } from "drizzle-orm"
+import { and, asc, eq, inArray, ne } from "drizzle-orm"
+import { alias } from "drizzle-orm/sqlite-core"
 import { LANGUAGE } from "@constants/language"
 import { LevelSystem, type Level } from "@constants/levels"
 import type {
   KanjiDetails,
+  KanjiPart,
   KanjiSummary,
+  KanjiWithMeaning,
+  SoundFamily,
   WordGroup,
 } from "@constants/records/KanjiRecord"
 import { db } from "@db/driver"
 import {
   kanji,
   kanjiLevels,
+  kanjiMeanings,
+  kanjiParts,
+  kanjiStrokes,
   kanjiWords,
   readingFurigana,
+  soundFamilies,
+  soundFamilyMembers,
   words,
   wordReadings,
 } from "@db/schema"
@@ -84,6 +93,158 @@ class KanjiRepo {
     const special = groups.get(undefined)
     groups.delete(undefined)
     return [...groups.values(), ...(special ? [special] : [])]
+  }
+
+  /** Lists the SVG path of each stroke in the order of writing. */
+  async findStrokes(kanjiId: number): Promise<string[]> {
+    const strokes = await db
+      .select({ path: kanjiStrokes.path })
+      .from(kanjiStrokes)
+      .where(eq(kanjiStrokes.kanjiId, kanjiId))
+      .orderBy(kanjiStrokes.position)
+    return strokes.map(({ path }) => path)
+  }
+
+  /**
+   * Lists the parts that a kanji is made of, without the parts inside them. A kanji
+   * that cannot be taken apart, such as 生, is its own part.
+   */
+  async findParts(kanjiId: number): Promise<KanjiPart[]> {
+    const rows = await db
+      .select({
+        literal: kanjiParts.text,
+        kanjiId: kanji.id,
+        meaning: kanjiMeanings.text,
+      })
+      .from(kanjiParts)
+      .leftJoin(kanji, eq(kanji.literal, kanjiParts.text))
+      .leftJoin(
+        kanjiMeanings,
+        and(
+          eq(kanjiMeanings.kanjiId, kanji.id),
+          eq(kanjiMeanings.language, LANGUAGE),
+        ),
+      )
+      .where(eq(kanjiParts.kanjiId, kanjiId))
+      .orderBy(kanjiParts.position, kanjiMeanings.position)
+    const parts = new Map<string, KanjiPart>()
+    for (const { literal, meaning, ...row } of rows) {
+      const part = parts.get(literal) ?? {
+        literal,
+        kanjiId: row.kanjiId ?? undefined,
+        meanings: [],
+      }
+      if (meaning) {
+        part.meanings.push(meaning)
+      }
+      parts.set(literal, part)
+    }
+
+    const all = [...parts.values()]
+    const others = all.filter((part) => part.kanjiId !== kanjiId)
+    const nested = await this.findNestedParts(others)
+    const direct = others.filter(({ literal }) => !nested.has(literal))
+    return direct.length > 0 ? direct : all
+  }
+
+  /** Finds other kanji with a part, the most common ones first. */
+  async findByPart(
+    part: string,
+    options: { without: number; limit: number },
+  ): Promise<KanjiWithMeaning[]> {
+    const { without, limit } = options
+    const found = await db
+      .select({
+        id: kanji.id,
+        literal: kanji.literal,
+        meaning: kanjiMeanings.text,
+      })
+      .from(kanjiParts)
+      .innerJoin(kanji, eq(kanji.id, kanjiParts.kanjiId))
+      .leftJoin(
+        kanjiMeanings,
+        and(
+          eq(kanjiMeanings.kanjiId, kanji.id),
+          eq(kanjiMeanings.language, LANGUAGE),
+          eq(kanjiMeanings.position, 0),
+        ),
+      )
+      .where(
+        and(
+          eq(kanjiParts.text, part),
+          ne(kanji.literal, part),
+          ne(kanji.id, without),
+        ),
+      )
+      .orderBy(kanji.position)
+      .limit(limit)
+    return found.map(({ meaning, ...entry }) => ({
+      ...entry,
+      meaning: meaning ?? undefined,
+    }))
+  }
+
+  async findSoundFamily(kanjiId: number): Promise<SoundFamily | undefined> {
+    const [family] = await db
+      .select({
+        id: soundFamilies.kanjiId,
+        sound: soundFamilies.sound,
+        component: kanji.literal,
+      })
+      .from(soundFamilyMembers)
+      .innerJoin(
+        soundFamilies,
+        eq(soundFamilies.kanjiId, soundFamilyMembers.familyId),
+      )
+      .innerJoin(kanji, eq(kanji.id, soundFamilies.kanjiId))
+      .where(
+        and(
+          eq(soundFamilyMembers.kanjiId, kanjiId),
+          eq(soundFamilyMembers.isMain, true),
+        ),
+      )
+    if (!family) {
+      return undefined
+    }
+    const members = await db
+      .select({
+        id: kanji.id,
+        literal: kanji.literal,
+      })
+      .from(soundFamilyMembers)
+      .innerJoin(kanji, eq(kanji.id, soundFamilyMembers.kanjiId))
+      .where(
+        and(
+          eq(soundFamilyMembers.familyId, family.id),
+          ne(soundFamilyMembers.kanjiId, kanjiId),
+        ),
+      )
+      .orderBy(soundFamilyMembers.position)
+    const { component, sound } = family
+    return {
+      component,
+      sound,
+      members,
+    }
+  }
+
+  /** Finds which of the parts also belong to another one of them. */
+  private async findNestedParts(parts: KanjiPart[]): Promise<Set<string>> {
+    const owner = alias(kanji, "owner")
+    const nested = await db
+      .selectDistinct({ text: kanjiParts.text })
+      .from(kanjiParts)
+      .innerJoin(owner, eq(owner.id, kanjiParts.kanjiId))
+      .where(
+        and(
+          inArray(
+            owner.literal,
+            parts.map(({ literal }) => literal),
+          ),
+          ne(kanjiParts.text, owner.literal),
+        ),
+      )
+    return new Set(nested.map(({ text }) => text))
   }
 
   private findWords(kanjiId: number, isCore: boolean) {

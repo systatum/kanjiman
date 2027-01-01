@@ -1,5 +1,5 @@
 import React from "react"
-import { Pressable } from "react-native"
+import { Pressable, type StyleProp, type ViewStyle } from "react-native"
 import { StyleSheet } from "react-native-unistyles"
 import Icon, { type IconName } from "@ui/fragments/Icon"
 
@@ -14,15 +14,16 @@ interface Props {
   /** Puts the icon on a pale pink circle. */
   isFilled?: boolean
   isDisabled?: boolean
+  style?: StyleProp<ViewStyle>
 }
 
 function IconButton(props: Props): React.JSX.Element {
   const { icon, label, color, onPress, iconSize, strokeWidth } = props
-  const { isFilled = false, isDisabled = false } = props
+  const { isFilled = false, isDisabled = false, style } = props
   styles.useVariants({ isFilled })
   return (
     <Pressable
-      style={styles.button}
+      style={[styles.button, style]}
       accessibilityRole="button"
       accessibilityLabel={label}
       disabled={isDisabled}

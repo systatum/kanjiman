@@ -21,6 +21,10 @@ const TABLES: SQLiteTable[] = [
   schema.kanjiWords,
   words,
   schema.kanjiLevels,
+  schema.soundFamilyMembers,
+  schema.soundFamilies,
+  schema.kanjiParts,
+  schema.kanjiStrokes,
   schema.kanjiMeanings,
   kanji,
 ]

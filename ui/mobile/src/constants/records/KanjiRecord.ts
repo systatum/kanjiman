@@ -22,3 +22,25 @@ export interface WordGroup {
   sound?: string
   words: { readingId: number; word: string }[]
 }
+
+/** Represents a shape inside a kanji. */
+export interface KanjiPart {
+  literal: string
+  /** Identifies the part as a kanji. Shapes such as 龶 have no entry. */
+  kanjiId?: number
+  meanings: string[]
+}
+
+/** Represents a kanji as small tiles show it, with its main meaning. */
+export interface KanjiWithMeaning extends KanjiSummary {
+  meaning?: string
+}
+
+/** Represents the kanji that share a part, and often its sound. */
+export interface SoundFamily {
+  component: string
+  /** Holds the shared sound in katakana, such as セイ. */
+  sound: string
+  /** Lists the other kanji of the family. */
+  members: KanjiSummary[]
+}

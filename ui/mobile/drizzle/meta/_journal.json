@@ -8,6 +8,13 @@
       "when": 1798797387350,
       "tag": "0000_create_registry",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798798977242,
+      "tag": "0001_add_kanji_details",
+      "breakpoints": true
     }
   ]
 }

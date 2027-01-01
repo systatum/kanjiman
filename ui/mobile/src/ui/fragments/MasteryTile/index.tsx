@@ -1,6 +1,7 @@
 import React from "react"
 import { Pressable } from "react-native"
 import { StyleSheet } from "react-native-unistyles"
+import AppText from "@ui/fragments/AppText"
 import JapaneseText from "@ui/fragments/JapaneseText"
 
 const MIN_FONT_SIZE = 18
@@ -12,6 +13,8 @@ interface Props {
   width: number
   height: number
   fontSize: number
+  /** Shows a short meaning below the text. */
+  caption?: string
   /** Makes the tile a button. Leave it out inside a row that is one already. */
   onPress?: () => void
 }
@@ -23,7 +26,7 @@ function fitFontSize(text: string, width: number, fontSize: number): number {
 }
 
 function MasteryTile(props: Props): React.JSX.Element {
-  const { text, width, height, fontSize, onPress } = props
+  const { text, width, height, fontSize, caption, onPress } = props
   const fittingSize = fitFontSize(text, width, fontSize)
   const lineHeight = Math.round(fittingSize * LINE_HEIGHT)
   return (
@@ -41,6 +44,11 @@ function MasteryTile(props: Props): React.JSX.Element {
       >
         {text}
       </JapaneseText>
+      {caption ? (
+        <AppText style={styles.caption} numberOfLines={1}>
+          {caption}
+        </AppText>
+      ) : null}
     </Pressable>
   )
 }
@@ -57,6 +65,10 @@ const styles = StyleSheet.create((theme) => ({
   },
   text: {
     textAlign: "center",
+  },
+  caption: {
+    ...theme.typeface("medium", 13, "body"),
+    color: theme.colors.text,
   },
 }))
 

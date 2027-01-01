@@ -1,7 +1,11 @@
 import { fireEvent } from "@testing-library/react-native"
 import { Level } from "@constants/levels"
 import { repo } from "@db/repo"
-import type { KanjiDetails, WordGroup } from "@constants/records/KanjiRecord"
+import type {
+  KanjiDetails,
+  KanjiPart,
+  WordGroup,
+} from "@constants/records/KanjiRecord"
 import type { ListedReading } from "@constants/records/WordRecord"
 import { flush, renderScreens } from "@test/unit/tools/screen"
 
@@ -105,6 +109,157 @@ describe("ExploreScreen", () => {
     await flush()
 
     expect(repo.words.findById).toHaveBeenCalledWith(10)
+  })
+
+  it("hides the icons of panels without content", async () => {
+    jest.mocked(repo.kanji.findStrokes).mockResolvedValueOnce(["M1"])
+    const screen = await renderExplore([])
+
+    expect(screen.getByLabelText("Stroke order")).toBeTruthy()
+    expect(screen.queryByLabelText("Parts")).toBeNull()
+    expect(screen.queryByLabelText("Sound family")).toBeNull()
+  })
+
+  it("closes a panel on the second tap", async () => {
+    jest.mocked(repo.kanji.findStrokes).mockResolvedValueOnce(["M1"])
+    const screen = await renderExplore([])
+
+    fireEvent.press(screen.getByLabelText("Stroke order"))
+    expect(screen.getByText("Stroke 1 of 1")).toBeTruthy()
+    fireEvent.press(screen.getByLabelText("Stroke order"))
+    expect(screen.queryByText("Stroke 1 of 1")).toBeNull()
+  })
+
+  it("steps through the strokes and stops at both ends", async () => {
+    jest.mocked(repo.kanji.findStrokes).mockResolvedValueOnce(["M1", "M2"])
+    const screen = await renderExplore([])
+
+    fireEvent.press(screen.getByLabelText("Stroke order"))
+    fireEvent.press(screen.getByLabelText("Previous stroke"))
+    expect(screen.getByText("Stroke 1 of 2")).toBeTruthy()
+    fireEvent.press(screen.getByLabelText("Next stroke"))
+
+    expect(screen.getByText("Stroke 2 of 2")).toBeTruthy()
+    fireEvent.press(screen.getByLabelText("Next stroke"))
+    expect(screen.getByText("Stroke 2 of 2")).toBeTruthy()
+  })
+
+  describe("with parts", () => {
+    const sun: KanjiPart = {
+      literal: "日",
+      kanjiId: 1,
+      meanings: ["day", "sun", "Japan"],
+    }
+    const blue: KanjiPart = {
+      literal: "青",
+      kanjiId: 2,
+      meanings: ["blue"],
+    }
+    const shape: KanjiPart = { literal: "龶", meanings: [] }
+
+    async function openParts() {
+      jest
+        .mocked(repo.kanji.findParts)
+        .mockImplementation(async (id) =>
+          id === kanji.id ? [sun, blue] : id === blue.kanjiId ? [shape] : [sun],
+        )
+      jest.mocked(repo.kanji.findByPart).mockResolvedValue([
+        {
+          id: 7,
+          literal: "時",
+          meaning: "time",
+        },
+      ])
+      jest.mocked(repo.words.findMadeWith).mockResolvedValue([
+        {
+          readingId: 70,
+          wordId: 700,
+          text: "時間",
+          kana: "じかん",
+          glosses: ["time", "hour"],
+        },
+      ])
+      const screen = await renderExplore([])
+      fireEvent.press(screen.getByLabelText("Parts"))
+      await flush()
+      return screen
+    }
+
+    it("shows what the first part means and where it occurs", async () => {
+      const screen = await openParts()
+
+      expect(screen.getByText("日: day, sun")).toBeTruthy()
+      expect(screen.getByText("Kanji with 日")).toBeTruthy()
+      expect(screen.getByText("time")).toBeTruthy()
+      expect(screen.getByText("time, hour")).toBeTruthy()
+    })
+
+    it("shows the parts inside a part", async () => {
+      const screen = await openParts()
+
+      expect(screen.queryByText("龶")).toBeNull()
+      fireEvent.press(screen.getByText("青"))
+      await flush()
+
+      expect(screen.getByText("青: blue")).toBeTruthy()
+      fireEvent.press(screen.getByText("龶"))
+      await flush()
+      expect(screen.getByText("青: blue")).toBeTruthy()
+    })
+
+    it("opens a kanji and a word", async () => {
+      const screen = await openParts()
+
+      fireEvent.press(screen.getByText("時間"))
+      await flush()
+      expect(repo.words.findById).toHaveBeenCalledWith(700)
+
+      fireEvent.press(screen.getByText("時"))
+      await flush()
+      expect(repo.kanji.findById).toHaveBeenLastCalledWith(7)
+    })
+  })
+
+  it("shows the kanji of the sound family, each with a word", async () => {
+    const members = ["性", "星", "牲", "姓"].map((literal, index) => ({
+      id: index + 1,
+      literal,
+    }))
+    jest.mocked(repo.kanji.findSoundFamily).mockResolvedValueOnce({
+      component: "生",
+      sound: "セイ",
+      members,
+    })
+    jest.mocked(repo.words.findWithSound).mockResolvedValue(
+      new Map([
+        [
+          1,
+          {
+            readingId: 10,
+            wordId: 100,
+            text: "女性",
+            kana: "じょせい",
+            glosses: ["woman"],
+          },
+        ],
+      ]),
+    )
+    const screen = await renderExplore([])
+
+    fireEvent.press(screen.getByLabelText("Sound family"))
+    await flush()
+
+    expect(screen.getByText(/^生 often gives the sound セイ\./)).toBeTruthy()
+    expect(screen.getByText("じょせい")).toBeTruthy()
+    expect(screen.queryByText("姓")).toBeNull()
+
+    fireEvent.press(screen.getByText("Show more"))
+    await flush()
+    expect(screen.getByText("姓")).toBeTruthy()
+
+    fireEvent.press(screen.getByText("星"))
+    await flush()
+    expect(repo.kanji.findById).toHaveBeenLastCalledWith(2)
   })
 
   it("moves through the kanji of the level it was opened from", async () => {

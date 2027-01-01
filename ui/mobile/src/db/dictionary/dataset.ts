@@ -6,6 +6,12 @@ export interface DatasetKanji {
   level?: { jlpt?: string; grade?: number }
   words?: string[]
   meanings?: Record<string, string[]>
+  /** Lists one SVG path for each stroke. */
+  strokes?: string[]
+  /** Lists parts and the parts inside them, sometimes with the kanji itself. */
+  parts?: string[]
+  /** Names the part that gives the sound, and all kanji with that part. */
+  phonetic?: { component: string; reading: string; family: string[] }
 }
 
 export interface DatasetMeaning {
@@ -34,5 +40,11 @@ export interface DatasetWord {
 /** Holds a sentence in Japanese, under ja, and in the other languages. */
 export type DatasetExample = Record<string, string>
 
-/** Names the generated_at of the bundled dataset. A new one replaces the old rows. */
+/** Names the generated_at of the bundled dataset. */
 export const DATASET_VERSION = "2027-01-01T09:54:03Z"
+
+// Increase this when the app turns the same dataset into other rows than before.
+const ROWS_VERSION = 2
+
+/** Names the rows that this version of the app needs. Others are replaced. */
+export const DICTIONARY_VERSION = `${DATASET_VERSION}/${ROWS_VERSION}`

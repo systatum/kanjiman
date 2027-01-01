@@ -46,6 +46,16 @@ describe("Exploring", () => {
     await waitUntilVisible(by.text("せい"))
   })
 
+  it("shows the parts, strokes and sound family of a kanji", async () => {
+    await tapOn(by.label("Parts"))
+    await waitUntilVisible(by.text("Kanji with 生"))
+    await tapOn(by.label("Stroke order"))
+    await tapOn(by.label("Next stroke"))
+    await waitUntilVisible(by.text("Stroke 2 of 5"))
+    await tapOn(by.label("Sound family"))
+    await waitUntilVisible(by.text("じょせい"))
+  })
+
   it("keeps the dictionary for the next launch", async () => {
     await device.launchApp({ newInstance: true })
     await waitUntilVisible(by.label("JLPT N5, 80 kanji"))

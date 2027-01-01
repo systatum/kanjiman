@@ -3,7 +3,7 @@ import { RegistryKey } from "@constants/registry"
 import dictionary from "@db/repo/DictionaryRepo"
 import registry from "@db/repo/RegistryRepo"
 import { readDataset } from "@services/dataset"
-import { DATASET_VERSION } from "./dataset"
+import { DICTIONARY_VERSION } from "./dataset"
 import { DictionaryRows } from "./DictionaryRows"
 import { EntryReader } from "./EntryReader"
 
@@ -12,7 +12,7 @@ const ROWS_PER_BATCH = 10_000
 const READING_SHARE = 0.9
 
 async function markStage(stage: DictionaryStage): Promise<void> {
-  const version = DATASET_VERSION
+  const version = DICTIONARY_VERSION
   await registry.set(RegistryKey.DICT_STAGE, { stage, version })
 }
 
@@ -24,7 +24,7 @@ export async function prepareDictionary(
   onProgress: (progress: number) => void,
 ): Promise<void> {
   const { stage, version } = await registry.get(RegistryKey.DICT_STAGE)
-  const isCurrent = version === DATASET_VERSION
+  const isCurrent = version === DICTIONARY_VERSION
   if (isCurrent && stage === DictionaryStage.COMPLETE) {
     return
   }

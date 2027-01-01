@@ -10,6 +10,16 @@ explore-jlpt = JLPT { $level }
 explore-school = school { $year }
 explore-special-readings = Special readings
 explore-show-more = Show more
+explore-parts = Parts
+explore-part-meanings = { $part }: { $meanings }
+explore-kanji-with = Kanji with { $part }
+explore-words-with-them = Words made with them
+explore-stroke-order = Stroke order
+explore-stroke-position = Stroke { NUMBER($position) } of { NUMBER($total) }
+explore-previous-stroke = Previous stroke
+explore-next-stroke = Next stroke
+explore-sound-family = Sound family
+explore-sound-hint = { $part } often gives the sound { $sound }. It is a good guess, not a rule.
 # Uses numbers as keys, since the phone has no plural rules for "one" and "other".
 word-reading-count =
     { $count ->

@@ -1,14 +1,14 @@
 import React, { useState } from "react"
-import { Pressable } from "react-native"
+import { View } from "react-native"
 import { StyleSheet } from "react-native-unistyles"
 import { repo } from "@db/repo"
 import type { WordGroup } from "@constants/records/KanjiRecord"
 import { useIntl } from "@i18n"
 import { messages } from "@i18n/message"
 import Accordion from "@ui/fragments/Accordion"
-import AppText from "@ui/fragments/AppText"
 import WordReading from "@ui/fragments/WordReading"
 import { useQuery } from "@ui/useQuery"
+import ShowMore from "./ShowMore"
 
 const FIRST_WORDS = 5
 const MORE_WORDS = 10
@@ -54,15 +54,9 @@ function ReadingGroup(props: Props): React.JSX.Element {
         />
       ))}
       {readings && shownCount < words.length ? (
-        <Pressable
-          style={styles.more}
-          accessibilityRole="button"
-          onPress={() => setShownCount(shownCount + MORE_WORDS)}
-        >
-          <AppText style={styles.moreText}>
-            {formatMessage({ id: messages.explore.showMore })}
-          </AppText>
-        </Pressable>
+        <View style={styles.more}>
+          <ShowMore onPress={() => setShownCount(shownCount + MORE_WORDS)} />
+        </View>
       ) : null}
     </Accordion>
   )
@@ -70,16 +64,9 @@ function ReadingGroup(props: Props): React.JSX.Element {
 
 const styles = StyleSheet.create((theme) => ({
   more: {
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: 48,
     borderTopWidth: 1,
     borderTopColor: theme.colors.dividerPink,
     backgroundColor: theme.colors.background,
-  },
-  moreText: {
-    ...theme.typeface("bold", 16, "body"),
-    color: theme.colors.primaryDark,
   },
 }))
 

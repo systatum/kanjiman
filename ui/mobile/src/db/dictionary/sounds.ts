@@ -9,7 +9,7 @@ function unvoice(text: string): string {
   return text.normalize("NFD").replace(VOICING_MARKS, "").normalize("NFC")
 }
 
-function toHiragana(text: string): string {
+export function toHiragana(text: string): string {
   return text.replace(KATAKANA, (character) =>
     String.fromCharCode(character.charCodeAt(0) + KATAKANA_TO_HIRAGANA),
   )

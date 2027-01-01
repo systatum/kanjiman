@@ -1,4 +1,4 @@
-import React from "react"
+import React, { type PropsWithChildren } from "react"
 import { View } from "react-native"
 import { StyleSheet } from "react-native-unistyles"
 import type { KanjiDetails } from "@constants/records/KanjiRecord"
@@ -25,8 +25,11 @@ function useLevelText(kanji: KanjiDetails): string {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
-function KanjiSummary(props: { kanji: KanjiDetails }): React.JSX.Element {
-  const { kanji } = props
+/** Shows the kanji in large type, with its meanings, its levels and the children. */
+function KanjiSummary(
+  props: PropsWithChildren<{ kanji: KanjiDetails }>,
+): React.JSX.Element {
+  const { kanji, children } = props
   const levelText = useLevelText(kanji)
   return (
     <View style={styles.summary}>
@@ -45,6 +48,7 @@ function KanjiSummary(props: { kanji: KanjiDetails }): React.JSX.Element {
           {kanji.meanings.join(", ")}
         </AppText>
         {levelText ? <AppText style={styles.level}>{levelText}</AppText> : null}
+        {children}
       </View>
     </View>
   )

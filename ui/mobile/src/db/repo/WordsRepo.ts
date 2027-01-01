@@ -1,8 +1,20 @@
-import { and, asc, eq, inArray, lt, type SQL } from "drizzle-orm"
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  lt,
+  type SQL,
+} from "drizzle-orm"
+import { alias } from "drizzle-orm/sqlite-core"
 import { LANGUAGE } from "@constants/language"
 import { LevelSystem, type Level } from "@constants/levels"
 import type {
   ListedReading,
+  SampleWord,
   WordDetails,
   WordSummary,
 } from "@constants/records/WordRecord"
@@ -12,11 +24,13 @@ import {
   kanjiWords,
   meanings,
   meaningGlosses,
+  readingFurigana,
   readingKana,
   readingLevels,
   words,
   wordReadings,
 } from "@db/schema"
+import { toHiragana } from "@db/dictionary/sounds"
 import { findLevelName } from "./levelName"
 import { findPlaceInList, type ListPlace } from "./places"
 
@@ -122,6 +136,107 @@ class WordsRepo {
       readings.map((reading) => [reading.id, reading]),
     )
     return readingIds.flatMap((id) => readingsById.get(id) ?? [])
+  }
+
+  /**
+   * Finds common words made with the given kanji. Prefers a word with several of them,
+   * such as 時間 for 時 and 間, and then lists it only once.
+   */
+  async findMadeWith(kanjiIds: number[]): Promise<SampleWord[]> {
+    const found = await Promise.all(
+      kanjiIds.map((id) => this.findReadingMadeWith(id, kanjiIds)),
+    )
+    return this.loadSamples([...new Set(found.flatMap((id) => id ?? []))])
+  }
+
+  /**
+   * Finds a common word for each kanji, if possible one that reads it with the sound.
+   * The keys are the IDs of the kanji.
+   */
+  async findWithSound(
+    kanjiIds: number[],
+    sound: string,
+  ): Promise<Map<number, SampleWord>> {
+    const readingIds = await Promise.all(
+      kanjiIds.map((id) => this.findReadingWithSound(id, toHiragana(sound))),
+    )
+    const samples = await this.loadSamples(readingIds.flatMap((id) => id ?? []))
+    return new Map(
+      kanjiIds.flatMap((kanjiId, index) => {
+        const sample = samples.find(
+          ({ readingId }) => readingId === readingIds[index],
+        )
+        return sample ? [[kanjiId, sample] as const] : []
+      }),
+    )
+  }
+
+  private async findReadingMadeWith(
+    kanjiId: number,
+    kanjiIds: number[],
+  ): Promise<number | undefined> {
+    const partner = alias(kanjiWords, "partner")
+    const [found] = await db
+      .select({ id: wordReadings.id })
+      .from(kanjiWords)
+      .innerJoin(
+        partner,
+        and(
+          eq(partner.wordId, kanjiWords.wordId),
+          inArray(partner.kanjiId, kanjiIds),
+        ),
+      )
+      .innerJoin(wordReadings, eq(wordReadings.wordId, kanjiWords.wordId))
+      .where(
+        and(eq(kanjiWords.kanjiId, kanjiId), eq(wordReadings.isCore, true)),
+      )
+      .groupBy(wordReadings.id)
+      .orderBy(
+        desc(count(partner.kanjiId)),
+        kanjiWords.position,
+        wordReadings.position,
+      )
+      .limit(1)
+    return found?.id
+  }
+
+  private async findReadingWithSound(
+    kanjiId: number,
+    sound: string,
+  ): Promise<number | undefined> {
+    const [found] = await db
+      .select({ id: wordReadings.id })
+      .from(kanjiWords)
+      .innerJoin(kanji, eq(kanji.id, kanjiWords.kanjiId))
+      .innerJoin(wordReadings, eq(wordReadings.wordId, kanjiWords.wordId))
+      .leftJoin(
+        readingFurigana,
+        and(
+          eq(readingFurigana.readingId, wordReadings.id),
+          eq(readingFurigana.text, kanji.literal),
+          eq(readingFurigana.kana, sound),
+        ),
+      )
+      .where(eq(kanjiWords.kanjiId, kanjiId))
+      .orderBy(
+        desc(wordReadings.isCore),
+        desc(isNotNull(readingFurigana.kana)),
+        kanjiWords.position,
+        wordReadings.position,
+      )
+      .limit(1)
+    return found?.id
+  }
+
+  private async loadSamples(readingIds: number[]): Promise<SampleWord[]> {
+    const readings = await this.findReadings(readingIds)
+    return readings.map(({ id, wordId, word, kana, meanings: [main] }) => ({
+      readingId: id,
+      wordId,
+      text: word,
+      kana: kana[0],
+      glosses: main.glosses.slice(0, GLOSSES_IN_SUMMARY),
+    }))
   }
 
   private async loadReadings(condition: SQL): Promise<ListedReading[]> {

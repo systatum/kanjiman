@@ -39,6 +39,62 @@ export const kanjiMeanings = sqliteTable(
   ],
 )
 
+export const kanjiStrokes = sqliteTable(
+  "kanji_strokes",
+  {
+    kanjiId: integer()
+      .notNull()
+      .references(() => kanji.id),
+    position: integer().notNull(),
+    /** Draws the stroke as an SVG path on a canvas of 109 by 109. */
+    path: text().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.kanjiId, table.position] })],
+)
+
+export const kanjiParts = sqliteTable(
+  "kanji_parts",
+  {
+    kanjiId: integer()
+      .notNull()
+      .references(() => kanji.id),
+    position: integer().notNull(),
+    /** Holds the shape itself, since some parts are no kanji, such as 龶. */
+    text: text().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.kanjiId, table.position] }),
+    index("kanji_parts_by_text").on(table.text),
+  ],
+)
+
+/** Holds the parts that give their sound to other kanji, such as 生 for セイ. */
+export const soundFamilies = sqliteTable("sound_families", {
+  kanjiId: integer()
+    .primaryKey()
+    .references(() => kanji.id),
+  sound: text().notNull(),
+})
+
+export const soundFamilyMembers = sqliteTable(
+  "sound_family_members",
+  {
+    familyId: integer()
+      .notNull()
+      .references(() => soundFamilies.kanjiId),
+    position: integer().notNull(),
+    kanjiId: integer()
+      .notNull()
+      .references(() => kanji.id),
+    /** Marks the family that Explore shows, since a kanji can be in several. */
+    isMain: integer({ mode: "boolean" }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.familyId, table.position] }),
+    index("sound_family_members_by_kanji").on(table.kanjiId),
+  ],
+)
+
 export const kanjiLevels = sqliteTable(
   "kanji_levels",
   {

@@ -52,6 +52,7 @@ The app ships only the dataset, `../../data/dist/kanjiman.json.zst`. On the firs
 
 - **After a change in `src/db/schema.ts`:** run `pnpm run db:generate -- --name=describe_the_change`.
 - **After a new dataset:** copy its `generated_at` to `DATASET_VERSION` in `src/db/dictionary/dataset.ts`. The app then replaces the old rows on the next launch. A unit test fails if you forget this.
+- **After a change to what the app stores from the same dataset**, such as a new table: increase `ROWS_VERSION` in the same file, so that installed apps fill it.
 
 ## Testing
 

@@ -44,3 +44,12 @@ export interface ListedReading extends WordReading {
   /** Names the level of this reading, such as N5. Only core readings have one. */
   level: { jlpt?: string }
 }
+
+/** Represents a word that shows how a kanji is used. */
+export interface SampleWord {
+  readingId: number
+  wordId: number
+  text: string
+  kana: string
+  glosses: string[]
+}

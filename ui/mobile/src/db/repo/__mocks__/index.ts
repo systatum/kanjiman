@@ -9,6 +9,10 @@ export const repo = {
     findById: jest.fn(async () => undefined),
     findPlace: jest.fn(async () => undefined),
     findWordGroups: jest.fn(async () => []),
+    findStrokes: jest.fn(async () => []),
+    findParts: jest.fn(async () => []),
+    findByPart: jest.fn(async () => []),
+    findSoundFamily: jest.fn(async () => undefined),
     findByLevel: jest.fn(async () => []),
   },
   levels: {
@@ -22,6 +26,8 @@ export const repo = {
     findById: jest.fn(async () => undefined),
     findPlace: jest.fn(async () => undefined),
     findReadings: jest.fn(async () => []),
+    findMadeWith: jest.fn(async () => []),
+    findWithSound: jest.fn(async () => new Map()),
     findByLevel: jest.fn(async () => []),
   },
 }

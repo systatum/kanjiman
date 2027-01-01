@@ -21,13 +21,22 @@ interface KnownKanji {
   level: DatasetKanji["level"]
   sounds: string[]
   words: string[]
+  /** Names the part that gives the kanji its sound. */
+  family?: string
 }
+
+type SoundFamily = NonNullable<DatasetKanji["phonetic"]>
 
 /** Represents a rare reading that may still be the only one to show a kanji. */
 interface RareReading {
   id: number
   shownKanji: string[]
   levels: Level[]
+}
+
+/** Rejects codes that stand for a part without a character, such as CDP-8BC4. */
+function isSingleCharacter(text: string): boolean {
+  return [...text].length === 1
 }
 
 /**
@@ -40,6 +49,7 @@ export class DictionaryRows {
 
   private rows = new Map<SQLiteTable, Row[]>()
   private readonly kanji = new Map<string, KnownKanji>()
+  private readonly families = new Map<string, SoundFamily>()
   private readonly wordIds = new Map<string, number>()
   private readonly shownKanji = new Set<string>()
   private readonly rareReadings = new Map<string, RareReading[]>()
@@ -69,6 +79,10 @@ export class DictionaryRows {
       )
       yield this.count
     }
+    for (const family of this.families.values()) {
+      this.addSoundFamily(family)
+      yield this.count
+    }
   }
 
   /**
@@ -94,6 +108,7 @@ export class DictionaryRows {
     }
     return [...added.keys()]
   }
+
   /** Returns the rows since the last call, by table. */
   take(): Map<SQLiteTable, Row[]> {
     const { rows } = this
@@ -130,7 +145,7 @@ export class DictionaryRows {
   }
 
   private addKanji(literal: string, kanji: DatasetKanji): void {
-    const { id, level, words = [] } = kanji
+    const { id, level, words = [], strokes = [], parts = [], phonetic } = kanji
     this.add(schema.kanji, {
       id,
       literal,
@@ -138,6 +153,17 @@ export class DictionaryRows {
       strokeCount: kanji.stroke_count,
     })
     this.addTranslations(schema.kanjiMeanings, { kanjiId: id }, kanji.meanings)
+    strokes.forEach((path, position) =>
+      this.add(schema.kanjiStrokes, { kanjiId: id, position, path }),
+    )
+    parts.forEach((text, position) => {
+      if (isSingleCharacter(text)) {
+        this.add(schema.kanjiParts, { kanjiId: id, position, text })
+      }
+    })
+    if (phonetic) {
+      this.families.set(phonetic.component, phonetic)
+    }
     for (const kanjiLevel of findKanjiLevels(kanji)) {
       this.add(schema.kanjiLevels, { level: kanjiLevel, kanjiId: id })
     }
@@ -146,6 +172,21 @@ export class DictionaryRows {
       level,
       sounds: findSounds(kanji),
       words,
+      family: phonetic?.component,
+    })
+  }
+
+  private addSoundFamily({ component, reading, family }: SoundFamily): void {
+    const familyId = this.kanji.get(component)?.id
+    this.add(schema.soundFamilies, { kanjiId: familyId, sound: reading })
+    family.forEach((literal, position) => {
+      const member = this.kanji.get(literal)
+      this.add(schema.soundFamilyMembers, {
+        familyId,
+        position,
+        kanjiId: member?.id,
+        isMain: member?.family === component,
+      })
     })
   }
 

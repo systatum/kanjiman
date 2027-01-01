@@ -5,6 +5,7 @@ import { Level, LevelSystem } from "@constants/levels"
 import { RegistryKey } from "@constants/registry"
 import {
   DATASET_VERSION,
+  DICTIONARY_VERSION,
   type DatasetKanji,
   type DatasetReading,
   type DatasetWord,
@@ -42,17 +43,24 @@ function createKanji(
     meanings?: string[]
     jlpt?: string
     grade?: number
+    strokes?: string[]
+    parts?: string[]
+    phonetic?: DatasetKanji["phonetic"]
   } = {},
 ): DatasetKanji {
-  const { readings = [], words = [], meanings = [], ...level } = options
+  const { readings = [], words = [], meanings = [], jlpt, grade } = options
+  const { strokes, parts, phonetic } = options
   return {
     id: literal.charCodeAt(0),
     on: readings,
     kun: [],
     stroke_count: 2,
-    level,
+    level: { jlpt, grade },
     words,
     meanings: { en: meanings },
+    strokes,
+    parts,
+    phonetic,
   }
 }
 
@@ -97,6 +105,12 @@ function createWords(
 
 const rare = { common: false }
 
+const clearFamily = {
+  component: "青",
+  reading: "セイ",
+  family: ["青", "晴", "請"],
+}
+
 const dataset = {
   meta: { languages: ["en"], sources: { example: { version: "1" } } },
   kanji: {
@@ -114,6 +128,34 @@ const dataset = {
     此: createKanji("此"),
     二: createKanji("二", { jlpt: "N5", grade: 1 }),
     十: createKanji("十", { jlpt: "N5", grade: 1 }),
+    日: createKanji("日", {
+      parts: ["日"],
+      meanings: ["day", "sun"],
+    }),
+    時: createKanji("時", {
+      parts: ["日", "寺"],
+      words: ["時", "時間"],
+      meanings: ["time"],
+    }),
+    間: createKanji("間", {
+      parts: ["門", "日"],
+      words: ["間", "時間"],
+      meanings: ["interval"],
+    }),
+    青: createKanji("青", {
+      parts: ["青", "龶", "月"],
+      phonetic: clearFamily,
+    }),
+    晴: createKanji("晴", {
+      parts: ["日", "青", "龶", "月", "CDP-8BC4"],
+      strokes: ["M1", "M2", "M3"],
+      phonetic: clearFamily,
+      words: ["晴れ", "晴天"],
+    }),
+    請: createKanji("請", {
+      phonetic: clearFamily,
+      words: ["請ける"],
+    }),
   },
   words: createWords({
     市場: [
@@ -129,6 +171,25 @@ const dataset = {
     市人: [createReading("いちびと", "N1", rare)],
     カメラ: [createReading("カメラ", "N5")],
     二十: [createReading("にじゅう", "N3", { spellings: ["廿", "２０"] })],
+    時: [createReading("とき", "N4")],
+    間: [createReading("あいだ", "N4")],
+    時間: [
+      createReading("じかん", "N4", { glosses: ["time", "hour", "period"] }),
+    ],
+    晴れ: [
+      createReading("はれ", "N4", {
+        furigana: [{ t: "晴", r: "は" }, { t: "れ" }],
+      }),
+    ],
+    晴天: [
+      createReading("せいてん", "N4", {
+        furigana: [
+          { t: "晴", r: "せい" },
+          { t: "天", r: "てん" },
+        ],
+      }),
+    ],
+    請ける: [createReading("うける", "N1")],
     学舎: [
       createReading("まなびや", "N1", {
         ...rare,
@@ -190,7 +251,7 @@ describe("prepareDictionary", () => {
 
   async function markStage(
     stage: DictionaryStage,
-    version: string = DATASET_VERSION,
+    version: string = DICTIONARY_VERSION,
   ) {
     await app.repo.registry.set(RegistryKey.DICT_STAGE, { stage, version })
   }
@@ -288,6 +349,88 @@ describe("prepareDictionary", () => {
         words: [{ readingId: createId("reading がっかい"), word: "学会" }],
       },
     ])
+  })
+
+  it("lists the strokes of a kanji in the order of writing", async () => {
+    const strokes = await app.repo.kanji.findStrokes("晴".charCodeAt(0))
+
+    expect(strokes).toEqual(["M1", "M2", "M3"])
+  })
+
+  it("lists only the parts that are not inside another part", async () => {
+    const parts = await app.repo.kanji.findParts("晴".charCodeAt(0))
+
+    expect(parts.map(({ literal }) => literal)).toEqual(["日", "青"])
+    expect(parts[0].meanings).toEqual(["day", "sun"])
+  })
+
+  it("lists a part that is no kanji without an ID", async () => {
+    const parts = await app.repo.kanji.findParts("青".charCodeAt(0))
+
+    expect(parts[0]).toEqual({ literal: "龶", meanings: [] })
+  })
+
+  it("treats a kanji that cannot be taken apart as its own part", async () => {
+    const parts = await app.repo.kanji.findParts("日".charCodeAt(0))
+
+    expect(parts.map(({ literal }) => literal)).toEqual(["日"])
+  })
+
+  it("finds other kanji with a part, up to the limit", async () => {
+    const kanji = await app.repo.kanji.findByPart("日", {
+      without: "晴".charCodeAt(0),
+      limit: 2,
+    })
+
+    expect(kanji).toEqual([
+      {
+        id: "時".charCodeAt(0),
+        literal: "時",
+        meaning: "time",
+      },
+      {
+        id: "間".charCodeAt(0),
+        literal: "間",
+        meaning: "interval",
+      },
+    ])
+  })
+
+  it("prefers a word that is made with several of the kanji", async () => {
+    const kanjiIds = ["時", "間"].map((literal) => literal.charCodeAt(0))
+    const words = await app.repo.words.findMadeWith(kanjiIds)
+
+    expect(words).toEqual([
+      {
+        readingId: createId("reading じかん"),
+        wordId: createId("word 時間"),
+        text: "時間",
+        kana: "じかん",
+        glosses: ["time", "hour"],
+      },
+    ])
+  })
+
+  it("finds the other kanji of a sound family in order", async () => {
+    const family = await app.repo.kanji.findSoundFamily("晴".charCodeAt(0))
+
+    expect(family).toMatchObject({ component: "青", sound: "セイ" })
+    expect(family?.members.map(({ literal }) => literal)).toEqual(["青", "請"])
+  })
+
+  it("finds no sound family for a kanji without one", async () => {
+    const family = await app.repo.kanji.findSoundFamily("日".charCodeAt(0))
+
+    expect(family).toBeUndefined()
+  })
+
+  it("shows a kanji in a word with the sound, or else in any word", async () => {
+    const kanjiIds = ["晴", "請", "日"].map((literal) => literal.charCodeAt(0))
+    const words = await app.repo.words.findWithSound(kanjiIds, "セイ")
+
+    expect(words.get(kanjiIds[0])?.text).toBe("晴天")
+    expect(words.get(kanjiIds[1])?.text).toBe("請ける")
+    expect(words.has(kanjiIds[2])).toBe(false)
   })
 
   it("prepares nothing on the next launch", async () => {
