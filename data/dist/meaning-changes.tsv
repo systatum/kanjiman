@@ -27,6 +27,7 @@ kanji	jlpt	kanjidic_order	new_order	reason
 押	N3	push, stop, check, subdue, attach, seize, weight, shove, press, seal, do in spite of	press, stop, check, subdue, attach, seize, weight, shove, seal, do in spite of, push	push (押し込む 後押し 押し入る)
 憶	N1	recollection, think, remember	remember, think, recollection	recollection (記憶 追憶)
 加	N3	add, addition, increase, join, include, Canada	add, increase, include, Canada, addition, join	addition (追加 付加 添加); join (参加 加入 加盟)
+家	N4	house, home, family, professional, expert, performer	house, family, professional, expert, performer, home	home (家庭 実家)
 画	N4	brush-stroke, picture	picture, brush-stroke	override
 芽	N1	bud, sprout, spear, germ	bud, spear, germ, sprout	sprout (発芽 新芽 芽生え)
 雅	N1	gracious, elegant, graceful, refined	gracious, refined, elegant, graceful	elegant (優雅 温雅 典雅); graceful (優雅 温雅 典雅)
@@ -48,7 +49,7 @@ kanji	jlpt	kanjidic_order	new_order	reason
 姦		wicked, mischief, seduce, rape, noisy	wicked, mischief, seduce, noisy, rape	rape (強姦 強姦罪)
 完	N3	perfect, completion, end	perfect, end, completion	completion (完成 完了 完結)
 患	N2	afflicted, disease, suffer from, be ill	afflicted, suffer from, be ill, disease	disease (疾患 病患)
-換	N2	interchange, period, change, convert, replace, renew	interchange, period, convert, replace, renew, change	interchange (乗り換える 交換 乗り換え); change (乗り換える 乗り換え 切り替える)
+換	N2	interchange, period, change, convert, replace, renew	interchange, period, convert, replace, renew, change	interchange (乗り換える 交換 乗り換え); change (乗り換える 着替える 乗り換え)
 敢	N1	daring, brave, bold, sad, tragic, pitiful	daring, bold, sad, tragic, pitiful, brave	brave (勇敢)
 漢	N4	Sino-, China	China, Sino-	override
 巌	N1	rock, crag, boulder	rock, boulder, crag	crag (巨岩)
@@ -63,6 +64,7 @@ kanji	jlpt	kanjidic_order	new_order	reason
 疑	N3	doubt, distrust, be suspicious, question	doubt, be suspicious, question, distrust	doubt (質疑 疑惑 懐疑); distrust (疑惑 容疑 疑念)
 仇		foe, enemy, revenge, grudge, feud	foe, enemy, grudge, feud, revenge	revenge (復仇 報仇 仇討ち)
 給	N3	salary, wage, gift, allow, grant, bestow on	grant, gift, allow, bestow on, salary, wage	salary (給料 給与 有給); wage (給料 給与 有給)
+去	N4	gone, past, quit, leave, elapse, eliminate, divorce	gone, past, quit, elapse, eliminate, divorce, leave	leave (立ち去る 退去 辞去)
 巨	N2	gigantic, big, large, great	large, big, great, gigantic	gigantic (巨大)
 拠	N1	foothold, based on, follow, therefore	foothold, follow, therefore, based on	based on (根拠 拠点 憑拠)
 供	N3	submit, offer, present, serve (meal), accompany	submit, present, serve (meal), accompany, offer	offer (供給 提供 供祭)
@@ -77,7 +79,7 @@ kanji	jlpt	kanjidic_order	new_order	reason
 具	N3	tool, utensil, means, possess, ingredients, counter for armor, suits, sets of furniture	utensil, means, possess, ingredients, counter for armor, suits, sets of furniture, tool	tool (道具 用具 工具)
 君	N3	mister, you, ruler, male name suffix	mister, ruler, male name suffix, you	you (諸君 貴君)
 訓	N2	instruction, Japanese character reading, explanation, read	Japanese character reading, instruction, read, explanation	override
-群	N2	flock, group, crowd, herd, swarm, cluster	flock, group, herd, swarm, cluster, crowd	crowd (群集 群衆)
+群	N2	flock, group, crowd, herd, swarm, cluster	flock, herd, swarm, cluster, group, crowd	group (群衆 一群 層群); crowd (群衆 群集)
 傾	N2	lean, incline, tilt, trend, wane, sink, ruin, bias	lean, incline, tilt, wane, sink, ruin, bias, trend	trend (傾向)
 径	N1	diameter, path, method	path, method, diameter	diameter (直径)
 携	N1	portable, carry (in hand), armed with, bring along	portable, armed with, bring along, carry (in hand)	carry (in hand) (携帯 携行)
@@ -89,7 +91,7 @@ kanji	jlpt	kanjidic_order	new_order	reason
 倹	N1	frugal, economy, thrifty	frugal, thrifty, economy	economy (倹約 節倹)
 健	N1	healthy, health, strength, persistence	health, strength, persistence, healthy	healthy (健全 健康的 壮健)
 権	N3	authority, power, rights	authority, rights, power	override
-見	N5	see, hopes, chances, idea, opinion, look at, visible	see, hopes, chances, idea, opinion, visible, look at	look at (意見 拝見 見晴らし)
+見	N5	see, hopes, chances, idea, opinion, look at, visible	see, hopes, chances, idea, opinion, visible, look at	look at (意見 拝見 一見)
 験	N4	verification, effect, testing	test, verification, effect, testing	override
 幻	N1	phantasm, vision, dream, illusion, apparition	phantasm, dream, apparition, vision, illusion	vision (幻影 幻視 幻像); illusion (幻想 幻覚 幻想曲)
 減	N2	dwindle, decrease, reduce, decline, curtail, get hungry	dwindle, reduce, decline, curtail, get hungry, decrease	decrease (減少 低減 減収)
@@ -112,6 +114,7 @@ kanji	jlpt	kanjidic_order	new_order	reason
 獄	N1	prison, jail	jail, prison	prison (監獄 刑獄 獄舎)
 骨	N2	skeleton, bone, remains, frame	bone, remains, frame, skeleton	skeleton (骨格 骸骨 白骨)
 塞		close, shut, cover, block, obstruct	close, shut, cover, obstruct, block	block (閉塞 梗塞)
+才	N3	genius, years old, cubic shaku	genius, cubic shaku, years old	genius (天才 鬼才 異才); years old (二十歳)
 災	N1	disaster, calamity, woe, curse, evil	disaster, woe, curse, evil, calamity	calamity (災難 災害 変災)
 砦		fort, stronghold, entrenchments	fort, entrenchments, stronghold	stronghold (城塞)
 斎	N1	purification, Buddhist food, room, worship, avoid, alike	room, Buddhist food, worship, avoid, alike, purification	purification (斎戒 潔斎 斎戒沐浴)
@@ -158,7 +161,6 @@ kanji	jlpt	kanjidic_order	new_order	reason
 祥	N1	auspicious, happiness, blessedness, good omen, good fortune	auspicious, happiness, blessedness, good fortune, good omen	good omen (休祥 瑞祥 禎祥)
 称	N1	appellation, praise, admire, name, title, fame	appellation, praise, admire, name, fame, title	title (名称)
 章	N2	badge, chapter, composition, poem, design	badge, chapter, poem, design, composition	composition (文章)
-乗	N3	ride, power, multiplication, record, counter for vehicles, board, mount, join	ride, power, multiplication, record, counter for vehicles, mount, join, board	board (乗車 乗り込む)
 常	N3	usual, ordinary, normal, common, regular, continually, always, long-lasting	usual, normal, common, regular, continually, always, long-lasting, ordinary	ordinary (通常 経常 尋常)
 蒸	N2	steam, heat, sultry, foment, get musty	steam, sultry, heat, foment, get musty	override
 譲	N1	defer, turnover, transfer, convey	defer, turnover, convey, transfer	transfer (譲渡 移譲 譲与)
@@ -170,7 +172,6 @@ kanji	jlpt	kanjidic_order	new_order	reason
 仁	N1	humanity, virtue, benevolence, charity, man, kernel	humanity, virtue, charity, man, kernel, benevolence	benevolence (仁愛 仁恕 仁心)
 据	N1	set, lay a foundation, install, equip, squat down, sit down	set, lay a foundation, squat down, sit down, install, equip	install (据え付ける); equip (据え付ける)
 裾		cuff, hem, foot of mountain	cuff, foot of mountain, hem	cuff (裳裾); hem (裳裾)
-寸	N1	measurement, tenth of a shaku, a little, small	measurement, tenth of a shaku, small, a little	a little (一寸)
 世	N4	generation, world, society, public	generation, world, public, society	society (世界 世の中 世間)
 畝	N1	furrow, thirty tsubo, ridge, rib	ridge, thirty tsubo, rib, furrow	furrow (畝間)
 誠	N1	sincerity, admonish, warn, prohibit, truth, fidelity	truth, sincerity, fidelity, admonish, warn, prohibit	override
@@ -179,6 +180,7 @@ kanji	jlpt	kanjidic_order	new_order	reason
 設	N2	establishment, provision, prepare	set up, establishment, prepare, provision	override
 窃	N1	stealth, steal, secret, private, hushed	steal, secret, private, hushed, stealth	stealth (窃盗 窃取 窃盗罪)
 説	N3	opinion, theory, explanation, rumor	opinion, theory, rumor, explanation	explanation (説明 所説 叙説)
+専	N2	specialty, exclusive, mainly, solely	exclusive, mainly, solely, specialty	specialty (専門)
 撰		composing, editing, compiling, selecting	composing, editing, selecting, compiling	compiling (修撰 撰修 撰録)
 践	N1	tread, step on, trample, practice, carry through	tread, step on, trample, carry through, practice	practice (実践)
 遷	N1	transition, move, change	move, change, transition	transition (変遷 遷移)
@@ -237,7 +239,6 @@ kanji	jlpt	kanjidic_order	new_order	reason
 陶	N1	pottery, porcelain	porcelain, pottery	pottery (陶器)
 堂	N4	public chamber, hall	hall, public chamber	override
 導	N2	guidance, leading, conduct, usher	lead, guidance, conduct, usher, leading	override
-童	N2	juvenile, child	child, juvenile	juvenile (児童)
 胴	N1	trunk, torso, hull (ship), hub of wheel	torso, trunk, hull (ship), hub of wheel	override
 道	N4	road-way, street, district, journey, course, moral, teachings	road, way, road-way, street, district, journey, course, moral, teachings	override
 匿	N1	hide, shelter, shield	hide, shield, shelter	shelter (隠匿 蔵匿)
@@ -249,6 +250,7 @@ kanji	jlpt	kanjidic_order	new_order	reason
 膿		pus, fester, discharge	pus, discharge, fester	fester (化膿)
 覗		peep, peek, come in sight	peep, come in sight, peek	peep (覗き見 覗き込む 差し覗く); peek (覗き見 覗き込む 差し覗く)
 敗	N3	failure, defeat, reversal	defeat, reversal, failure	failure (失敗)
+杯	N3	counter for cupfuls, wine glass, glass, toast	counter for cupfuls, wine glass, toast, glass	glass (洋杯)
 倍	N2	double, twice, times, fold	times, fold, double, twice	double (倍増 倍加 三倍); twice (倍増 倍加 二倍)
 秤		balances, scales, steelyard	balances, steelyard, scales	scales (天秤 天秤座 天秤宮)
 薄	N2	dilute, thin, weak (tea), pampas grass	dilute, weak (tea), pampas grass, thin	thin (希薄 薄刃 薄々)

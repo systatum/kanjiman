@@ -1,0 +1,1335 @@
+level,jmdict_id,word,reading,meaning
+5,1307180,四月,しがつ,April
+5,1561330,六月,ろくがつ,June
+5,1319280,七月,しちがつ,July
+5,1300250,三月,さんがつ,March
+5,1268170,五月,ごがつ,May
+5,1243660,九月,くがつ,September
+5,1162120,一月,いちがつ,January
+5,1461560,二月,にがつ,February
+5,1476730,八月,はちがつ,August
+5,1334570,十月,じゅうがつ,October
+5,1334910,十二月,じゅうにがつ,December
+5,1334480,十一月,じゅういちがつ,November
+5,1300670,三十日,さんじゅうにち,30th day of the month
+5,1629290,十四日,じゅうよっか,14th day of the month
+5,1629300,二十四日,にじゅうよっか,24th day of the month
+5,2275300,十五日,じゅうごにち,15th day of the month
+5,2719740,十九日,じゅうくにち,19th day of the month
+5,2723090,十一日,じゅういちにち,11th day of the month
+5,2736890,十二日,じゅうににち,12th day of the month
+5,2737290,十三日,じゅうさんにち,13th day of the month
+5,2737790,十六日,じゅうろくにち,16th day of the month
+5,2737800,十七日,じゅうしちにち,17th day of the month
+5,2737900,十八日,じゅうはちにち,18th day of the month
+5,2737910,二十一日,にじゅういちにち,21st day of the month
+5,2738190,二十二日,にじゅうににち,22nd day of the month
+5,2738200,二十三日,にじゅうさんにち,23rd day of the month
+5,2738210,二十五日,にじゅうごにち,25th day of the month
+5,2738420,二十六日,にじゅうろくにち,26th day of the month
+5,2738430,二十七日,にじゅうしちにち,27th day of the month
+5,2738440,二十八日,にじゅうはちにち,28th day of the month
+5,2738470,二十九日,にじゅうくにち,29th day of the month
+5,2738480,三十一日,さんじゅういちにち,31st day of the month
+5,1300520,三時,さんじ,3 o'clock
+5,1307230,四時,よじ,four o'clock
+5,2845363,七時,しちじ,seven o'clock
+5,1301000,三人,さんにん,three people
+5,1985310,四人,よにん,four people
+5,1576280,一年,いちねん,one year
+5,1814070,三年,さんねん,three years
+5,1166600,一本,いっぽん,one long cylindrical thing
+5,1301640,三本,さんぼん,three (long cylindrical things)
+5,2005490,四本,よんほん,four (long cylindrical things)
+5,1162940,一時間,いちじかん,one hour
+5,1165570,一年間,いちねんかん,(period of) one year
+5,1165580,一年生,いちねんせい,first-year student
+5,1587410,一ヶ月,いっかげつ,one month
+5,1388780,千円,せんえん,1000 yen
+5,1161130,一円,いちえん,one yen
+5,2121800,一万,いちまん,"10,000"
+5,1335140,十万,じゅうまん,"100,000"
+5,1488500,百万,ひゃくまん,"1,000,000"
+5,1189240,何日,なんにち,what day
+5,1189250,何年,なんねん,how many years
+5,1189320,何分,なんぷん,what minute
+5,1188950,何時間,なんじかん,how many hours
+5,1424300,中国人,ちゅうごくじん,Chinese person
+5,1424290,中国語,ちゅうごくご,Chinese (language)
+5,1018890,アメリカ人,アメリカじん,American (person)
+5,1111590,フランス語,フランスご,French (language)
+5,1087980,ドイツ語,ドイツご,German (language)
+5,1072980,スペイン語,スペインご,Spanish (language)
+5,2853328,お名前,おなまえ,name
+5,1002470,お天気,おてんき,weather
+5,1163700,一人で,ひとりで,alone
+5,1609470,母さん,かあさん,mother
+5,1610490,父さん,とうさん,father
+5,1000440,あの人,あのひと,he
+5,1195960,過ぎ,すぎ,past
+5,2022640,番,ばん,number in a series
+5,2083570,中,じゅう,"during, all through"
+5,2137720,然う,そう,so
+4,1412910,大きさ,おおきさ,size
+4,1283200,高さ,たかさ,height
+4,1429760,長い間,ながいあいだ,long time
+4,1587590,今まで,いままで,until now
+4,2026850,今すぐ,いますぐ,at once
+4,2216900,この前,このまえ,the other day
+4,2849126,後から,あとから,after
+4,1269070,午前中,ごぜんちゅう,in the morning
+4,1423660,中学生,ちゅうがくせい,junior high school student
+4,1413070,大雨,おおあめ,heavy rain
+4,1468870,年上,としうえ,older
+4,1468230,年下,としした,younger
+4,1228040,休日,きゅうじつ,holiday
+4,1583190,半年,はんとし,half a year
+4,1583180,半日,はんにち,half day
+4,1165600,一年中,いちねんじゅう,all year round
+4,2840111,大人になる,おとなになる,to grow up
+4,2840112,大きくなる,おおきくなる,to grow up
+4,1688500,読みにくい,よみにくい,hard to read
+4,1606540,分かりにくい,わかりにくい,hard to understand
+4,2847599,人気のある,にんきのある,popular
+4,1004550,ことが出来る,ことができる,to be able (to)
+4,1358450,食後,しょくご,after a meal
+4,2842263,お時間,おじかん,(your) time
+4,2066670,何人か,なんにんか,some people
+4,1727720,一人っ子,ひとりっこ,(an) only child
+4,1610620,お気に入り,おきにいり,favorite
+4,1358400,食パン,しょくパン,(loaf of) bread
+4,1443350,電子メール,でんしメール,email
+4,1611010,何十,なんじゅう,(several) tens
+4,1189290,何百,なんびゃく,hundreds
+4,1189120,何千,なんぜん,many thousands
+4,1009660,に依る,による,according to
+4,1009780,に就いて,について,about
+4,1156990,易い,やすい,easy to
+4,1577985,居る,おる,to be (animate)
+4,1585410,儘,まま,as it is
+4,2220280,家,か,person who does something
+4,2854195,男たち,おとこたち,men
+4,1462470,二人とも,ふたりとも,both (people)
+4,2838845,アジア人,アジアじん,Asian (person)
+4,1429990,長時間,ちょうじかん,long time
+4,1592260,国々,くにぐに,countries
+4,1171140,右上,みぎうえ,upper right
+4,1171060,右下,みぎした,lower right
+4,1290920,左上,ひだりうえ,upper left
+4,1464760,日本中,にほんじゅう,throughout Japan
+4,2755690,その中,そのなか,wherein
+4,2137230,大っきい,おっきい,big
+4,1281780,行ったり来たり,いったりきたり,going to and fro
+4,1495580,ついて行く,ついていく,to accompany
+4,2826021,毎日のように,まいにちのように,almost every day
+4,2100330,百円ショップ,ひゃくえんショップ,hundred-yen store
+4,1468190,年をとる,としをとる,to grow old
+4,2386360,分間,ふんかん,minutes (period of)
+4,1160830,一つ一つ,ひとつひとつ,one-by-one
+2,2004390,下,もと,"under (guidance, supervision, rules, the law, etc.)"
+2,1270930,語り,かたり,talk
+2,1468540,年金,ねんきん,annuity
+2,1289000,今や,いまや,now (esp. in contrast to the past)
+2,1206990,学長,がくちょう,(university) president
+2,1203520,外見,がいけん,outward appearance
+2,1627340,本土,ほんど,mainland
+2,1515090,母子,ぼし,mother and child
+2,1466040,入金,にゅうきん,receipt of money
+2,1525770,万が一,まんがいち,(if) by some chance
+2,1289180,今時,いまどき,these days
+2,1658470,時として,ときとして,in some cases
+2,1521070,北上,ほくじょう,going north
+2,1203470,外気,がいき,open air
+2,1222410,気前,きまえ,generosity
+2,1592420,水母,クラゲ,jellyfish
+2,1345370,女中,じょちゅう,maidservant
+2,1255730,月食,げっしょく,lunar eclipse
+2,1464220,日食,にっしょく,solar eclipse
+2,1379200,生前,せいぜん,while alive
+2,1378950,生後,せいご,post-natal
+2,1412980,大まか,おおまか,"rough (estimate, outline, etc.)"
+2,1599450,長らく,ながらく,long
+2,1338330,出火,しゅっか,outbreak of fire
+2,1413170,大火,たいか,large fire
+2,1497660,父子,ふし,father and child
+2,1503530,分校,ぶんこう,branch school
+2,1611960,名月,めいげつ,harvest moon (trad. 15th day of the 8th lunar month)
+2,1658900,車中,しゃちゅう,"in a train (car, bus, etc.)"
+2,1616310,高らか,たからか,loud
+2,1846590,見入る,みいる,to gaze (at)
+2,1012280,見す見す,みすみす,before one's own eyes
+2,1259360,見下す,みくだす,to look down (on)
+2,1606700,分け前,わけまえ,share
+2,1653990,書き上げる,かきあげる,to finish writing
+2,1185050,下山,げざん,descending a mountain
+2,1215500,間食,かんしょく,eating between meals
+2,1445300,土間,どま,dirt floor
+2,1371600,水車,すいしゃ,water wheel
+2,1221810,気まま,きまま,willful
+2,1580990,先行き,さきゆき,the future
+2,1175820,円高,えんだか,appreciation of the yen
+2,1339840,出土,しゅつど,archeological excavation (archaeological)
+2,1338650,出金,しゅっきん,withdrawal (of money)
+2,1281880,行間,ぎょうかん,line-spacing in text
+2,1479560,半生,はんせい,half a lifetime
+2,1420180,男前,おとこまえ,handsome man
+2,1184830,下見,したみ,preliminary inspection
+2,1270920,語らう,かたらう,to talk
+2,1606520,分かち,わかち,distinction
+2,1604510,三十日,みそか,last day of the month
+2,1188680,何気なく,なにげなく,unintentionally
+2,1222020,気がかり,きがかり,worry
+2,2119310,本来なら,ほんらいなら,by all rights
+2,1584940,よそ行き,よそゆき,going out
+2,1611780,見どころ,みどころ,point worthy of note
+2,1599610,生々しい,なまなましい,"vivid (memory, description, etc.)"
+2,1595450,上々,じょうじょう,the very best
+2,1222530,気づかれ,きづかれ,mental fatigue
+2,1387230,先々,さきざき,distant future
+2,2841372,後々,のちのち,future
+2,1638750,人間ドック,にんげんドック,comprehensive medical check-up
+2,2140350,時は金なり,ときはかねなり,time is money
+2,1162960,一時金,いちじきん,single amount (of money)
+2,1468990,年男,としおとこ,man born in a year with the same Chinese zodiac sign as the current year
+2,1785260,大山,たいざん,great mountain
+2,1755570,山間,やまあい,(in) the mountains
+1,1475220,白書,はくしょ,white paper (government report)
+1,1269620,後見,こうけん,guardianship
+1,1415080,大名,だいみょう,daimyo (Japanese feudal lord)
+1,1271040,語気,ごき,tone
+1,1657310,国学,こくがく,study of classical Japanese literature and culture
+1,1822630,本山,ほんざん,head temple
+1,1307970,子女,しじょ,sons and daughters
+1,1340520,出来高,できだか,yield
+1,1592410,食らう,くらう,to eat
+1,1290950,左前,ひだりまえ,wearing a kimono with the right side over the left (normally used only for the dead)
+1,1387960,先人,せんじん,predecessor
+1,1203990,外電,がいでん,foreign telegram
+1,1502920,分かつ,わかつ,to divide
+1,1469240,年来,ねんらい,of long standing
+1,1387510,先見,せんけん,foresight
+1,1611710,水入らず,みずいらず,(being) among close family or friends only
+1,1609690,食い下がる,くいさがる,to hang on to
+1,1303000,山川,さんせん,mountains and rivers
+1,1368800,人中,ひとなか,society
+1,1260030,見聞,けんぶん,information
+1,1525960,万国,ばんこく,all countries
+1,1463030,二百十日,にひゃくとおか,210th day (from the first day of spring according to the lunar calendar)
+1,1463040,二百二十日,にひゃくはつか,220th day
+1,1582650,二七日,ふたなぬか,second week's memorial services
+1,1594370,七七日,しちしちにち,49th day after death
+1,1523260,本木,もとき,original stock
+1,1657410,国人,こくじん,indigenous person
+1,1424830,中前,ちゅうぜん,front of center field
+1,1352180,上がったり,あがったり,"doomed (business, trade, etc.)"
+1,1315880,時雨,しぐれ,rain shower in late autumn (fall) or early winter
+1,1611570,小火,ボヤ,small fire
+1,1283470,高見,こうけん,your views
+1,1438480,天下り,あまくだり,retiring high-ranking government officials taking a lucrative job in a private or semi-private corporation
+1,1445390,土人,どじん,native
+1,1352420,上せる,のぼせる,to raise
+1,1227470,休する,きゅうする,to come to an end
+1,1823410,聞き書き,ききがき,writing down what one hears
+1,1613480,右中間,うちゅうかん,between right and center fielders (centre)
+1,1578900,高名,こうめい,famous
+5,1612760,お医者さん,おいしゃさん,doctor
+5,2213230,お家,おうち,"your home, your family"
+5,2842661,お店,おみせ,"store, shop"
+5,2266380,フランス料理,フランスりょうり,"French food, French cooking"
+5,1164610,一台,いちだい,"one machine, one vehicle"
+5,1163270,一週間,いっしゅうかん,one week
+5,1198560,会社員,かいしゃいん,"company employee, office worker"
+5,1305950,使い方,つかいかた,"way of using (something), way to use"
+5,1249910,兄さん,にいさん,"older brother, elder brother"
+5,1446090,冬休み,ふゆやすみ,"winter vacation, winter holidays"
+5,2528530,夜ご飯,よるごはん,"dinner, evening meal"
+5,1307640,姉さん,ねえさん,"older sister, elder sister"
+5,1315700,持っていく,もっていく,"to take (something) along, to bring with one"
+5,1315710,持ってくる,もってくる,"to bring (something), to take along"
+5,2160680,方がいい,ほうがいい,had better ...
+5,1730140,日本料理,にほんりょうり,"Japanese cooking, Japanese cuisine"
+5,1400150,早く,はやく,"early, soon"
+5,1532270,明けましておめでとうございます,あけましておめでとうございます,Happy New Year
+5,1343910,書き方,かきかた,"way of writing, manner of writing"
+5,1522240,本屋,ほんや,"bookstore, bookshop"
+5,1311300,私たち,わたしたち,"we, us"
+5,1038660,空オケ,カラオケ,karaoke
+5,1463540,肉屋,にくや,"butcher's shop, butcher"
+5,1194560,花屋,はなや,"florist, flower shop"
+5,1456330,読み方,よみかた,"pronunciation, reading (e.g. of a kanji)"
+5,2108190,質問をする,しつもんをする,"to ask a question, to ask questions"
+5,1233100,魚屋,さかなや,"fish market, fish dealer"
+4,2085090,ああ言う,ああいう,"that sort of, like that"
+4,1586560,あなた方,あなたがた,you (plural)
+4,1000450,あの方,あのかた,"that gentleman, that lady"
+4,2069030,いつも通り,いつもどおり,"as always, as usual"
+4,1002260,お世話になる,おせわになる,"to receive favor, to receive assistance"
+4,2513640,お会計,おかいけい,"bill (at a restaurant), check"
+4,1002975,かも知れません,かもしれません,"may, might"
+4,1004320,こう言う,こういう,"such, this sort of"
+4,1394680,そう言う,そういう,"such, like that"
+4,2114420,できるだけ早く,できるだけはやく,as soon as possible
+4,1922760,と言う,という,"called, named"
+4,1008920,どう言う,どういう,"what kind of, what sort of"
+4,1908750,ほんの少し,ほんのすこし,just a little
+4,1629570,オレンジ色,オレンジいろ,"orange (colour, color)"
+4,1963310,クラシック音楽,クラシックおんがく,classical music
+4,1073380,スポーツ新聞,スポーツしんぶん,sports newspaper
+4,1657970,三度,さんど,"three times, thrice"
+4,1310500,上手く行く,うまくいく,"to go smoothly, to turn out well"
+4,1004540,事がある,ことがある,"(for something) to have occurred, to have done (something)"
+4,2585220,事がない,ことがない,"(something) has never occurred, to have never done (something)"
+4,2215340,事にする,ことにする,to decide to
+4,1004590,事になる,ことになる,"to have been decided (so) that, to have been arranged (so) that"
+4,1625070,二つ目,ふたつめ,second (in a series)
+4,1462730,二度,にど,"two times, twice"
+4,1305020,仕事中,しごとちゅう,"at work, in the midst of work"
+4,1305440,仕方ない,しかたない,there's no (other) way
+4,1189170,何度,なんど,how many times
+4,1189190,何度でも,なんどでも,any number of times
+4,2202770,何方か,どなたか,someone
+4,1009220,何方でも,どなたでも,anyone
+4,1009160,何方も,どちらも,both
+4,2275890,兄ちゃん,にいちゃん,(one's) older brother
+4,1465900,入学試験,にゅうがくしけん,entrance examination
+4,1512690,勉強中,べんきょうちゅう,"while studying, presently studying"
+4,1520970,北口,きたぐち,"north entrance, north exit"
+4,1520810,北海道,ほっかいどう,"Hokkaido (island, prefectural-level administrative unit)"
+4,1460280,南口,みなみぐち,"south entrance, south exit"
+4,1171120,右手,みぎて,right hand
+4,1171170,右足,みぎあし,right foot
+4,2848696,問題ない,もんだいない,"no problem, all right"
+4,1370440,図書室,としょしつ,"library (usu. single-room), small library"
+4,1592900,子犬,こいぬ,puppy
+4,1348880,少しずつ,すこしずつ,"little by little, bit by bit"
+4,1303090,山道,やまみち,"mountain road, mountain trail"
+4,1278150,工事中,こうじちゅう,under construction
+4,1290900,左手,ひだりて,left hand
+4,1290970,左足,ひだりあし,left foot
+4,1221260,帰り道,かえりみち,"the way back, the way home"
+4,1236120,強さ,つよさ,"strength, power"
+4,1641100,待たせる,またせる,to keep (a person) waiting
+4,1228570,急いで,いそいで,"hurriedly, in haste"
+4,1605240,持ち物,もちもの,"things one is carrying, things one has on one's person"
+4,1644930,料理人,りょうりにん,"cook, chef"
+4,1554320,料理屋,りょうりや,restaurant
+4,1361920,新車,しんしゃ,new car
+4,2027300,旅行会社,りょこうがいしゃ,"travel agent, travel agency"
+4,1553180,旅行者,りょこうしゃ,"traveller, traveler"
+4,1400200,早起き,はやおき,"getting up early, early rising"
+4,1426380,昼前,ひるまえ,"morning, forenoon"
+4,1541630,有名人,ゆうめいじん,"celebrity, famous person"
+4,1428390,朝食,ちょうしょく,breakfast
+4,1447790,東口,ひがしぐち,"east entrance, east exit"
+4,1222230,気持ちいい,きもちいい,"pleasant (of a sensation), comfortable"
+4,2869620,気持ちがいい,きもちがいい,"pleasant (of a sensation), comfortable"
+4,1982670,気持ち悪い,きもちわるい,"unpleasant, revolting"
+4,1371670,水色,みずいろ,"light blue, pale blue"
+4,1960280,水道水,すいどうすい,tap water
+4,1626020,白色,しろいろ,white
+4,1808020,目の前,めのまえ,"before one's eyes, in front of one"
+4,1258590,研究者,けんきゅうしゃ,researcher
+4,1322670,社員,しゃいん,company employee
+4,1463720,肉まん,にくまん,"manjū with a meat filling, steamed yeast bun with a meat filling"
+4,2830519,自分で,じぶんで,"by myself, in person"
+4,1609270,色んな,いろんな,"various, a variety of"
+4,1931280,花火大会,はなびたいかい,"fireworks display, display of fireworks"
+4,1380950,西口,にしぐち,"west entrance, west exit"
+4,1264330,言い方,いいかた,"way of saying (something), way of putting it"
+4,1562340,話し方,はなしかた,"way of talking, speaking style"
+4,1580940,赤色,あかいろ,"red, red color"
+4,1172940,運動会,うんどうかい,"athletic meet (esp. at a school), sports day"
+4,2872937,運転中,うんてんちゅう,"while driving, currently driving"
+4,1335760,重さ,おもさ,weight
+4,1381470,青空,あおぞら,blue sky
+4,1381590,青色,あおいろ,blue
+4,1649500,音楽家,おんがくか,musician
+4,2016170,飲み会,のみかい,"drinking party, get-together (usu. involving alcoholic drinks)"
+4,1175170,駅前,えきまえ,in front of a station
+4,1175150,駅員,えきいん,"(train) station attendant, station employee"
+4,1287790,黒色,くろいろ,"black (colour, color)"
+3,1612740,あの世,あのよ,"the other world, the next world"
+3,2101010,ある意味で,あるいみで,"in a sense, in some way"
+3,2101020,ある意味では,あるいみでは,"in a sense, in some way"
+3,1270540,お中元,おちゅうげん,"mid-year gift, summer gift"
+3,2100710,かも知れん,かもしれん,"may, might"
+3,2202790,こう言った,こういった,"this sort of, this type of"
+3,2008640,そう言った,そういった,"like that, this type"
+3,1612700,その物,そのもの,"the very thing, itself"
+3,2136300,と言うことは,ということは,"that is to say, so that means"
+3,1008510,と言うもの,というもの,"something like ..., something called ..."
+3,2441160,と言うより,というより,"rather than, more ... than ..."
+3,1008850,と言えば,といえば,speaking of ...
+3,2136190,と言っても,といっても,"although I say, although one might say"
+3,2136160,どちらかと言うと,どちらかというと,"if anything, if pushed I'd say"
+3,1009950,の度に,のたびに,on the occasion of
+3,1611330,ひき肉,ひきにく,"minced meat, ground meat"
+3,1486070,みじん切り,みじんぎり,finely chopped (cooking)
+3,2438910,ゆうちょ銀行,ゆうちょぎんこう,"JP Bank (former Postal Savings Bank, created when the Postal Services were privatized)"
+3,2238290,よくあるご質問,よくあるごしつもん,"frequently asked questions, FAQ"
+3,2138240,よくある質問,よくあるしつもん,"frequently asked questions, FAQ"
+3,1634260,オリーブ色,オリーブいろ,"olive (colour), olive brown"
+3,1613040,カリブ海,カリブかい,Caribbean Sea
+3,1042530,キリスト教,キリストきょう,Christianity
+3,2220910,サイン会,サインかい,"signing, autograph session"
+3,2144190,サービス業,サービスぎょう,"service industry, service sector"
+3,1074320,セーラー服,セーラーふく,"sailor suit, middy uniform"
+3,2112350,デパ地下,デパちか,basement of a department store (where foodstuffs are usually sold)
+3,1571780,バラ色,バラいろ,"rose-colour, rose-color"
+3,1613200,ユダヤ教,ユダヤきょう,Judaism
+3,1602030,一人旅,ひとりたび,"travelling alone, solitary journey"
+3,1162370,一口,ひとくち,"mouthful, morsel"
+3,1613360,一問,いちもん,one question
+3,1162900,一字,いちじ,"(one) letter, (one) character"
+3,1166550,一方通行,いっぽうつうこう,one-way traffic
+3,1166460,一歩,いっぽ,"(a) step, one step"
+3,1164760,一着,いっちゃく,"first place (in a race), first to arrive"
+3,1576130,一色,いっしょく,one color
+3,1164400,一足,いっそく,a pair (of shoes or socks)
+3,1164900,一通,いっつう,"one copy (of a document), one letter"
+3,1579640,七夕,たなばた,"Star Festival (held in July or August), Tanabata"
+3,1185250,下手くそ,へたくそ,"unskilled, clumsy"
+3,1493200,不人気,ふにんき,unpopular
+3,1492740,不十分,ふじゅうぶん,"insufficient, inadequate"
+3,1493830,不注意,ふちゅうい,"carelessness, inattention"
+3,1493180,不親切,ふしんせつ,"unkindness, unfriendliness"
+3,1888100,世界銀行,せかいぎんこう,World Bank
+3,1424170,中古車,ちゅうこしゃ,"used car, secondhand car"
+3,1324940,主,おも,"chief, main"
+3,1004600,事によって,ことによって,"via, through"
+3,2266130,事により,ことにより,"by (means of), by doing"
+3,1462080,二重,にじゅう,"double, two-fold"
+3,1367260,人見知り,ひとみしり,"shyness, fear of strangers"
+3,1304990,仕事場,しごとば,"place where one works, construction site"
+3,2133380,仕事始め,しごとはじめ,"resuming work after the New Year's vacation, first time that one works in the year"
+3,1412490,代理店,だいりてん,"agency, agent"
+3,1836050,休館,きゅうかん,"closure (of a library, museum, etc.)"
+3,1198770,会長,かいちょう,"president (of a society), chairman"
+3,1333990,住み心地,すみごこち,(level of) comfort (in the place one lives)
+3,1409620,体長,たいちょう,"length (of an animal), body length"
+3,2838528,何と言うか,なんというか,"how should I put it?, what shall I say?"
+3,1297300,作り出す,つくりだす,"to manufacture, to produce"
+3,1297480,作り話,つくりばなし,"fiction, made-up story"
+3,1936030,作業員,さぎょういん,"(blue-collar) worker, laborer"
+3,1305920,使い分け,つかいわけ,"proper use, using (different things) for different purposes"
+3,1306270,使用者,しようしゃ,"user, consumer"
+3,1465790,入会,にゅうかい,"admission (to a society, club, etc.), joining"
+3,1466210,入室,にゅうしつ,entering a room
+3,2822560,入店,にゅうてん,"entering a store, entering a restaurant"
+3,1466200,入試,にゅうし,entrance examination
+3,1944860,入館料,にゅうかんりょう,"admission fee (for a museum, etc.)"
+3,2842746,公開中,こうかいちゅう,"now available (e.g. for sale), now showing (e.g. film, exhibition)"
+3,1175620,円安,えんやす,"depreciation of the yen, weak yen"
+3,1321920,写真家,しゃしんか,photographer
+3,1658770,写真集,しゃしんしゅう,"photo book (esp. one featuring photos of female celebrities, models), photobook"
+3,1698120,冬場,ふゆば,"wintertime, winter season"
+3,1446140,冬物,ふゆもの,"winter clothing, winter wear"
+3,1504200,分別,ぶんべつ,"separation (e.g. of rubbish when recycling), classification"
+3,1383810,切りがない,きりがない,"endless, boundless"
+3,1583920,別人,べつじん,"different person, another person"
+3,1510210,別問題,べつもんだい,"different thing, another question"
+3,1509860,別室,べっしつ,"separate room, another room"
+3,1393160,前週,ぜんしゅう,"last week, the week before"
+3,1554870,力いっぱい,ちからいっぱい,"with all one's strength, with might and main"
+3,1555020,力持ち,ちからもち,"muscleman, strong man"
+3,2012540,動き出す,うごきだす,"to start to move, to get going"
+3,1451290,動画,どうが,"video (esp. digital), video clip"
+3,1584210,北風,きたかぜ,"north wind, northerly wind"
+3,1595380,十代,じゅうだい,"the teens (10-19), teenage"
+3,1888690,千九百年代,せんきゅうひゃくねんだい,the 1900s
+3,1275780,口コミ,くちコミ,word of mouth
+3,1578510,古本,ふるほん,secondhand book
+3,1266170,古本屋,ふるほんや,"secondhand bookshop, secondhand bookstore"
+3,1265850,古着,ふるぎ,"old clothes, secondhand clothing"
+3,1451760,同じく,おなじく,"in the same way, like"
+3,1599295,同名,どうめい,same name
+3,1453220,同年,どうねん,"that year, same year"
+3,1453210,同日,どうじつ,the same day
+3,1452520,同時代,どうじだい,"same age, same period"
+3,1490640,品切れ,しなぎれ,"out of stock, sold out"
+3,1286220,国歌,こっか,national anthem
+3,1286920,国道,こくどう,"national road, national highway"
+3,1445430,土足,どそく,"shod feet, wearing shoes"
+3,1421180,地上,ちじょう,"above ground, on the ground"
+3,1420890,地下室,ちかしつ,"cellar, basement"
+3,1420910,地下道,ちかどう,subterranean tunnel
+3,1763210,地中海,ちちゅうかい,Mediterranean Sea
+3,1854880,売り,うり,"sale, selling"
+3,1473930,売り物,うりもの,"article for sale, goods for sale"
+3,1610990,夏バテ,なつばて,"suffering from summer heat, summer heat fatigue"
+3,1191510,夏場,なつば,"summertime, summer season"
+3,1191490,夏時間,なつじかん,"daylight saving time, daylight savings time"
+3,1191610,夏物,なつもの,"summer clothing, summer wear"
+3,2834885,夕,ゆう,evening
+3,1953410,多め,おおめ,"somewhat larger (amount), quite a lot"
+3,1536670,夜空,よぞら,night sky
+3,2077500,大学院生,だいがくいんせい,"graduate student, postgraduate student"
+3,1413160,大家族,だいかぞく,large family
+3,1413420,大急ぎ,おおいそぎ,"great hurry, great haste"
+3,1414950,大文字,おおもじ,"uppercase letter, capital letter"
+3,1413200,大海,たいかい,"ocean, large sea"
+3,1414310,大西洋,たいせいよう,Atlantic Ocean
+3,1439170,天使,てんし,angel
+3,1345000,女医,じょい,female doctor
+3,1592980,子牛,こうし,calf
+3,1206910,学生時代,がくせいじだい,student days
+3,1153880,安上がり,やすあがり,"cheap, economical"
+3,1154220,安売り,やすうり,"bargain sale, selling cheaply"
+3,1154250,安物,やすもの,"cheap article, poor-quality article"
+3,2851937,家づくり,いえづくり,"house building, building a house"
+3,1348750,小文字,こもじ,lowercase letter
+3,1348730,小物,こもの,"accessories, small articles"
+3,1182720,屋台,やたい,"cart (esp. a food cart), stall"
+3,1302940,山小屋,やまごや,"mountain hut (esp. one that offers lodging to climbers and hikers), mountain cottage"
+3,1302770,山火事,やまかじ,"forest fire, wildfire"
+3,1469220,年明け,としあけ,"beginning of the year, early in the New Year"
+3,1440710,店主,てんしゅ,"shopkeeper, storekeeper"
+3,2656450,店名,てんめい,"store name, shop name"
+3,1007270,度に,たびに,"each time, every time"
+3,1236530,強風,きょうふう,"strong wind, high wind"
+3,2002190,待たす,またす,to keep (a person) waiting
+3,1640770,待ち,まち,"waiting, waiting time"
+3,1360830,心地よい,ここちよい,"comfortable, pleasant"
+3,1361010,心理学,しんりがく,psychology
+3,1589320,思い,おもい,thought
+3,1309180,思いやり,おもいやり,"consideration, thoughtfulness"
+3,1609450,思い切って,おもいきって,"resolutely, boldly"
+3,1309470,思われる,おもわれる,"to seem, to appear"
+3,1228630,急ぎ,いそぎ,"haste, hurry"
+3,1228990,急用,きゅうよう,urgent business
+3,1228950,急病,きゅうびょう,sudden illness
+3,1151280,悪さ,わるさ,"badness, mean mischief"
+3,2133860,意味不明,いみふめい,"of uncertain meaning, ambiguous"
+3,1598320,手すり,てすり,"handrail, railing"
+3,1327220,手に入る,てにはいる,"to obtain, to come into possession of"
+3,1327230,手に入れる,てにいれる,"to obtain, to get"
+3,1598360,手作り,てづくり,"handmade, handcrafted"
+3,1327830,手書き,てがき,handwriting
+3,1328440,手話,しゅわ,sign language
+3,1328080,手足,てあし,"hands and feet, limbs"
+3,1605230,持ち主,もちぬし,"owner, proprietor"
+3,1658400,持ち家,もちいえ,one's (own) house
+3,1770030,持ち帰り,もちかえり,"takeout (food), take-out"
+3,1658430,持ち帰る,もちかえる,"to take home, to carry home"
+3,1236920,教え子,おしえご,"one's student (esp. a former one), one's pupil"
+3,1505530,文中,ぶんちゅう,"in the sentence, in the text"
+3,1505420,文字通り,もじどおり,"literally, to the letter"
+3,1720370,新品,しんぴん,"brand-new article, new item"
+3,1362310,新発売,しんはつばい,"new release, putting (a new product) on sale"
+3,1362390,新聞紙,しんぶんし,"newsprint, newspaper used for wrapping, packing, etc."
+3,1361810,新語,しんご,"new word, neologism"
+3,1553210,旅人,たびびと,"traveller, traveler"
+3,1553220,旅先,たびさき,"destination, place one stays during a trip"
+3,1464470,日本海,にほんかい,Sea of Japan
+3,1464460,日本画,にほんが,"Japanese-style painting, picture in Japanese style"
+3,2132420,日本社会,にほんしゃかい,Japanese society
+3,1400330,早朝,そうちょう,early morning
+3,1341040,春夏秋冬,しゅんかしゅうとう,"spring, summer, autumn (fall) and winter, the four seasons"
+3,1316000,時間切れ,じかんぎれ,"being out of time, passing the deadline"
+3,1540990,有りそう,ありそう,"probable, likely"
+3,1428550,朝夕,あさゆう,morning and evening
+3,1428500,朝日,あさひ,morning sun
+3,1581780,朝飯,あさめし,breakfast
+3,1522630,本社,ほんしゃ,"head office, main office"
+3,1548170,来店,らいてん,"coming to a store (restaurant, bar, shop, etc.)"
+3,1279490,校歌,こうか,"school song, college song"
+3,1515210,母方,ははかた,mother's side of family
+3,1515020,母音,ぼいん,vowel
+3,1371820,水族館,すいぞくかん,"aquarium (building), oceanarium"
+3,1545970,洋室,ようしつ,Western-style room
+3,1545990,洋書,ようしょ,Western book
+3,1545900,洋楽,ようがく,"Western music, European music"
+3,1545880,洋画,ようが,Western painting
+3,1545910,洋間,ようま,Western-style room
+3,1546000,洋食,ようしょく,"Western food, Western dish"
+3,1201490,海水,かいすい,"seawater, saltwater"
+3,1497700,父方,ちちかた,father's side of family
+3,1502800,物理学,ぶつりがく,physics
+3,1455150,特大,とくだい,"extra-large, king-size"
+3,1379450,生物学,せいぶつがく,biology
+3,1611620,町中,まちなか,downtown
+3,1428790,町長,ちょうちょう,town mayor
+3,1197630,画用紙,がようし,drawing paper
+3,1490310,病室,びょうしつ,"sickroom, hospital room"
+3,1475330,白鳥,はくちょう,swan (Cygnus spp.)
+3,1475160,白黒,しろくろ,"black and white, monochrome"
+3,1711040,百八十度,ひゃくはちじゅうど,180 degrees
+3,1604980,目茶目茶,めちゃめちゃ,"disorderly, messy"
+3,1364210,真冬,まふゆ,"midwinter, dead of winter"
+3,1363480,真夏,まなつ,"middle of summer, height of summer"
+3,1364380,真夜中,まよなか,"dead of night, midnight"
+3,1363980,真新しい,まあたらしい,brand new
+3,2398050,知らないうちに,しらないうちに,"before one knows it, before one realises"
+3,1258540,研究員,けんきゅういん,"researcher, lab worker"
+3,1322770,社会人,しゃかいじん,"working adult, full-fledged member of society"
+3,1658870,社会問題,しゃかいもんだい,social problem
+3,1322730,社会学,しゃかいがく,sociology
+3,1322950,社名,しゃめい,"company name, name of a company"
+3,1658300,私服,しふく,"ordinary clothes (i.e. non-uniform), plain clothes"
+3,1332720,秋風,あきかぜ,"autumn breeze, fall breeze"
+3,1245340,空き地,あきち,"vacant land, unoccupied ground"
+3,1675850,空き家,あきや,"vacant house, unoccupied house"
+3,1245620,空手,からて,karate
+3,1551490,立ち話,たちばなし,"talking while standing, standing around talking"
+3,1551450,立ち読み,たちよみ,"reading while standing (in a bookstore, etc.), browsing (i.e. reading an item but not buying it)"
+3,1332940,終着駅,しゅうちゃくえき,terminal station
+3,1332960,終電,しゅうでん,last train (of the day)
+3,1281010,考えてみれば,かんがえてみれば,"if you think about it, come to think of it"
+3,2871229,自動車メーカー,じどうしゃメーカー,"automobile manufacturer, car maker"
+3,2258710,色々あって,いろいろあって,"what with this and that, for a number of reasons"
+3,1174450,英国,えいこく,"United Kingdom, Britain"
+3,1174630,英文学,えいぶんがく,English(-language) literature
+3,1422770,茶道,さどう,"tea ceremony, Way of Tea"
+3,1578820,行き止まり,いきどまり,"dead end, blind alley"
+3,1282190,行方不明,ゆくえふめい,"missing (of a person), lost"
+3,1381120,西洋人,せいようじん,"Western person, Westerner"
+3,1381060,西風,にしかぜ,west wind
+3,1260010,見物人,けんぶつにん,"spectator, sightseer"
+3,1312500,試着,しちゃく,trying on clothes
+3,1312490,試食,ししょく,"sampling food, tasting"
+3,1656630,試験場,しけんじょう,"examination hall, examination room"
+3,1606070,読み物,よみもの,"reading matter, reading material"
+3,1636070,買い,かい,"buying, shopping"
+3,1411130,貸し出す,かしだす,"to lend, to loan"
+3,1402420,走り,はしり,running
+3,1402480,走り出す,はしりだす,"to begin to run, to start running"
+3,1223650,起き上がる,おきあがる,"to rise, to get up"
+3,1404770,足音,あしおと,(sound of) footsteps
+3,1323210,車道,しゃどう,"roadway, road"
+3,1242510,近年,きんねん,recent years
+3,1597380,近道,ちかみち,"shorter way, shortcut"
+3,1402630,送り,おくり,"seeing off, sending off"
+3,1402690,送り先,おくりさき,"destination, recipient"
+3,1402860,送別会,そうべつかい,farewell party
+3,1432870,通じて,つうじて,"through, via"
+3,1433610,通話,つうわ,"telephone call, speaking over the telephone"
+3,1659230,週明け,しゅうあけ,"beginning of next week (usu. Monday), early next week"
+3,1172980,運動不足,うんどうぶそく,"lack of physical exercise, insufficient exercise"
+3,1957020,野山,のやま,"hills and fields, hill and dale"
+3,1537570,野鳥,やちょう,wild bird
+3,1578120,金色,きんいろ,"gold (colour, color)"
+3,1243550,銀紙,ぎんがみ,"aluminum foil, aluminium foil"
+3,1243560,銀色,ぎんいろ,"silver (color, colour)"
+3,1429980,長持ち,ながもち,"long-lasting, long-wearing"
+3,1202870,開店,かいてん,opening a new shop
+3,2151770,開発者,かいはつしゃ,developer
+3,1202580,開館,かいかん,"opening (for that day's business; of a library, museum, cinema, etc.)"
+3,1937890,集中力,しゅうちゅうりょく,"(powers of) concentration, ability to concentrate"
+3,1183990,音読,おんどく,reading aloud
+3,1500010,風通し,かぜとおし,ventilation
+3,1839570,食べ歩き,たべあるき,"trying the food at various restaurants, eating tour"
+3,1600420,飲み水,のみみず,"drinking water, potable water"
+3,1170000,飲料水,いんりょうすい,drinking water
+3,1169950,飲食店,いんしょくてん,restaurant
+3,1175190,駅長,えきちょう,station master
+3,1283930,高品質,こうひんしつ,high quality
+3,1287460,黒っぽい,くろっぽい,"dark, blackish"
+3,1287830,黒人,こくじん,black person
+2,1167720,いち早く,いちはやく,"promptly, quickly"
+2,2613080,いっその事,いっそのこと,"rather, sooner"
+2,1568440,うつ病,うつびょう,depression
+2,1621110,お待ちかね,おまちかね,"long-awaited, long-waited-for"
+2,2859247,お試しあれ,おためしあれ,give it a try!
+2,2133810,かと言って,かといって,"having said that, on the other hand"
+2,1006960,そよ風,そよかぜ,"gentle breeze, soft wind"
+2,2128060,とは言うものの,とはいうものの,"having said that, be that as it may"
+2,2136710,と言うことはない,ということはない,"it is not possible (to, that), there is no such thing as"
+2,1612960,やり切れない,やりきれない,"unable to finish (on time, etc.)"
+2,1636520,カスピ海,カスピかい,Caspian Sea
+2,1613030,カトリック教会,カトリックきょうかい,Catholic Church
+2,1613130,ドル買い,ドルかい,dollar purchase
+2,2101560,ブチ切れ,ぶちぎれ,"blowing one's top, losing it"
+2,1163850,一人歩き,ひとりあるき,"taking on a life of its own (of a rumour, etc.)"
+2,1163840,一人物,いちじんぶつ,"person to be reckoned with, person of importance"
+2,1164590,一代,いちだい,"generation, lifetime"
+2,1166130,一品,いっぴん,"item, article"
+2,1576310,一夜,いちや,"one night, all night"
+2,1161000,一安心,ひとあんしん,"feeling of relief (for the time being), peace of mind (for now)"
+2,1163110,一室,いっしつ,one room
+2,1163590,一心に,いっしんに,"wholeheartedly, single-mindedly"
+2,1164440,一族,いちぞく,"family, relatives"
+2,1165730,一発,いっぱつ,"one shot, one charge"
+2,1166950,一目,ひとめ,"glance, look"
+2,1164410,一足,ひとあし,a step
+2,1657960,三代,さんだい,"three generations, three periods"
+2,1657940,三者,さんしゃ,"three persons, three parties"
+2,1353810,上体,じょうたい,upper body
+2,1580465,上方,じょうほう,"upper part, upper region"
+2,1352650,上映,じょうえい,"screening (a movie), showing"
+2,1186380,下方,かほう,"lower region, lower part"
+2,1185540,下水道,げすいどう,"sewer, sewer system"
+2,1495130,不問,ふもん,"not asking (about), letting go unquestioned"
+2,1611400,不意に,ふいに,"suddenly, abruptly"
+2,1492640,不時着,ふじちゃく,"emergency landing, forced landing"
+2,1491830,不気味,ぶきみ,"weird, eerie"
+2,1324980,主として,しゅとして,"mainly, chiefly"
+2,1326430,主力,しゅりょく,"main force, main strength"
+2,1313590,事による,ことによる,depending on the circumstances
+2,1462550,二世,にせい,"nisei, second-generation Japanese (or Korean, etc.)"
+2,1367880,人事,ひとごと,"other people's affairs, someone else's problem"
+2,1369510,人力車,じんりきしゃ,"rickshaw, jinrikisha"
+2,1366570,人員,じんいん,"number of persons, personnel"
+2,1580680,人心,じんしん,"human nature, human heart"
+2,1289060,今夏,こんか,"this summer, next summer"
+2,1289250,今春,こんしゅん,"this spring, spring this year"
+2,1289210,今秋,こんしゅう,"this autumn, this fall"
+2,1305300,仕入れ,しいれ,"buying (of stock, materials, etc.), purchasing"
+2,1305170,仕切り,しきり,"partition, division"
+2,1304870,仕業,しわざ,"deed (esp. negative), act"
+2,1305220,仕送り,しおくり,"allowance, remittance"
+2,1606090,代々,だいだい,"for generations, from generation to generation"
+2,1412470,代理人,だいりにん,"proxy, agent"
+2,2842624,代目,だいめ,"nth generation, nth (person to occupy a position, e.g. president)"
+2,1227800,休止,きゅうし,"pause, suspension"
+2,1198490,会計年度,かいけいねんど,fiscal year
+2,1198670,会食,かいしょく,"eating together, dining together"
+2,1333930,住まう,すまう,"to live, to reside"
+2,1334110,住人,じゅうにん,"dweller, inhabitant"
+2,1409520,体質,たいしつ,"constitution (physical), physical make-up"
+2,2831249,何とも言えない,なんともいえない,"indescribable, inexpressible"
+2,1188740,何事,なにごと,"what, what sort of thing"
+2,1188980,何者,なにもの,"who, what kind of person"
+2,1297320,作り上げる,つくりあげる,"to build up, to complete"
+2,1297890,作動,さどう,"operation, functioning"
+2,1306320,使用料,しようりょう,"use fee, rent"
+2,1306000,使者,ししゃ,"messenger, envoy"
+2,1579690,借家,しゃくや,"rented house, house for rent"
+2,1388600,先方,せんぽう,"other party, other side"
+2,2845662,先立って,さきだって,"prior to, before"
+2,1766420,先送り,さきおくり,"putting off (doing), postponement"
+2,1273330,公会堂,こうかいどう,"town hall, public hall"
+2,2404300,出店,しゅってん,"opening a new store, opening a new branch"
+2,1659360,出走,しゅっそう,entry in a race
+2,1339580,出足,であし,turnout (of people)
+2,1502980,分かれ目,わかれめ,"fork, junction"
+2,1383780,切らす,きらす,"to run out of, to be short of"
+2,1591750,切り上げ,きりあげ,"end, conclusion"
+2,1384090,切り口,きりくち,"cut end, section"
+2,1591890,切れ味,きれあじ,"sharpness, cutting ability"
+2,1583930,別名,べつめい,"another name, different name"
+2,1509620,別館,べっかん,"annex (to a building), annexe"
+2,1393130,前借り,まえがり,getting an advance (on one's salary)
+2,1394100,前夜,ぜんや,"last night, the previous night"
+2,1393850,前年度,ぜんねんど,preceding fiscal year
+2,1393990,前文,ぜんぶん,"the above sentence, the foregoing remark"
+2,1394010,前方,ぜんぽう,"ahead, forward"
+2,1555010,力試し,ちからだめし,"test of one's strength, test of one's ability"
+2,1512660,勉学,べんがく,"study, pursuit of knowledge"
+2,1521310,北方,ほっぽう,"the north, northward"
+2,1520800,北海,ほっかい,northern sea
+2,1160030,医大,いだい,"medical university, medical college"
+2,1334630,十字,じゅうじ,"cross, cross shape"
+2,1610310,千切れる,ちぎれる,"to be torn off, to come off"
+2,1460580,南方,なんぽう,"the south, southward"
+2,1460020,南海,なんかい,southern sea
+2,1592190,口々,くちぐち,"every person, every mouth"
+2,1592200,口々に,くちぐちに,"each and every person (saying), one and all"
+2,1276990,口ごもる,くちごもる,"to hesitate to say, to mumble"
+2,1276500,口先,くちさき,"lip service, mere words"
+2,1276300,口出し,くちだし,"meddling (in), butting in"
+2,1276180,口止め,くちどめ,"forbidding mentioning (something to others), imposing silence (on)"
+2,1276700,口答え,くちごたえ,"retort, back talk"
+2,1276080,口語,こうご,"spoken language, colloquial speech"
+2,1276570,口走る,くちばしる,"to blurt out, to let slip"
+2,1578490,古文,こぶん,"ancient writing (Edo-period or older), classical literature"
+2,1578500,古文書,こもんじょ,"historical document, archives"
+2,1265540,古書,こしょ,"old book, rare book"
+2,1659930,古紙,こし,"used paper, paper for recycling"
+2,1265360,古語,こご,"archaic word, obsolete word"
+2,1266070,古風,こふう,"old-fashioned, archaic"
+2,1412710,台地,だいち,"plateau, tableland"
+2,1412630,台車,だいしゃ,"platform truck, hand truck"
+2,1452700,同上,どうじょう,"same as above, ditto"
+2,1452360,同国,どうこく,"same country, same province"
+2,1452540,同室,どうしつ,same room
+2,1453160,同店,どうてん,"the same store, the same shop"
+2,1452240,同月,どうげつ,the same month
+2,1452320,同校,どうこう,the same school
+2,1453110,同町,どうちょう,"the same town, that town"
+2,1452340,同行,どうこう,"accompanying (someone), going with"
+2,1451930,同音,どうおん,"homophony, same pronunciation"
+2,1531390,名画,めいが,"famous picture, masterpiece (painting)"
+2,1584580,味気ない,あじけない,"wearisome, insipid"
+2,1490690,品名,ひんめい,"product name, name of an article"
+2,1490700,品目,ひんもく,"item, commodity"
+2,1307370,四方,しほう,"the four cardinal directions, north, east, south and west"
+2,1609780,国力,こくりょく,national power
+2,1657300,国家試験,こっかしけん,"state examination, national examination"
+2,1657470,国文学,こくぶんがく,Japanese literature
+2,1763200,地中,ちちゅう,"in the ground, in the earth"
+2,1421400,地道,じみち,"steady, honest"
+2,1453640,堂,どう,"temple, shrine"
+2,1773970,場外,じょうがい,"outside the hall (or stadium, market, etc.), off the grounds"
+2,1588540,売り手,うりて,"seller, vendor"
+2,1753030,売上金,うりあげきん,"proceeds (from a sale), takings"
+2,1661980,売上高,うりあげだか,"sales, amount sold"
+2,1601240,売春,ばいしゅん,prostitution
+2,1613960,外洋,がいよう,"open sea, ocean"
+2,1204170,外野,がいや,outfield
+2,1407900,多大,ただい,"great (quantity, amount, etc.), huge"
+2,1787860,多発,たはつ,"repeated occurrence, frequently occurring"
+2,1407770,多重,たじゅう,"multiple, multiplex"
+2,1536510,夜学,やがく,"night school, evening school"
+2,1413830,大作,たいさく,"large-scale work, voluminous work"
+2,1643480,大口,おおぐち,"big mouth, mouth opened wide"
+2,1414520,大地,だいち,"earth, ground"
+2,1414010,大手,おおて,"major company, big company"
+2,1414250,大正,たいしょう,"Taishō era (1912.7.30-1926.12.25), Taisho era"
+2,2853544,大注目,だいちゅうもく,(paying) a great deal of attention (to)
+2,1628130,大洋,たいよう,ocean
+2,1414910,大物,おおもの,"important person, influential figure"
+2,1660970,大病,たいびょう,"serious illness, dangerous disease"
+2,1440260,天文,てんもん,astronomy
+2,1440300,天文台,てんもんだい,astronomical observatory
+2,1307600,始動,しどう,"starting (a machine, engine, etc.)"
+2,1307560,始業,しぎょう,"start of work, commencement"
+2,1307820,子会社,こがいしゃ,subsidiary (company)
+2,1206700,学業,がくぎょう,"studies, schoolwork"
+2,1206560,学院,がくいん,"institute, academy"
+2,1153690,安らか,やすらか,"peaceful, tranquil"
+2,1153700,安らぎ,やすらぎ,"peace (of mind), tranquility"
+2,1613230,安らぐ,やすらぐ,to feel at ease
+2,1153770,安楽死,あんらくし,euthanasia
+2,1608060,室町,むろまち,Muromachi period (1336-1573)
+2,1320340,室長,しつちょう,"section chief, laboratory manager"
+2,1192160,家族計画,かぞくけいかく,family planning
+2,1610670,小売り店,こうりてん,"retail store, retail shop"
+2,1348050,小言,こごと,"scolding, telling-off"
+2,2165320,少,しょう,"small, little"
+2,1595600,少なからず,すくなからず,"considerably, not a little"
+2,1303030,山地,さんち,"mountainous region, mountainous district"
+2,1658020,山手,やまて,place near the mountains
+2,1631260,工作員,こうさくいん,"spy, agent provocateur"
+2,1468730,年始,ねんし,"beginning of the year, new year"
+2,1278430,広がり,ひろがり,"spread, span"
+2,1905020,広まり,ひろまり,spread
+2,1278600,広大,こうだい,"vast, extensive"
+2,1278620,広東,カントン,"Guangdong (China), Kwangtung"
+2,1440720,店先,みせさき,"storefront, shopfront"
+2,1611740,店開き,みせびらき,starting a business
+2,1257380,建国,けんこく,founding of a nation
+2,1236140,強み,つよみ,"forte, strong point"
+2,1236280,強国,きょうこく,"strong nation, powerful country"
+2,1236490,強度,きょうど,"strength, intensity"
+2,1506210,強者,きょうしゃ,"strong person, the strong"
+2,1269810,後世,こうせい,"posterity, future generations"
+2,1270100,後方,こうほう,"rear, back"
+2,1609980,心中,しんちゅう,"one's heart, the mind"
+2,1309250,思いとどまる,おもいとどまる,"to give up (an idea or plan), to abandon"
+2,1851450,思いやる,おもいやる,"to sympathize with, to sympathise with"
+2,1309320,思い切る,おもいきる,"to give up (all thoughts of), to abandon"
+2,1658170,思い起こす,おもいおこす,"to recall, to remember"
+2,1228730,急死,きゅうし,sudden death
+2,1151800,悪事,あくじ,"evil deed, wrongdoing"
+2,1152020,悪人,あくにん,"bad person, villain"
+2,1151940,悪女,あくじょ,wicked woman
+2,1151390,悪意,あくい,"ill will, spite"
+2,1151560,悪気,わるぎ,"ill will, malice"
+2,1152570,悪用,あくよう,"abuse, misuse"
+2,1156480,意気地,いくじ,"self-respect, self-confidence"
+2,1327460,手ごわい,てごわい,"difficult, tough"
+2,1328240,手動,しゅどう,manual (operation)
+2,1327590,手口,てぐち,"modus operandi, criminal technique"
+2,1327700,手始め,てはじめ,"outset, start"
+2,1327730,手持ち,てもち,"in hand, on hand"
+2,1328060,手早い,てばやい,"nimble, quick"
+2,1315540,持ちこたえる,もちこたえる,"to hold out (e.g. against an attack), to hang on"
+2,1658450,持ち出し,もちだし,"taking something out, carrying out"
+2,1315600,持ち出す,もちだす,"to take out, to carry out"
+2,2871349,持て,モテ,"being popular (esp. with the opposite sex), being well-liked"
+2,1315830,持病,じびょう,"chronic disease, chronic illness"
+2,1505220,文学者,ぶんがくしゃ,"scholar of literature, literary person"
+2,1505550,文通,ぶんつう,"correspondence, exchange of letters"
+2,1646990,新世界,しんせかい,"New World (esp. the Americas, but also Australasia)"
+2,1361850,新作,しんさく,"new work, new production"
+2,1362240,新入,しんにゅう,"newly arrived, newly joined"
+2,1637290,新春,しんしゅん,New Year
+2,1362170,新着,しんちゃく,"newly arrived, newly received"
+2,1553270,旅立つ,たびだつ,"to begin a trip, to depart"
+2,1730210,日の目,ひのめ,sunlight
+2,1464640,日本紙,にほんし,"Japanese paper, washi"
+2,1596420,早々,そうそう,"as soon as ..., just after ..."
+2,1400170,早まる,はやまる,"to be brought forward (e.g. by three hours), to be moved up"
+2,1610090,早春,そうしゅん,early spring
+2,1611840,明年,みょうねん,next year
+2,1532540,明朝,みょうちょう,tomorrow morning
+2,1607990,映し出す,うつしだす,"to project, to show (on a screen)"
+2,1341110,春先,はるさき,beginning of spring
+2,1341160,春分,しゅんぶん,"vernal equinox, spring equinox"
+2,1341090,春秋,しゅんじゅう,"spring and autumn, spring and fall"
+2,1426270,昼下がり,ひるさがり,early afternoon
+2,1426430,昼夜,ちゅうや,day and night
+2,1634950,時事,じじ,"events of the day, current affairs"
+2,1344100,書体,しょたい,typeface
+2,1255870,月夜,つきよ,moonlit night
+2,1745660,有りがち,ありがち,"common, frequent"
+2,1957050,有りとあらゆる,ありとあらゆる,"every conceivable, every single"
+2,1662480,有力者,ゆうりょくしゃ,"influential person, man of importance"
+2,1541650,有用,ゆうよう,"useful, helpful"
+2,1501010,服用,ふくよう,"taking medicine, dosing"
+2,1641940,木工,もっこう,"woodworking, woodwork"
+2,1523070,本堂,ほんどう,"main hall (of a Buddhist temple), main temple"
+2,1522260,本家,ほんけ,"head house, main family"
+2,1523020,本店,ほんてん,"head office, main office"
+2,1522740,本心,ほんしん,"true feelings, real intention"
+2,1522970,本題,ほんだい,"main topic, main subject"
+2,1585040,来春,らいしゅん,next spring
+2,1448120,東方,とうほう,eastern direction
+2,1447590,東海,とうかい,"Tōkai region (of Honshu; incl. Aichi, Shizuoka, Mie and southern Gifu prefectures)"
+2,1239380,業界,ぎょうかい,"business world, business circles"
+2,1207300,楽屋,がくや,"dressing room, green room"
+2,1193300,歌集,かしゅう,"collection of waka poems, anthology"
+2,1612460,止めどなく,とめどなく,"endlessly, ceaselessly"
+2,1376630,正す,ただす,"to correct, to rectify"
+2,1514370,歩行,ほこう,"walking, walk"
+2,1310900,死人,しにん,"corpse, dead person"
+2,1310800,死去,しきょ,"death, decease"
+2,1310830,死後,しご,after death
+2,1310870,死者,ししゃ,"dead person, (the) deceased"
+2,1310840,死語,しご,"dead language, extinct language"
+2,1222690,気力,きりょく,"willpower, energy"
+2,1372260,水力,すいりょく,"hydraulic power, water power"
+2,1371580,水死,すいし,death by drowning
+2,1371400,水牛,すいぎゅう,"water buffalo (Bubalus bubalis), domestic Asian water buffalo"
+2,1737870,水質,すいしつ,water quality
+2,1371430,水銀,すいぎん,mercury (Hg)
+2,1580800,水鳥,みずとり,"waterfowl, water bird"
+2,1201460,海上,かいじょう,"(on the) sea, surface of the sea"
+2,1201640,海中,かいちゅう,in the sea
+2,1213220,漢文,かんぶん,"Chinese classical writing, Chinese classics"
+2,1614200,漢方,かんぽう,"kampō, traditional (herbal) medicine based on ancient Chinese medicine"
+2,1194300,火力,かりょく,"heating power, thermal power"
+2,1497630,父兄,ふけい,"guardians, parents"
+2,1502720,物品,ぶっぴん,"goods, articles"
+2,1549980,理事,りじ,"director, trustee"
+2,1549920,理学,りがく,"(physical) science, natural science"
+2,1549960,理工,りこう,science and engineering
+2,1378470,生い立ち,おいたち,"growth, development"
+2,1661960,生みの親,うみのおや,biological parent
+2,1379250,生体,せいたい,"organism, living body"
+2,1645670,生理学,せいりがく,physiology
+2,1546350,用水,ようすい,"irrigation water, water for fire"
+2,1428760,町外れ,まちはずれ,"outskirts (of a town), edge (of a town)"
+2,1490410,病名,びょうめい,name of a disease
+2,1490300,病死,びょうし,"death from disease, death from illness"
+2,1710910,病理,びょうり,pathology
+2,1477130,発する,はっする,"to let out, to utter"
+2,1477700,発着,はっちゃく,arrival and departure
+2,1477670,発送,はっそう,"sending, forwarding"
+2,1841240,白地,しろじ,white background
+2,1475200,白紙,はくし,"white paper, flyleaf"
+2,1535250,目を通す,めをとおす,"to scan, to look over"
+2,1535530,目先,めさき,"before one's eyes, under one's nose"
+2,1535540,目前,もくぜん,"before one's very eyes, under one's nose"
+2,2144420,目黒,めぐろ,Meguro City (special ward of Tokyo)
+2,1853530,真の,しんの,"true, real"
+2,1622410,着地,ちゃくち,landing (on the ground)
+2,1423270,着用,ちゃくよう,"wearing (e.g. a uniform, seat belt, helmet), having on"
+2,2793090,知っての通り,しってのとおり,"as you know, as we know"
+2,1609970,知らず知らず,しらずしらず,"unconsciously, without knowing it"
+2,1420690,知名,ちめい,well-known
+2,1716310,研究家,けんきゅうか,"researcher, student (of)"
+2,1658780,社会運動,しゃかいうんどう,social movement
+2,1322830,社外,しゃがい,outside the company
+2,1658290,私大,しだい,private university
+2,1332730,秋分,しゅうぶん,"autumnal equinox, autumn equinox"
+2,1332690,秋口,あきぐち,"beginning of autumn, beginning of fall"
+2,2833871,空地,くうち,"vacant land, unoccupied ground"
+2,1245950,空白,くうはく,blank space (in a document)
+2,1245610,空車,くうしゃ,"empty conveyance, empty taxi"
+2,1837600,立ち上がり,たちあがり,"start, beginning"
+2,1551380,立ち上げる,たちあげる,"to start (something), to start up"
+2,1891460,立ち入り,たちいり,"entering, going into"
+2,1837740,立地,りっち,"choosing a site (e.g. for industry), deciding on a location"
+2,1647480,立方メートル,りっぽうメートル,cubic meter
+2,1551680,立春,りっしゅん,"first day of spring (according to the traditional lunisolar calendar, approx. February 4)"
+2,1505810,聞き手,ききて,"hearer, listener"
+2,1463630,肉食,にくしょく,"meat eating, eating of meat"
+2,1318250,自体,じたい,itself
+2,1317760,自作,じさく,"one's own work, making by oneself"
+2,1318910,自力,じりき,"one's own strength, one's own efforts"
+2,1317710,自国,じこく,one's own country
+2,1658570,自室,じしつ,one's own room
+2,1658520,自家用,じかよう,for private or home use
+2,1318530,自白,じはく,"confession, admission"
+2,2011430,色とりどり,いろとりどり,"multicolored, multicoloured"
+2,1357670,色気,いろけ,"colouring, coloring"
+2,1613580,英明,えいめい,"intelligent, wise"
+2,1422700,茶室,ちゃしつ,"tearoom, tea house"
+2,1422620,茶屋,ちゃや,"teahouse, (Edo period) rest stop"
+2,1281910,行使,こうし,"use, exercise (of one's right, authority, power, etc.)"
+2,1631380,行楽地,こうらくち,"tourist resort, holiday resort"
+2,1580920,西方,せいほう,western direction
+2,1611730,見ず知らず,みずしらず,"strange, unfamiliar"
+2,1630820,見せ場,みせば,"highlight (scene), high point"
+2,1630850,見切り発車,みきりはっしゃ,"starting a train (or bus, etc.) before all the passengers are on board"
+2,1259860,見知らぬ,みしらぬ,"strange, unfamiliar"
+2,1604640,見習い,みならい,"apprenticeship, probation"
+2,1609880,親しみ,したしみ,"intimacy, affection"
+2,1365310,親バカ,おやばか,"over-fond parent, doting parent"
+2,1643780,親会社,おやがいしゃ,parent company
+2,1365340,親分,おやぶん,"boss, leader"
+2,1365360,親方,おやかた,"master, boss"
+2,1365270,親族,しんぞく,"relative, relation"
+2,2214880,言いようがない,いいようがない,"indescribable, having no way to express"
+2,1264250,言い分,いいぶん,"one's say, one's point"
+2,1264100,言い切る,いいきる,"to declare, to assert"
+2,1264350,言うまでもない,いうまでもない,"goes without saying, needless to say"
+2,1252080,計り知れない,はかりしれない,"unfathomable, inestimable"
+2,1312430,試作,しさく,"trial manufacture, experiment"
+2,1312480,試写,ししゃ,"preview, private showing"
+2,1312570,試料,しりょう,"sample, specimen"
+2,1312400,試行,しこう,"making an attempt, trial run"
+2,1312300,試運転,しうんてん,"trial run, test run"
+2,1270950,語り口,かたりくち,"way of reciting, way of telling a story"
+2,1270970,語り手,かたりて,"narrator, storyteller"
+2,1752840,買い入れ,かいいれ,"buying, purchasing"
+2,1473710,買い入れる,かいいれる,"to purchase, to buy in"
+2,1473670,買い出し,かいだし,"going out to shop, going shopping"
+2,1589700,買い手,かいて,buyer
+2,1590230,貸し切り,かしきり,"reserving (for exclusive use), (full) booking"
+2,1949630,貸出用,かしだしよう,circulation or lending (e.g. library books)
+2,1320670,質屋,しちや,pawnshop
+2,1383580,赤飯,せきはん,red rice (beans and mochi) for auspicious occasions
+2,1402490,走り書き,はしりがき,"scribbling, scrawl"
+2,1402610,走者,そうしゃ,runner
+2,1223950,起立,きりつ,standing up
+2,1586370,足がかり,あしがかり,"foothold, footing"
+2,1404860,足場,あしば,"scaffold, scaffolding"
+2,1404880,足早,あしばや,"fast (walking), quick"
+2,1323200,車体,しゃたい,"body (of car), frame"
+2,1441330,転売,てんばい,resale
+2,1441250,転送,てんそう,"transfer (of a call, patient, etc.), forwarding (a letter, email, etc.)"
+2,1597370,近づき,ちかづき,"acquaintance, making someone's acquaintance"
+2,1242490,近日,きんじつ,"soon, in a few days"
+2,1242200,近海,きんかい,"coastal waters, adjacent seas"
+2,1953370,送り出し,おくりだし,pushing (propelling) (one's opponent) out of the ring from behind
+2,1636730,通い,かよい,"coming and going, going back and forth (between)"
+2,1896920,通し,とおし,"continuing from beginning to end, continuous run"
+2,1854760,通じ,つうじ,"(bowel) movement, evacuation"
+2,1984000,通年,つうねん,"all year, year round"
+2,1433040,通院,つういん,"going to the hospital regularly for treatment, attending hospital as an outpatient"
+2,1609930,週休,しゅうきゅう,weekly holiday
+2,1625860,運び,はこび,"progress, pace"
+2,1172730,運休,うんきゅう,"suspension (of a transportation service), cancellation"
+2,1172750,運行,うんこう,"operation (of a bus or train service), service"
+2,1454110,道のり,みちのり,"distance, journey"
+2,1454260,道理,どうり,"reason, logic"
+2,1952390,重し,おもし,stone weight (as used on pickle-tub covers)
+2,1589410,重み,おもみ,weight
+2,1336180,重工業,じゅうこうぎょう,heavy industry
+2,1659330,重度,じゅうど,"severe (illness, disability, etc.), serious"
+2,1336360,重心,じゅうしん,centre of gravity (center)
+2,1336690,重病,じゅうびょう,serious illness
+2,1711820,野中,のなか,in the middle of a field
+2,1537350,野犬,やけん,"stray dog, ownerless dog"
+2,1989500,開き,ひらき,"opening, gap"
+2,1613930,開国,かいこく,founding a country
+2,1202790,開場,かいじょう,opening (the doors of a venue)
+2,1202670,開校,かいこう,opening a school
+2,1202600,開業,かいぎょう,"opening a business, opening a practice"
+2,1202610,開業医,かいぎょうい,"private clinician, physician in private practice"
+2,2396020,開発元,かいはつもと,"developer (of software, video games, etc.)"
+2,1202550,開花,かいか,"flowering, blooming"
+2,1215480,間借り,まがり,renting a room
+2,1215400,間近,まぢか,"near, close (to)"
+2,1170210,院長,いんちょう,"director (of a hospital, institution, academy, etc.), superintendent"
+2,1333530,集い,つどい,"meeting, get-together (e.g. among friends)"
+2,1333540,集う,つどう,"to meet, to assemble"
+2,1443670,電動,でんどう,"electrically powered, electric"
+2,1381420,青ざめる,あおざめる,"to become pale, to turn pale"
+2,1183860,音質,おんしつ,"tone quality, sound quality"
+2,1500080,風力,ふうりょく,wind power
+2,1624810,風味,ふうみ,"taste, flavor"
+2,1499740,風雨,ふうう,wind and rain
+2,1358210,食い止める,くいとめる,"to check, to hold back"
+2,1358650,食用,しょくよう,"for use as food, edible"
+2,1358580,食肉,しょくにく,meat (for consumption)
+2,1358570,食道,しょくどう,"esophagus, oesophagus"
+2,1169990,飲料,いんりょう,"beverage, drink"
+2,1169940,飲食,いんしょく,"food and drink, eating and drinking"
+2,1216240,館長,かんちょう,"superintendent, director"
+2,1283740,高台,たかだい,"high ground, elevation"
+2,1283790,高地,こうち,"high ground, plateau"
+2,1283290,高音,こうおん,"high-pitched tone, soprano"
+2,1233190,魚肉,ぎょにく,fish meat
+2,1287690,黒子,ほくろ,"mole, lentigo"
+2,1287570,黒海,こっかい,Black Sea
+1,1576180,一世,いっせい,"generation, lifetime"
+1,1162210,一元,いちげん,"single element, unitary"
+1,1165350,一堂,いちどう,"one building (hall, temple, shrine, room)"
+1,1163130,一手,いって,"one move (in go, shogi, etc.)"
+1,1166340,一文,いちもん,"tiny amount of money, a penny"
+1,1163620,一新,いっしん,"complete change, reform"
+1,1166220,一風,いっぷう,"oddity, eccentricity"
+1,1526080,万事,ばんじ,"all, everything"
+1,1579440,三方,さんぼう,three sides
+1,1353990,上田,じょうでん,"high rice field, very fertile rice field"
+1,1580350,上院,じょういん,"upper house, upper legislative chamber"
+1,1185190,下手,したて,"humble position, inferior"
+1,1184620,下界,げかい,"the earth below, the ground below"
+1,1186470,下野,げや,resigning from (public) office
+1,1184510,下院,かいん,"lower house, lower legislative chamber"
+1,1492500,不作,ふさく,"poor crop, bad harvest"
+1,1494210,不動,ふどう,"immovable, motionless"
+1,1494940,不本意,ふほんい,"reluctant, unwilling"
+1,1495180,不用意,ふようい,unprepared
+1,1494580,不発,ふはつ,misfire
+1,1374340,世話人,せわにん,"sponsor, manager"
+1,1888360,世銀,せぎん,World Bank
+1,1423910,中京,ちゅうきょう,Nagoya (city)
+1,1424110,中元,ちゅうげん,"15th day of the 7th lunar month, (last day of) Bon lantern festival"
+1,1425140,中道,ちゅうどう,"middle of the road, centrism"
+1,1324970,主たる,しゅたる,"main, principal"
+1,1325340,主計,しゅけい,"paymaster, accountant"
+1,1243730,九重,ここのえ,ninefold
+1,1313880,事後,じご,"after, post"
+1,1463170,二本立て,にほんだて,double feature (movie)
+1,1461840,二死,にし,"two out, two down (and one to go)"
+1,1461360,二院,にいん,the two houses of legislature
+1,1268500,五体,ごたい,the whole body
+1,1233320,京,きょう,imperial capital (esp. Kyoto)
+1,1367900,人事院,じんじいん,National Personnel Authority
+1,1580740,人文,じんぶん,"humanity, civilization"
+1,1368890,人道,じんどう,humanity
+1,1305090,仕出し,しだし,"food delivery service, catering"
+1,1305070,仕手,して,"doer, performer"
+1,1305550,仕立て,したて,"tailoring, sewing"
+1,1411990,代人,だいにん,"substitute, deputy"
+1,1411850,代行,だいこう,"acting as agent, acting on (someone's) behalf"
+1,1227830,休場,きゅうじょう,"(temporary) closure (of a theater, entertainment venue, etc.)"
+1,1198810,会堂,かいどう,"church, chapel"
+1,1198680,会心,かいしん,"congeniality, satisfaction"
+1,1297930,作風,さくふう,"style (of a work, author, artist, etc.), characteristics"
+1,1323860,借り入れ,かりいれ,borrowing (money)
+1,1324030,借入金,かりいれきん,"loan, loan payable"
+1,1324010,借地,しゃくち,leased land
+1,1260700,元より,もとより,"from the beginning, from the first"
+1,1261070,元本,がんぽん,"principal, capital"
+1,1578370,元金,がんきん,principal
+1,1853300,先住,せんじゅう,"original inhabitant, aboriginal"
+1,1387350,先安,さきやす,lower future quotations
+1,1387830,先手,せんて,"moving first, person with the first move"
+1,1388430,先発,せんぱつ,"starting in advance, starting first"
+1,1476870,八千代,やちよ,"very long period, forever"
+1,1477020,八方,はっぽう,"all sides, the four cardinal directions and the four ordinal directions"
+1,1680790,八重,やえ,"eightfold, octuple"
+1,1274100,公人,こうじん,public character
+1,1273730,公使,こうし,"envoy, diplomat below the rank of ambassador (e.g. deputy chief of mission, charge d'affaires)"
+1,1273760,公子,こうし,young nobleman
+1,1273180,公安,こうあん,"public peace, public safety"
+1,1274620,公文,こうぶん,"official document, archives"
+1,1274630,公文書,こうぶんしょ,"official document, archives"
+1,1274850,公明,こうめい,"fairness, openness"
+1,1274900,公有,こうゆう,public ownership
+1,1273350,公海,こうかい,"high seas, international waters"
+1,1273860,公社,こうしゃ,public corporation
+1,1273770,公私,こうし,"public and private matters, official and personal affairs"
+1,1273640,公言,こうげん,"declaration, profession"
+1,1273630,公金,こうきん,public funds
+1,1273430,公館,こうかん,official residence
+1,1175790,円建て,えんだて,"yen basis (for trade, exchange, etc.)"
+1,1340320,出方,でかた,"attitude, approach"
+1,1502930,分からず屋,わからずや,"obstinate person, blockhead"
+1,1504190,分別,ふんべつ,"discretion, prudence"
+1,1503680,分室,ぶんしつ,"detached office, annex"
+1,1504400,分立,ぶんりつ,"segregation, separation"
+1,1721470,切り下げ,きりさげ,"devaluation (e.g. of currency), markdown"
+1,1509530,別院,べついん,branch temple
+1,1554850,力む,りきむ,"to strain (oneself), to bear down"
+1,1554980,力作,りきさく,"painstaking piece of work, work of great effort"
+1,1554910,力学,りきがく,"mechanics, dynamics"
+1,1451160,動,どう,motion
+1,1451220,動じる,どうじる,"to be perturbed, to be agitated"
+1,1159710,医,い,"medicine, the healing art"
+1,1160040,医長,いちょう,"medical director, chief physician"
+1,1581030,千代,ちよ,"thousand years, thousand generations"
+1,1388920,千秋楽,せんしゅうらく,"final day of a performance, closing date"
+1,1389070,千鳥,ちどり,plover
+1,1792280,南北問題,なんぼくもんだい,North-South problem
+1,1231700,去来,きょらい,"coming and going, recurring (esp. thoughts)"
+1,1276420,口ぶり,くちぶり,way of speaking
+1,1276370,口上,こうじょう,"speech, address"
+1,1275860,口火,くちび,"fuse, pilot light"
+1,1265380,古今,ここん,"ancient and modern times, all ages"
+1,1266190,古来,こらい,"from ancient times, from old times"
+1,1171230,右方,うほう,right side
+1,1582350,同人,どうじん,same person
+1,1453100,同地,どうち,"the same place, that place"
+1,1453530,同夜,どうや,"the same night, that night"
+1,1452160,同業,どうぎょう,"same trade, same business"
+1,1453310,同病,どうびょう,the same sickness
+1,1531590,名手,めいしゅ,"master, expert"
+1,1531850,名目,めいもく,"name, title"
+1,1639000,国体,こくたい,national polity
+1,1445320,土建屋,どけんや,general (civil engineering and construction) contractor
+1,1635130,地力,じりき,"one's own potential, real ability"
+1,1577430,外界,がいかい,"outside world, physical world"
+1,1204180,外野手,がいやしゅ,outfielder
+1,1407450,多,た,multi-
+1,2851756,多し,おおし,"numerous, frequent"
+1,1408130,多用,たよう,"busyness, a lot of things to do"
+1,1414990,大別,たいべつ,"general classification, broad categorization"
+1,1643440,大台,おおだい,"(major) mark, level"
+1,1785600,大同,だいどう,"general resemblance, being largely the same"
+1,1862050,大店,おおだな,large store
+1,1786510,大時代,おおじだい,"old-fashioned, antiquated"
+1,1413980,大社,たいしゃ,"grand shrine, famous shrine"
+1,1786800,大道,だいどう,"main street, avenue"
+1,1786530,大野,おおの,large field
+1,1440480,天理,てんり,"natural laws, rule of heaven"
+1,1308000,子弟,してい,"children, sons"
+1,1315150,字画,じかく,"strokes in a Chinese character, stroke count of a Chinese character"
+1,1206620,学界,がっかい,"academic world, academia"
+1,1206670,学究,がっきゅう,"scholar, student"
+1,1153860,安住,あんじゅう,"living in peace, living a quiet life"
+1,1192090,家人,かじん,"occupant of a house, family member"
+1,1191940,家元,いえもと,"head of a school (of music, dance), head family of a school"
+1,1191840,家業,かぎょう,"family business, family trade"
+1,1639840,小口,こぐち,"cut end, edge (of a page, etc.)"
+1,1348710,小品,しょうひん,"short piece (of music, writing), small work (painting, sculpture, etc.)"
+1,1743470,小手先,こてさき,"tip of the hand, (use of) one's hands"
+1,1658030,山野,さんや,"hills and fields, countryside"
+1,1668830,帰休,ききゅう,"leave, furlough"
+1,1468280,年会,ねんかい,"conference, annual convention"
+1,1257550,建立,こんりゅう,"(act of) building (temple, monument, etc.), erection"
+1,1436250,弟妹,ていまい,younger brother and sister
+1,1436220,弟子入り,でしいり,"becoming a pupil (of), becoming an apprentice"
+1,1612630,強ち,あながち,"(not) necessarily, (not) entirely"
+1,1236450,強大,きょうだい,"powerful, strong"
+1,1410490,待ちかねる,まちかねる,to wait impatiently for
+1,1269730,後手,ごて,"losing initiative, being forestalled"
+1,1270020,後発,こうはつ,"starting late, late departure"
+1,1360570,心外,しんがい,"regrettable, vexing"
+1,1360800,心待ち,こころまち,"anticipation, expectation"
+1,1793720,心意気,こころいき,"spirit, determination"
+1,1309290,思い上がる,おもいあがる,to be conceited
+1,1658180,思い思い,おもいおもい,"just as (each) one likes, as (each) one pleases"
+1,1614720,急ピッチ,きゅうピッチ,quick pace
+1,1151820,悪質,あくしつ,"malicious, vicious"
+1,1156430,意気,いき,"spirit, heart"
+1,1659070,手中,しゅちゅう,"in one's hands, in one's control"
+1,1328410,手立て,てだて,"means, method"
+1,1315650,持ち前,もちまえ,"natural, inborn"
+1,1658460,持ち味,もちあじ,"inherent flavor, inherent flavour"
+1,1237200,教書,きょうしょ,"message (delivered by the US president or a state governor), address"
+1,1622170,文教,ぶんきょう,"education, culture"
+1,1505240,文楽,ぶんらく,"bunraku, Japanese puppet theatre (theater)"
+1,1362130,新体,しんたい,new style
+1,1361930,新手,あらて,"fresh troops, fresh players"
+1,1362010,新生,しんせい,"rebirth, new birth"
+1,1720250,新田,しんでん,"new rice field, newly developed rice field"
+1,1362350,新風,しんぷう,new style
+1,1956580,早,はや,"already, now"
+1,2659710,早々,はやばや,"early, quickly"
+1,1532430,明言,めいげん,"declaration, statement"
+1,1654030,書家,しょか,"calligrapher, individual with good penmanship"
+1,1343960,書院,しょいん,"drawing room, study"
+1,1745430,有事,ゆうじ,emergency
+1,1541410,有人,ゆうじん,"manned, occupied"
+1,1534670,木場,きば,lumberyard
+1,1522990,本朝,ほんちょう,"this land, our country"
+1,1522410,本業,ほんぎょう,"principal occupation, core business"
+1,1522580,本紙,ほんし,"main section (of a newspaper), central column"
+1,1279560,校正,こうせい,proofreading
+1,1207450,楽天家,らくてんか,"optimist, easy-going person"
+1,1193340,歌人,かじん,poet (of tanka poems)
+1,1376930,正教,せいきょう,"orthodoxy, (Greek) orthodox church"
+1,1580890,正道,せいどう,"path of righteousness, path of duty"
+1,1658250,死に体,しにたい,"losing posture, falling position from which it is impossible to recover"
+1,1515160,母体,ぼたい,mother's body (esp. when pregnant or after giving birth)
+1,1222360,気心,きごころ,"temper, disposition"
+1,1736740,水口,みずぐち,spout
+1,1426640,注入,ちゅうにゅう,"pouring, injection"
+1,1662220,洋上,ようじょう,"on the sea, on the ocean"
+1,1613910,海道,かいどう,sea route
+1,1724250,火口,ひぐち,"burner, nozzle"
+1,1614770,牛歩,ぎゅうほ,"snail's pace, slow progress"
+1,1722520,物別れ,ものわかれ,failure to reach agreement
+1,1502610,物心,ものごころ,"awareness of things around one, ability to understand what is going on around oneself"
+1,1642060,物言い,ものいい,manner of speaking
+1,1454940,特使,とくし,special envoy
+1,1454950,特質,とくしつ,"characteristic, feature"
+1,1957060,理,り,"reason, principle"
+1,1378830,生家,せいか,house where one was born
+1,1546370,用地,ようち,site
+1,1428770,町人,ちょうにん,"chōnin (Edo-period social class of town-dwelling commoners, esp. landowning merchants), townspeople"
+1,1197060,画する,かくする,to draw (a line)
+1,1589990,画一,かくいつ,"uniformity, standardization"
+1,1477780,発動,はつどう,putting into operation
+1,1477710,発注,はっちゅう,"ordering (materials), placing an order"
+1,1477180,発火,はっか,"ignition, combustion"
+1,1611560,発起人,ほっきにん,"originator, promoter"
+1,1535610,目白,めじろ,white-eye family of birds (Zosteropidae)
+1,1363170,真,しん,"truth, reality"
+1,1363390,真意,しんい,"real intention, true motive"
+1,1423220,着服,ちゃくふく,"embezzlement, misappropriation"
+1,1658810,社会事業,しゃかいじぎょう,"social work, social project"
+1,1646400,社屋,しゃおく,company office building
+1,1579530,私事,しじ,"personal affairs, private matter"
+1,1646540,私学,しがく,"private (non-governmental) school (college, university)"
+1,1658310,私文書,しぶんしょ,private document
+1,1311180,私見,しけん,personal opinion
+1,1646550,私語,しご,"whispering, private talk"
+1,1230050,究明,きゅうめい,"investigation (esp. in academic and scientific contexts), finding out the facts"
+1,1245700,空前,くうぜん,"unprecedented, record-breaking"
+1,1246020,空母,くうぼ,aircraft carrier
+1,1245920,空転,くうてん,"racing (of an engine), idling"
+1,1551240,立ち,たち,"departure, setting off"
+1,1837710,立会い,たちあい,"presence (e.g. of an observer), observation"
+1,1838060,立国,りっこく,founding of a nation
+1,1658320,紙上,しじょう,"on paper, in the newspapers"
+1,1318080,自前,じまえ,paying one's own expenses
+1,1609920,自問,じもん,asking oneself
+1,1317420,自家,じか,one's own house
+1,1318690,自明,じめい,"self-evident, obvious"
+1,1318550,自発,じはつ,spontaneity
+1,1357760,色紙,しきし,"square fancy cardboard, used for autographs, poetry, etc."
+1,1194830,花道,はなみち,elevated walkway through the audience to the stage
+1,1194800,花鳥,かちょう,flowers and birds
+1,1174390,英気,えいき,"great wisdom, excellent disposition"
+1,1588680,英知,えいち,"wisdom, intelligence"
+1,1281870,行楽,こうらく,"outing, excursion"
+1,1259810,見切り,みきり,"abandonment, giving up"
+1,1365300,親日,しんにち,pro-Japanese
+1,1720870,親書,しんしょ,"official letter (from the Emperor, Prime Minister, etc.), personal message"
+1,1956230,言,げん,"word, remark"
+1,1610590,言いなり,いいなり,"doing as one is told, yes-man"
+1,1264520,言動,げんどう,"speech and conduct, words and actions"
+1,1264530,言明,げんめい,"declaration, statement"
+1,1264490,言質,げんち,"commitment, pledge"
+1,1252200,計上,けいじょう,"including (a cost) in a total calculation, appropriating (a sum of money)"
+1,1752850,買い上げ,かいあげ,"buying, purchasing"
+1,1411190,貸借,たいしゃく,"loan, debit and credit"
+1,1636490,貸金,かしきん,"loan, advance"
+1,1795480,起き上がりこぼし,おきあがりこぼし,"tumbler, self-righting doll"
+1,1223760,起工,きこう,setting to work
+1,1223940,起用,きよう,"appointment (to a position, job, etc.), being used for a role"
+1,1404820,足止め,あしどめ,"preventing (someone) from leaving, confinement"
+1,1441200,転出,てんしゅつ,"moving out (to), moving to a different place"
+1,1441240,転生,てんせい,"reincarnation, rebirth"
+1,1441360,転用,てんよう,"diversion, putting something to another use"
+1,1242390,近世,きんせい,"recent past, recent times"
+1,1630310,近作,きんさく,"recent work, latest work"
+1,1242360,近親,きんしん,near relative
+1,1402830,送電,そうでん,"transmission of electricity, electricity supply"
+1,1433550,通夜,つや,"all-night vigil over a body, wake"
+1,1659300,重き,おもき,"importance, emphasis"
+1,1335930,重る,おもる,to get heavy
+1,1711840,野手,やしゅ,fielder
+1,1630360,金品,きんぴん,money and goods
+1,1797650,長屋,ながや,"tenement house, row house"
+1,1430000,長者,ちょうじゃ,millionaire
+1,1202460,開ける,ひらける,"to open out (of a view, scenery, etc.), to spread out"
+1,1202640,開口,かいこう,"opening, aperture (e.g. camera)"
+1,1215430,間口,まぐち,"frontage, width (of a building, plot of land, etc.)"
+1,1333570,集る,たかる,"to gather, to crowd round"
+1,1443640,電通大,でんつうだい,University of Electro-Communications
+1,1750060,青写真,あおじゃしん,"blueprint, cyanotype"
+1,1750010,青木,あおき,"Japanese laurel (Aucuba japonica), spotted laurel"
+1,1381690,青田買い,あおたがい,"speculatively buying a rice harvest, while the fields are still green"
+1,1734830,題字,だいじ,title lettering
+1,1609520,風上,かざかみ,"windward, upwind"
+1,1499760,風下,かざしも,"leeward, lee"
+1,1288170,黒木,くろき,unbarked lumber
+1,1579030,黒白,くろしろ,"black and white, right and wrong"
