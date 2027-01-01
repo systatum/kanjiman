@@ -37,11 +37,6 @@ import { isWrittenWithKanji } from "./spelling"
 
 const GLOSSES_IN_SUMMARY = 2
 
-interface KanaEntry {
-  readingId: number
-  text: string
-}
-
 function getTexts(rows: { text: string }[]): string[] {
   return rows.map(({ text }) => text)
 }
@@ -54,8 +49,8 @@ function removeSameSounds(texts: string[]): string[] {
 
 class WordsRepo {
   /**
-   * Lists the words of a level with all their common readings. The most common one in
-   * this level comes first and gives the meaning.
+   * Lists the words of a level with their readings in it. The most common one comes first
+   * and gives the meaning. So 一 is いち in N5 and ひと in N2.
    */
   async findByLevel(level: Level): Promise<WordSummary[]> {
     const rows = await db
@@ -90,15 +85,7 @@ class WordsRepo {
       const summary = summaries.get(row.id)
       if (!summary) {
         const kana = kanaByWord.get(row.id) ?? []
-        const isFirst = (entry: KanaEntry) => entry.readingId === row.readingId
-        const sorted = [
-          ...kana.filter(isFirst),
-          ...kana.filter((entry) => !isFirst(entry)),
-        ]
-        summaries.set(row.id, {
-          ...row,
-          kana: removeSameSounds(getTexts(sorted)),
-        })
+        summaries.set(row.id, { ...row, kana: removeSameSounds(kana) })
       } else if (summary.readingId === row.readingId) {
         summary.gloss += `, ${row.gloss}`
       }
@@ -187,37 +174,22 @@ class WordsRepo {
     )
   }
 
-  /** Finds the kana of all common readings of the words in a level. */
-  private async findKanaByWord(
-    level: Level,
-  ): Promise<Map<number, KanaEntry[]>> {
-    const wordsInLevel = db
-      .select({ id: wordReadings.wordId })
+  /** Finds the kana of the readings in a level. The keys are the IDs of the words. */
+  private async findKanaByWord(level: Level): Promise<Map<number, string[]>> {
+    const rows = await db
+      .select({ wordId: wordReadings.wordId, text: readingKana.text })
       .from(readingLevels)
       .innerJoin(wordReadings, eq(wordReadings.id, readingLevels.readingId))
-      .where(eq(readingLevels.level, level))
-    const rows = await db
-      .select({
-        wordId: wordReadings.wordId,
-        readingId: wordReadings.id,
-        text: readingKana.text,
-      })
-      .from(wordReadings)
       .innerJoin(readingKana, eq(readingKana.readingId, wordReadings.id))
-      .where(
-        and(
-          inArray(wordReadings.wordId, wordsInLevel),
-          eq(wordReadings.isCore, true),
-        ),
-      )
+      .where(eq(readingLevels.level, level))
       .orderBy(wordReadings.position, readingKana.position)
-    const kanaByWord = new Map<number, KanaEntry[]>()
-    for (const { wordId, ...entry } of rows) {
-      const entries = kanaByWord.get(wordId)
-      if (entries) {
-        entries.push(entry)
+    const kanaByWord = new Map<number, string[]>()
+    for (const { wordId, text } of rows) {
+      const texts = kanaByWord.get(wordId)
+      if (texts) {
+        texts.push(text)
       } else {
-        kanaByWord.set(wordId, [entry])
+        kanaByWord.set(wordId, [text])
       }
     }
     return kanaByWord
@@ -339,6 +311,7 @@ class WordsRepo {
       level: {
         jlpt: findLevelName(reading.levels, LevelSystem.JLPT),
       },
+      levels: reading.levels.map(({ level }) => level),
       kana: getTexts(reading.kana),
       spellings: getTexts(reading.spellings),
       isUsuallyKana: reading.isUsuallyKana,

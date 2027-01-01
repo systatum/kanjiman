@@ -325,24 +325,37 @@ describe("prepareDictionary", () => {
   })
 
   it("gives each reading of a word its own JLPT level", async () => {
-    expect(await findReadings(Level.JLPT_N3)).toEqual(["いちば", "にじゅう"])
-    expect(await findReadings(Level.JLPT_N1)).toContain("しじょう")
+    const readings = await app.repo.words.findReadings([
+      createId("reading いちば"),
+      createId("reading しじょう"),
+    ])
+
+    expect(readings.map(({ level }) => level.jlpt)).toEqual(["N3", "N1"])
   })
 
-  it("lists all common readings of a word, the one of the level first", async () => {
-    const findKana = async (level: Level) => {
+  it("lists a word in each level with its readings of that level", async () => {
+    const findListed = async (level: Level) => {
       const words = await app.repo.words.findByLevel(level)
       return words.find(({ text }) => text === "市場")
     }
 
-    expect(await findKana(Level.JLPT_N3)).toMatchObject({
-      kana: ["いちば", "しじょう"],
+    expect(await findListed(Level.JLPT_N3)).toMatchObject({
+      kana: ["いちば"],
       gloss: "market, marketplace",
     })
-    expect(await findKana(Level.JLPT_N1)).toMatchObject({
-      kana: ["しじょう", "いちば"],
+    expect(await findListed(Level.JLPT_N1)).toMatchObject({
+      kana: ["しじょう"],
       gloss: "exchange",
     })
+    expect(await findListed(Level.SCHOOL_2)).toMatchObject({
+      kana: ["いちば", "しじょう"],
+    })
+  })
+
+  it("tells all levels of a reading", async () => {
+    const { readings } = await findWord("市場")
+
+    expect(readings[1].levels.sort()).toEqual([Level.JLPT_N1, Level.SCHOOL_2])
   })
 
   it("lists a reading in both scripts only once", async () => {

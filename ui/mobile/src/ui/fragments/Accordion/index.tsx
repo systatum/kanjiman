@@ -23,6 +23,8 @@ interface Props {
   title: string
   /** Hints at the content, such as the first meanings. */
   summary: string
+  /** Names the level of the content, such as N5. */
+  level?: string
   isOpen: boolean
   onToggle: () => void
   children: React.ReactNode
@@ -33,9 +35,10 @@ interface Props {
  * of the header fade. Jumps to the end if the phone is set to reduce motion.
  */
 function Accordion(props: Props): React.JSX.Element {
-  const { title, summary, isOpen, onToggle, children } = props
+  const { title, summary, level, isOpen, onToggle, children } = props
   const { theme } = useUnistyles()
   const { onPrimary, primary, primaryPale, text } = theme.colors
+  const label = [title, level, summary].filter(Boolean).join(", ")
   // Keeps the content while it slides away.
   const [isMounted, setIsMounted] = useState(isOpen)
   const openness = useSharedValue(isOpen ? 1 : 0)
@@ -106,7 +109,7 @@ function Accordion(props: Props): React.JSX.Element {
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: isOpen }}
-        accessibilityLabel={`${title}, ${summary}`}
+        accessibilityLabel={label}
         onPress={onToggle}
       >
         <Animated.View style={[styles.header, headerStyle]}>
@@ -114,6 +117,11 @@ function Accordion(props: Props): React.JSX.Element {
           <AnimatedText style={[styles.summary, textStyle]} numberOfLines={1}>
             {summary}
           </AnimatedText>
+          {level ? (
+            <AnimatedText style={[styles.level, textStyle]}>
+              {level}
+            </AnimatedText>
+          ) : null}
           <Animated.View style={arrowStyle}>
             <Icon name="expand" size={ARROW_SIZE} color={text} />
             <Animated.View style={[styles.openArrow, openArrowStyle]}>
@@ -163,6 +171,9 @@ const styles = StyleSheet.create((theme) => ({
     // Stays readable beside a long title, which then breaks into two lines.
     minWidth: "30%",
     textAlign: "right",
+  },
+  level: {
+    ...theme.typeface("bold", 14, "body"),
   },
   openArrow: {
     position: "absolute",

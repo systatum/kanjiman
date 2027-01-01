@@ -35,6 +35,7 @@ function createReading(id: number): ListedReading {
     wordId: id * 10,
     word: `語${id}`,
     level: { jlpt: "N4" },
+    levels: [Level.JLPT_N4],
     kana: [`ご${id}`],
     spellings: [],
     isUsuallyKana: id === 2,

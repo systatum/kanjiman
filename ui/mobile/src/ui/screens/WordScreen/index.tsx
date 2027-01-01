@@ -146,6 +146,7 @@ function WordScreen(props: Props): React.JSX.Element {
           <WordReadings
             key={word.id}
             word={word}
+            level={level}
             onOpenExamples={openExamples}
           />
         </Animated.ScrollView>

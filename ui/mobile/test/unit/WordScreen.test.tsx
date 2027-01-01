@@ -20,6 +20,8 @@ const word: WordDetails = {
       id: 11,
       kana: ["せいぶつ"],
       spellings: [],
+      level: { jlpt: "N3" },
+      levels: [Level.JLPT_N3, Level.SCHOOL_3],
       isUsuallyKana: false,
       meanings: [
         {
@@ -41,6 +43,8 @@ const word: WordDetails = {
       id: 12,
       kana: ["なまもの"],
       spellings: ["生もの"],
+      level: { jlpt: "N1" },
+      levels: [Level.JLPT_N1, Level.SCHOOL_3],
       isUsuallyKana: true,
       meanings: [
         {
@@ -68,10 +72,25 @@ describe("WordScreen", () => {
     expect(screen.queryByText("Usually written in kana")).toBeNull()
   })
 
+  it("shows the level of each reading", async () => {
+    const screen = await renderScreens({ name: "Word", params: { wordId: 1 } })
+
+    expect(screen.getByText("N3")).toBeTruthy()
+    expect(screen.getByText("N1")).toBeTruthy()
+  })
+
+  it("opens the reading of the level that the learner came from", async () => {
+    const params = { wordId: 1, level: Level.JLPT_N1 }
+    const screen = await renderScreens({ name: "Word", params })
+
+    expect(screen.getByText("Usually written in kana")).toBeTruthy()
+    expect(screen.queryByText("living thing, organism")).toBeNull()
+  })
+
   it("opens another reading when its title is tapped", async () => {
     const screen = await renderScreens({ name: "Word", params: { wordId: 1 } })
 
-    fireEvent.press(screen.getByLabelText("なまもの, raw food"))
+    fireEvent.press(screen.getByLabelText("なまもの, N1, raw food"))
 
     expect(screen.getByText("Usually written in kana")).toBeTruthy()
   })

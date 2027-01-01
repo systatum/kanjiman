@@ -1,3 +1,4 @@
+import type { Level } from "../levels"
 import type { Example } from "./ExampleRecord"
 import type { KanjiSummary } from "./KanjiRecord"
 
@@ -5,7 +6,7 @@ import type { KanjiSummary } from "./KanjiRecord"
 export interface WordSummary {
   id: number
   text: string
-  /** Lists the common ways to read the word. Starts with the one in this level. */
+  /** Lists the ways to read the word that belong to this level. */
   kana: string[]
   /** Holds the main meaning of the first reading. */
   gloss: string
@@ -24,6 +25,10 @@ export interface WordReading {
   kana: string[]
   /** Lists the other ways to write the word with this reading. */
   spellings: string[]
+  /** Names the level of this reading, such as N5. Only core readings have one. */
+  level: { jlpt?: string }
+  /** Lists its levels in all systems. */
+  levels: Level[]
   isUsuallyKana: boolean
   meanings: WordMeaning[]
 }
@@ -41,8 +46,6 @@ export interface WordDetails {
 export interface ListedReading extends WordReading {
   wordId: number
   word: string
-  /** Names the level of this reading, such as N5. Only core readings have one. */
-  level: { jlpt?: string }
 }
 
 /** Represents a word that shows how a kanji is used. */
