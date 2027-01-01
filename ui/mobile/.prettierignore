@@ -2,4 +2,6 @@
 ios/
 android/
 pnpm-lock.yaml
+pnpm-workspace.yaml
+patches/
 drizzle/

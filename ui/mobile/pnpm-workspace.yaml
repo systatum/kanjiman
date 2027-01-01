@@ -1,0 +1,2 @@
+patchedDependencies:
+  '@op-engineering/op-sqlite': patches/@op-engineering__op-sqlite.patch

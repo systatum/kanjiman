@@ -92,6 +92,10 @@ android {
         // Bundles the fonts and the dictionary, which iOS will share.
         main.assets.srcDirs += "../../assets"
     }
+    androidResources {
+        // Stores the dictionary as it is, since unpacking it slows the first launch.
+        noCompress += "db"
+    }
     signingConfigs {
         debug {
             storeFile file('debug.keystore')
