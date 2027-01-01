@@ -140,7 +140,11 @@ describe Kanjiman::Build do
       create_word("52", reading: "グローバル", glosses: ["global"]),
       create_word("53", "ＦＡＸ", reading: "ファックス", glosses: ["fax"]),
       create_word("54", "２０", "二十", reading: "にじゅう", pos: ["num"]),
-      create_word("55", "Ｋ-ＰＯＰ", "Ｋポップ", reading: "ケーポップ")
+      create_word("55", "Ｋ-ＰＯＰ", "Ｋポップ", reading: "ケーポップ"),
+      create_word("56", "一日", reading: "いちにち"),
+      create_word("57", "１日", "一日", reading: "ついたち"),
+      create_word("58", "Ｔシャツ", reading: "ティーシャツ"),
+      create_word("59", "１６日", "十六日", glosses: ["16th day of the month", "16 days"])
     ]
     words = [
       *listed,
@@ -171,6 +175,8 @@ describe Kanjiman::Build do
       B: 此れ{これ} だ
       A: まなびだ。	It is study.#ID=9_9
       B: 学び[01]{まなび} だ
+      A: 五月16日だ。	It is May 16.#ID=10_10
+      B: １６日[01]{16日}~ だ
     TEXT
     # Makes 20 candidates for one sense of 学び, and 7 for the only sense of 学1.
     (5..20).each do |number|
@@ -256,6 +262,36 @@ describe Kanjiman::Build do
       expect(words.keys).not_to include("ＦＡＸ", "Ｋ-ＰＯＰ", "Ｋポップ")
     end
 
+    it "names a word with digits by its kanji, next to its other readings" do
+      words = build_dataset["words"]
+      readings = words["一日"]["readings"].map { |reading| reading["kana"].first["text"] }
+
+      expect(words.keys).to include("Ｔシャツ")
+      expect(words).not_to have_key("１日")
+      expect(readings).to contain_exactly("いちにち", "ついたち")
+    end
+
+    it "guesses no level harder than N3 for a word made only of N5 kanji" do
+      estimator = instance_double(Kanjiman::LevelEstimator, estimate: 1)
+      allow(Kanjiman::LevelEstimator).to receive(:new).and_return(estimator)
+      allow(estimator).to receive(:fit).and_return(estimator)
+      words = build_dataset["words"]
+      levels = %w[学び 握手].map do |spelling|
+        words[spelling]["readings"].first["level"]["jlpt"]
+      end
+
+      expect(levels).to eq(%w[N3 N1])
+    end
+
+    it "puts a word at its reviewed level" do
+      reviewed = "level,jmdict_id,word,reading,meaning\n4,36,握手,あくしゅ,handshake\n"
+      write_source("input/word_levels.csv", reviewed)
+      stub_const("Kanjiman::INPUT_DIR", File.join(sources, "input"))
+      word = build_dataset["words"]["握手"]["readings"].first
+
+      expect(word["level"]["jlpt"]).to eq("N4")
+    end
+
     it "names a number by its kanji and puts it in N5" do
       words = build_dataset["words"]
       twenty = words["二十"]["readings"].first
@@ -303,6 +339,10 @@ describe Kanjiman::Build do
       expect(list_examples(dataset, "カメラ")).to eq([["カメラだ。"]])
       expect(list_examples(dataset, "ケーキ")).to eq([["ケーキを食べた。"]])
       expect(list_examples(dataset, "いくら")).to eq([[]])
+    end
+
+    it "adds a sentence that shares only a number with the meaning" do
+      expect(list_examples(build_dataset, "十六日")).to eq([["五月16日だ。"]])
     end
 
     it "adds sentences in kana only to words that are usually written so" do

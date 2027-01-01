@@ -71,7 +71,7 @@ All sources and their licenses are listed in the [main README](../README.md#data
 ```jsonc
 {
   "meta": { "generated_at": "...", "languages": ["en"], "sources": { ... },
-            "kanji_count": 10384, "word_count": 178464, "example_count": 107896 },
+            "kanji_count": 10384, "word_count": 178442, "example_count": 107900 },
   "kanji": {
     "給": {
       "id": 32102,                         // Unicode code point
@@ -142,11 +142,11 @@ Notes:
 - **Kanji order**: `kanji` is written in 2200 KFL order (`rank.general`: 人, 一, 大, 日, …, 鮭), followed by the kanji outside that list by KANJIDIC newspaper frequency, then stroke count. JSON parsers in JavaScript, Ruby, Python etc. keep this key order, but the JSON spec doesn't promise it; sort by `rank.general` yourself if you need a guarantee.
 - **Words** are keyed by their main spelling and have one `id`, so one bookmark covers the word with all its readings. `readings` holds one item per JMdict entry, most useful first: 生物 has せいぶつ "living thing" and なまもの "raw food" (~2k words have several). Readings with the same meaning share one item and are listed in its `kana`, like にほん and にっぽん for 日本. `spellings` lists only the ways to write it that differ from the key. A word is linked to a kanji when the key or any of its `spellings` contains it, so the key itself may lack the kanji (換 lists 取り替える because 取り換える is a spelling of it).
 - **Words without kanji**, such as これ and カメラ, are included if JMdict flags them as common or a JLPT list has them. Their key is the kana itself, they have no `furigana`, and no kanji links to them. A kana word can sound like a word with kanji, such as いくら (salmon roe) and 幾ら (how much). Then its level never comes from a match by spelling, and it only gets sentences from sources that name the word.
-- **Words in Latin letters, digits or symbols**, such as ＦＡＸ, Ｋ-ＰＯＰ and Ω, are left out, unless they have a spelling with kanji, which then names them: ２０ is under 二十. Numbers that only combine basic ones, such as 十一, 二十 and 三百, are in N5.
+- **Words in Latin letters, digits or symbols**, such as ＦＡＸ, Ｋ-ＰＯＰ and Ω, are left out, unless they have a spelling with kanji, which then names them: ２０ is under 二十, and １日 (ついたち) is a reading of 一日, next to いちにち. Numbers that only combine basic ones, such as 十一, 二十 and 三百, are in N5.
 - A kanji's `words` are sorted: common first, then easier listed JLPT level (estimates do not count), then corpus frequency (`rank`), then shorter. Single-kanji words (e.g. 給う) are included; filter on the key's kanji count for compounds only.
 - Irregular, outdated and search-only spellings (JMdict `iK`/`oK`/`sK`) are dropped, so they don't link a word to a kanji.
-- `furigana` readings are hiragana while kanji `on` readings are katakana; convert before matching (e.g. to group words by which reading of the kanji they use). ~8.1k words have no furigana, over half of them since they have no kanji.
-- **Word JLPT level** (`level.jlpt`) comes from yomitan-jlpt-vocab by JMdict id. Some of its IDs name another word with the same sound, such as これ (hey) for 此れ (this), so `JLPT_ID_CORRECTIONS` in the script corrects them. Words it lacks are filled from open-anki-jlpt-decks when spelling and reading match exactly one word. That second list also wins if it has a word in N5 or N4 with the same meaning and the first list has it in a harder level, such as 冊 (counter for books) in N1. Other common words get an estimate, from their kanji, their corpus frequency and the NINJAL word lists. Words without kanji have their own estimate. The data does not mark which levels are estimates. Tested on words with a known level, the estimate is exact for about 45% and within one level for about 92%, or 40% and 85% for words without kanji. Rare words outside the lists are set to N1.
+- `furigana` readings are hiragana while kanji `on` readings are katakana; convert before matching (e.g. to group words by which reading of the kanji they use). ~8k words have no furigana, over half of them since they have no kanji.
+- **Word JLPT level** (`level.jlpt`) comes from yomitan-jlpt-vocab by JMdict id. Some of its IDs name another word with the same sound, such as これ (hey) for 此れ (this), so `JLPT_ID_CORRECTIONS` in the script corrects them. Words it lacks are filled from open-anki-jlpt-decks when spelling and reading match exactly one word. That second list also wins if it has a word in N5 or N4 with the same meaning and the first list has it in a harder level, such as 冊 (counter for books) in N1. Other common words get an estimate, from their kanji, their corpus frequency and the NINJAL word lists. Words without kanji have their own estimate. The data does not mark which levels are estimates. Tested on words with a known level, the estimate is exact for about 45% and within one level for about 92%, or 40% and 85% for words without kanji. A common word made only of N5 kanji gets no estimate harder than N3, and `input/word_levels.csv` holds the levels that were set by hand. Rare words outside the lists are set to N1.
 - **Grade** (`level.grade`, on kanji and words) is a bit flag with one bit per Japanese school year, where year `n` has the value `1 << (n - 1)`. Years 1 to 6 are elementary school and 7 to 9 are junior high.
 
   | Years | Bits | `grade` | Used for |
@@ -218,6 +218,7 @@ cd data && DATASET=/tmp/trial.json bundle exec rspec spec/dataset_spec.rb
 
 - `input/kanji_ranks/<name>.txt`: one kanji per line in rank order (or `kanji,rank`); `#` starts a comment. Becomes `kanji[c].rank.<name>`.
 - `input/word_tags/<tag>.txt`: one JMdict id or kanji spelling per line. Adds `<tag>` to the word's `tags` (e.g. `Minna 1.txt`, `Core 2k.txt`).
+- `input/word_levels.csv`: the JLPT level of words that were checked by hand, by JMdict id. It wins over the lists and the estimate. The word, reading and meaning are only for the reader. It covers the common words made only of N5 kanji that no list has: months, dates and counting are in N5, everyday words in N4, and the hard ones, such as 白書 (white paper), stay in N2 or N1. NINJAL's school stages, its learner lists and the corpus frequency helped to decide.
 - `input/meaning_overrides.tsv`: `<kanji><TAB><meanings to put first, comma-separated>`, applied after the automatic meaning order. Meanings not in the kanji's list are added.
 
 ## Files
@@ -227,7 +228,7 @@ data/
   kanjiman.rb          the script
   Gemfile, Gemfile.lock
   spec/                tests
-  input/               your data (2200KFL1.3.xlsx, kanji_ranks/, word_tags/, meaning_overrides.tsv)
+  input/               your data (2200KFL1.3.xlsx, kanji_ranks/, word_tags/, word_levels.csv, meaning_overrides.tsv)
   dist/                build output: kanjiman.json.zst, meaning-changes.tsv (committed)
 parser_data/kanjiman/  downloaded sources (gitignored)
 ```

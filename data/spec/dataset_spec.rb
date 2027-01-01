@@ -36,7 +36,10 @@ describe "the built dataset" do
   skipped_rows = ["ファックス"]
 
   # Basic words that no source has a clear sentence for.
-  words_without_examples = ["背 (せい): height"]
+  words_without_examples = [
+    "背 (せい): height",
+    "十六日 (じゅうろくにち): 16th day of the month"
+  ]
 
   # Words whose sentences spell them in another way, such as キャンデー for キャンディ.
   words_with_variants = %w[
@@ -156,6 +159,59 @@ describe "the built dataset" do
     end
 
     expect(missing).to be_empty, missing.join("\n")
+  end
+
+  it "has every reviewed word at its level" do
+    path = File.join(Kanjiman::INPUT_DIR, "word_levels.csv")
+    wrong = CSV.read(path, headers: true).reject do |row|
+      reading = @by_id[row["jmdict_id"]]
+      next false if reading.nil? || read_level(reading) != row["level"].to_i
+
+      kana = reading["kana"].map { |form| form["text"] }
+      reading["spelling"] == row["word"] && kana.include?(row["reading"])
+    end
+
+    expect(wrong).to be_empty, wrong.join
+  end
+
+  it "has no common word made only of N5 kanji in N2 or N1, unless a list or review does",
+     skip: needs_lists do
+    listed_ids = read_list("jlpt-vocab", 1..5).map { |row| row["id"] }
+    listed_cells = read_list("jlpt-vocab", 1..2).map { |row| row["kanji"] } +
+      read_list("jlpt-decks", 1..2).map { |row| row["expression"] }
+    listed_forms = listed_cells.flat_map { |cell| read_forms(cell) }.to_set
+    reviewed = CSV.read(File.join(Kanjiman::INPUT_DIR, "word_levels.csv"), headers: true)
+    listed_ids = (listed_ids + reviewed.map { |row| row["jmdict_id"] }).to_set
+    kanji = @dataset["kanji"]
+
+    # Checks the quick conditions first, since there are 180,000 readings.
+    candidates = @readings.select { |word| word["common"] && read_level(word) < 3 }
+    wrong = candidates.select do |word|
+      characters = word["spelling"].scan(Kanjiman::KANJI_RE) - Kanjiman::KANJI_MARKS
+      is_basic = characters.any? && characters.all? do |character|
+        kanji.dig(character, "level", "jlpt") == "N5"
+      end
+      is_listed = listed_ids.include?(word["jmdict_id"]) ||
+        [word["spelling"], *word["spellings"]].any? { |form| listed_forms.include?(form) }
+      is_basic && !is_listed
+    end
+    names = wrong.map { |word| describe_reading(word) }
+
+    expect(names).to be_empty, names.join("\n")
+  end
+
+  it "names no word with digits if it has a full kanji spelling" do
+    wrong = @readings.select do |word|
+      has_kanji_name = word["spellings"].any? do |spelling|
+        spelling.match?(Kanjiman::KANJI_RE) && !spelling.match?(Kanjiman::DIGIT_RE)
+      end
+      word["spelling"].match?(Kanjiman::DIGIT_RE) && has_kanji_name
+    end
+    readings = @dataset["words"]["一日"]["readings"]
+    kana = readings.flat_map { |reading| reading["kana"].map { |form| form["text"] } }
+
+    expect(wrong.map { |word| word["spelling"] }).to be_empty
+    expect(kana).to include("いちにち", "ついたち")
   end
 
   it "has the numbers that only combine basic ones in N5" do

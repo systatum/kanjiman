@@ -5,7 +5,7 @@ Kanji dataset for a Japanese learning app. Pick a kanji such as 給 to see its m
 ```
 kanjiman/
 ├── data/              Ruby script that builds the dataset
-│   ├── input/         Kanji ranks, word tags and meaning overrides
+│   ├── input/         Kanji ranks, word levels, word tags and meaning overrides
 │   └── dist/          The finished dataset, kanjiman.json.zst
 └── parser_data/       Downloaded dictionary sources (not in git)
 ```

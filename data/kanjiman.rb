@@ -56,6 +56,8 @@ module Kanjiman
   NINJAL_LEARNER_FILE = "rokusyutaisyo.csv"
   BASIC_LEVELS = [5, 4].freeze
   EASIEST_LEVEL = 5
+  # The hardest level that an estimate may give a word made only of N5 kanji.
+  HARDEST_BASIC_LEVEL = 3
   HARDEST_LEVEL = 1
 
   # Number of leading SHA-512 bytes in an ID. Fits a JavaScript number.
@@ -85,20 +87,6 @@ module Kanjiman
       "2252690" => nil, # ド: extreme, listed with the meanings of 奴
       "2771700" => "1570120"  # やや: a little
     }
-  }.freeze
-
-  # Sets the basic words that the second list describes in other terms than JMdict.
-  BASIC_WORD_LEVELS = {
-    "1195960" => 5, # 過ぎ: past
-    "2022640" => 5, # 番: number in a series
-    "2083570" => 5, # 中 (じゅう): during, all through
-    "2137720" => 5, # 然う: so
-    "1009660" => 4, # に依る: according to
-    "1009780" => 4, # に就いて: about
-    "1156990" => 4, # 易い: easy to
-    "1577985" => 4, # 居る (おる): to be
-    "1585410" => 4, # 儘: as it is
-    "2220280" => 4  # 家 (か): person who does something
   }.freeze
 
   # Fills gaps in the JLPT kanji list. The JLPT of before 2010 had 分 in its easiest level.
@@ -147,6 +135,9 @@ module Kanjiman
 
   KANJI_RE = /[\p{Han}々〆ヶ]/
   JAPANESE_RE = /[\p{Han}\p{Hiragana}\p{Katakana}]/
+  # These stand for a repetition or a counter, so they say nothing about the level.
+  KANJI_MARKS = %w[々 〆 ヶ 〇].freeze
+  DIGIT_RE = /[0-9０-９]/
   # Matches a number that only combines basic ones, such as 二十 or 三百.
   NUMBER_RE = /\A[一二三四五六七八九十百千]{2,}\z/
   # Ends at the last kanji, without most endings that change: 食べ歩 in 食べ歩く.
@@ -517,8 +508,13 @@ module Kanjiman
       return true if word[:senses].one?
 
       lemmas = @wordnet.content_lemmas(text)
-      overlaps = word[:senses].map { |other| (gloss_lemmas(other) & lemmas).size }
-      overlap = (gloss_lemmas(sense) & lemmas).size
+      numbers = text.scan(/\d+/)
+      overlaps = word[:senses].map do |other|
+        # Numbers count as well, since a date may share nothing else with its gloss.
+        shared_numbers = other[:gloss].join(" ").scan(/\d+/) & numbers
+        (gloss_lemmas(other) & lemmas).size + shared_numbers.size
+      end
+      overlap = overlaps[word[:senses].index { |other| other.equal?(sense) }]
       overlap.positive? && overlap == overlaps.max
     end
 
@@ -1088,13 +1084,10 @@ module Kanjiman
         kana_forms = word["kana"] if kana_forms.empty?
         # A word without kanji uses its kana as the spelling.
         spellings = (kanji_forms.empty? ? kana_forms : kanji_forms).map { |k| k["text"] }
-        unless spellings.first.match?(JAPANESE_RE)
-          # Names ２０ by its kanji 二十, and skips words without any, such as ＦＡＸ.
-          with_kanji, others = spellings.partition { |text| text.match?(KANJI_RE) }
-          next if with_kanji.empty?
+        spellings = order_spellings(spellings)
+        # Skips words such as ＦＡＸ, which teach no Japanese writing.
+        next unless spellings.first.match?(JAPANESE_RE)
 
-          spellings = with_kanji + others
-        end
         primary = spellings.first
 
         result[id] = {
@@ -1416,6 +1409,17 @@ module Kanjiman
       end
     end
 
+    # Puts a full kanji spelling first if the main one has digits or no Japanese
+    # characters, such as 二十 before ２０ and 四月 before ４月.
+    def order_spellings(spellings)
+      main = spellings.first
+      return spellings if main.match?(JAPANESE_RE) && !main.match?(DIGIT_RE)
+
+      with_kanji = spellings.select { |spelling| spelling.match?(KANJI_RE) }
+      full, partial = with_kanji.partition { |spelling| !spelling.match?(DIGIT_RE) }
+      main.match?(JAPANESE_RE) ? full | spellings : full | partial | spellings
+    end
+
     # Fills missing word levels by spelling and reading, keeping levels already set.
     def fill_jlpt_levels(words)
       index = Hash.new { |h, k| h[k] = [] }
@@ -1454,13 +1458,21 @@ module Kanjiman
           word[:jlpt] = [word[:jlpt], level].max if word
         end
       end
-      BASIC_WORD_LEVELS.each { |id, level| words[id][:jlpt] = level if words.key?(id) }
 
       numbers = words.values.select do |word|
         is_number = word[:senses].first[:pos].include?("num")
         is_number && word[:spellings].first.match?(NUMBER_RE)
       end
       numbers.each { |word| word[:jlpt] = EASIEST_LEVEL }
+      reviewed_levels.each { |id, level| words[id][:jlpt] = level if words.key?(id) }
+    end
+
+    # Reads the levels that were set by hand: JMdict ID => level.
+    def reviewed_levels
+      path = File.join(INPUT_DIR, "word_levels.csv")
+      return {} unless File.exist?(path)
+
+      CSV.read(path, headers: true).to_h { |row| [row["jmdict_id"], row["level"].to_i] }
     end
 
     # Finds the word of a row by its form and meaning, or nil when several words fit.
@@ -1503,9 +1515,19 @@ module Kanjiman
         estimator = LevelEstimator.new(kanji_levels, school, learner).fit(samples)
         group.each { |word| word[:jlpt] = estimator.estimate(word) }
       end
+      basic = common.select { |word| basic_kanji_only?(word, kanji_levels) }
+      basic.each { |word| word[:jlpt] = [word[:jlpt], HARDEST_BASIC_LEVEL].max }
       rare.each { |word| word[:jlpt] = HARDEST_LEVEL }
       log("jlpt   #{common.size} common words have an estimated level")
       log("jlpt   #{rare.size} rare words default to N1")
+    end
+
+    def basic_kanji_only?(word, kanji_levels)
+      kanji = word[:spellings].first.scan(KANJI_RE) - KANJI_MARKS
+      kanji.any? && kanji.all? do |character|
+        level = ADDED_KANJI_LEVELS[character] || kanji_levels[character]
+        level == EASIEST_LEVEL
+      end
     end
 
     # Sets the school years in which NINJAL places each word that it lists.

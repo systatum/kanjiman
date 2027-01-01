@@ -1,0 +1,234 @@
+level,jmdict_id,word,reading,meaning
+5,1307180,四月,しがつ,April
+5,1561330,六月,ろくがつ,June
+5,1319280,七月,しちがつ,July
+5,1300250,三月,さんがつ,March
+5,1268170,五月,ごがつ,May
+5,1243660,九月,くがつ,September
+5,1162120,一月,いちがつ,January
+5,1461560,二月,にがつ,February
+5,1476730,八月,はちがつ,August
+5,1334570,十月,じゅうがつ,October
+5,1334910,十二月,じゅうにがつ,December
+5,1334480,十一月,じゅういちがつ,November
+5,1300670,三十日,さんじゅうにち,30th day of the month
+5,1629290,十四日,じゅうよっか,14th day of the month
+5,1629300,二十四日,にじゅうよっか,24th day of the month
+5,2275300,十五日,じゅうごにち,15th day of the month
+5,2719740,十九日,じゅうくにち,19th day of the month
+5,2723090,十一日,じゅういちにち,11th day of the month
+5,2736890,十二日,じゅうににち,12th day of the month
+5,2737290,十三日,じゅうさんにち,13th day of the month
+5,2737790,十六日,じゅうろくにち,16th day of the month
+5,2737800,十七日,じゅうしちにち,17th day of the month
+5,2737900,十八日,じゅうはちにち,18th day of the month
+5,2737910,二十一日,にじゅういちにち,21st day of the month
+5,2738190,二十二日,にじゅうににち,22nd day of the month
+5,2738200,二十三日,にじゅうさんにち,23rd day of the month
+5,2738210,二十五日,にじゅうごにち,25th day of the month
+5,2738420,二十六日,にじゅうろくにち,26th day of the month
+5,2738430,二十七日,にじゅうしちにち,27th day of the month
+5,2738440,二十八日,にじゅうはちにち,28th day of the month
+5,2738470,二十九日,にじゅうくにち,29th day of the month
+5,2738480,三十一日,さんじゅういちにち,31st day of the month
+5,1300520,三時,さんじ,3 o'clock
+5,1307230,四時,よじ,four o'clock
+5,2845363,七時,しちじ,seven o'clock
+5,1301000,三人,さんにん,three people
+5,1985310,四人,よにん,four people
+5,1576280,一年,いちねん,one year
+5,1814070,三年,さんねん,three years
+5,1166600,一本,いっぽん,one long cylindrical thing
+5,1301640,三本,さんぼん,three (long cylindrical things)
+5,2005490,四本,よんほん,four (long cylindrical things)
+5,1162940,一時間,いちじかん,one hour
+5,1165570,一年間,いちねんかん,(period of) one year
+5,1165580,一年生,いちねんせい,first-year student
+5,1587410,一ヶ月,いっかげつ,one month
+5,1388780,千円,せんえん,1000 yen
+5,1161130,一円,いちえん,one yen
+5,2121800,一万,いちまん,"10,000"
+5,1335140,十万,じゅうまん,"100,000"
+5,1488500,百万,ひゃくまん,"1,000,000"
+5,1189240,何日,なんにち,what day
+5,1189250,何年,なんねん,how many years
+5,1189320,何分,なんぷん,what minute
+5,1188950,何時間,なんじかん,how many hours
+5,1424300,中国人,ちゅうごくじん,Chinese person
+5,1424290,中国語,ちゅうごくご,Chinese (language)
+5,1018890,アメリカ人,アメリカじん,American (person)
+5,1111590,フランス語,フランスご,French (language)
+5,1087980,ドイツ語,ドイツご,German (language)
+5,1072980,スペイン語,スペインご,Spanish (language)
+5,2853328,お名前,おなまえ,name
+5,1002470,お天気,おてんき,weather
+5,1163700,一人で,ひとりで,alone
+5,1609470,母さん,かあさん,mother
+5,1610490,父さん,とうさん,father
+5,1000440,あの人,あのひと,he
+5,1195960,過ぎ,すぎ,past
+5,2022640,番,ばん,number in a series
+5,2083570,中,じゅう,"during, all through"
+5,2137720,然う,そう,so
+4,1412910,大きさ,おおきさ,size
+4,1283200,高さ,たかさ,height
+4,1429760,長い間,ながいあいだ,long time
+4,1587590,今まで,いままで,until now
+4,2026850,今すぐ,いますぐ,at once
+4,2216900,この前,このまえ,the other day
+4,2849126,後から,あとから,after
+4,1269070,午前中,ごぜんちゅう,in the morning
+4,1423660,中学生,ちゅうがくせい,junior high school student
+4,1413070,大雨,おおあめ,heavy rain
+4,1468870,年上,としうえ,older
+4,1468230,年下,としした,younger
+4,1228040,休日,きゅうじつ,holiday
+4,1583190,半年,はんとし,half a year
+4,1583180,半日,はんにち,half day
+4,1165600,一年中,いちねんじゅう,all year round
+4,2840111,大人になる,おとなになる,to grow up
+4,2840112,大きくなる,おおきくなる,to grow up
+4,1688500,読みにくい,よみにくい,hard to read
+4,1606540,分かりにくい,わかりにくい,hard to understand
+4,2847599,人気のある,にんきのある,popular
+4,1004550,ことが出来る,ことができる,to be able (to)
+4,1358450,食後,しょくご,after a meal
+4,2842263,お時間,おじかん,(your) time
+4,2066670,何人か,なんにんか,some people
+4,1727720,一人っ子,ひとりっこ,(an) only child
+4,1610620,お気に入り,おきにいり,favorite
+4,1358400,食パン,しょくパン,(loaf of) bread
+4,1443350,電子メール,でんしメール,email
+4,1611010,何十,なんじゅう,(several) tens
+4,1189290,何百,なんびゃく,hundreds
+4,1189120,何千,なんぜん,many thousands
+4,1009660,に依る,による,according to
+4,1009780,に就いて,について,about
+4,1156990,易い,やすい,easy to
+4,1577985,居る,おる,to be (animate)
+4,1585410,儘,まま,as it is
+4,2220280,家,か,person who does something
+4,2854195,男たち,おとこたち,men
+4,1462470,二人とも,ふたりとも,both (people)
+4,2838845,アジア人,アジアじん,Asian (person)
+4,1429990,長時間,ちょうじかん,long time
+4,1592260,国々,くにぐに,countries
+4,1171140,右上,みぎうえ,upper right
+4,1171060,右下,みぎした,lower right
+4,1290920,左上,ひだりうえ,upper left
+4,1464760,日本中,にほんじゅう,throughout Japan
+4,2755690,その中,そのなか,wherein
+4,2137230,大っきい,おっきい,big
+4,1281780,行ったり来たり,いったりきたり,going to and fro
+4,1495580,ついて行く,ついていく,to accompany
+4,2826021,毎日のように,まいにちのように,almost every day
+4,2100330,百円ショップ,ひゃくえんショップ,hundred-yen store
+4,1468190,年をとる,としをとる,to grow old
+4,2386360,分間,ふんかん,minutes (period of)
+4,1160830,一つ一つ,ひとつひとつ,one-by-one
+2,2004390,下,もと,"under (guidance, supervision, rules, the law, etc.)"
+2,1270930,語り,かたり,talk
+2,1468540,年金,ねんきん,annuity
+2,1289000,今や,いまや,now (esp. in contrast to the past)
+2,1206990,学長,がくちょう,(university) president
+2,1203520,外見,がいけん,outward appearance
+2,1627340,本土,ほんど,mainland
+2,1515090,母子,ぼし,mother and child
+2,1466040,入金,にゅうきん,receipt of money
+2,1525770,万が一,まんがいち,(if) by some chance
+2,1289180,今時,いまどき,these days
+2,1658470,時として,ときとして,in some cases
+2,1521070,北上,ほくじょう,going north
+2,1203470,外気,がいき,open air
+2,1222410,気前,きまえ,generosity
+2,1592420,水母,クラゲ,jellyfish
+2,1345370,女中,じょちゅう,maidservant
+2,1255730,月食,げっしょく,lunar eclipse
+2,1464220,日食,にっしょく,solar eclipse
+2,1379200,生前,せいぜん,while alive
+2,1378950,生後,せいご,post-natal
+2,1412980,大まか,おおまか,"rough (estimate, outline, etc.)"
+2,1599450,長らく,ながらく,long
+2,1338330,出火,しゅっか,outbreak of fire
+2,1413170,大火,たいか,large fire
+2,1497660,父子,ふし,father and child
+2,1503530,分校,ぶんこう,branch school
+2,1611960,名月,めいげつ,harvest moon (trad. 15th day of the 8th lunar month)
+2,1658900,車中,しゃちゅう,"in a train (car, bus, etc.)"
+2,1616310,高らか,たからか,loud
+2,1846590,見入る,みいる,to gaze (at)
+2,1012280,見す見す,みすみす,before one's own eyes
+2,1259360,見下す,みくだす,to look down (on)
+2,1606700,分け前,わけまえ,share
+2,1653990,書き上げる,かきあげる,to finish writing
+2,1185050,下山,げざん,descending a mountain
+2,1215500,間食,かんしょく,eating between meals
+2,1445300,土間,どま,dirt floor
+2,1371600,水車,すいしゃ,water wheel
+2,1221810,気まま,きまま,willful
+2,1580990,先行き,さきゆき,the future
+2,1175820,円高,えんだか,appreciation of the yen
+2,1339840,出土,しゅつど,archeological excavation (archaeological)
+2,1338650,出金,しゅっきん,withdrawal (of money)
+2,1281880,行間,ぎょうかん,line-spacing in text
+2,1479560,半生,はんせい,half a lifetime
+2,1420180,男前,おとこまえ,handsome man
+2,1184830,下見,したみ,preliminary inspection
+2,1270920,語らう,かたらう,to talk
+2,1606520,分かち,わかち,distinction
+2,1604510,三十日,みそか,last day of the month
+2,1188680,何気なく,なにげなく,unintentionally
+2,1222020,気がかり,きがかり,worry
+2,2119310,本来なら,ほんらいなら,by all rights
+2,1584940,よそ行き,よそゆき,going out
+2,1611780,見どころ,みどころ,point worthy of note
+2,1599610,生々しい,なまなましい,"vivid (memory, description, etc.)"
+2,1595450,上々,じょうじょう,the very best
+2,1222530,気づかれ,きづかれ,mental fatigue
+2,1387230,先々,さきざき,distant future
+2,2841372,後々,のちのち,future
+2,1638750,人間ドック,にんげんドック,comprehensive medical check-up
+2,2140350,時は金なり,ときはかねなり,time is money
+2,1162960,一時金,いちじきん,single amount (of money)
+2,1468990,年男,としおとこ,man born in a year with the same Chinese zodiac sign as the current year
+2,1785260,大山,たいざん,great mountain
+2,1755570,山間,やまあい,(in) the mountains
+1,1475220,白書,はくしょ,white paper (government report)
+1,1269620,後見,こうけん,guardianship
+1,1415080,大名,だいみょう,daimyo (Japanese feudal lord)
+1,1271040,語気,ごき,tone
+1,1657310,国学,こくがく,study of classical Japanese literature and culture
+1,1822630,本山,ほんざん,head temple
+1,1307970,子女,しじょ,sons and daughters
+1,1340520,出来高,できだか,yield
+1,1592410,食らう,くらう,to eat
+1,1290950,左前,ひだりまえ,wearing a kimono with the right side over the left (normally used only for the dead)
+1,1387960,先人,せんじん,predecessor
+1,1203990,外電,がいでん,foreign telegram
+1,1502920,分かつ,わかつ,to divide
+1,1469240,年来,ねんらい,of long standing
+1,1387510,先見,せんけん,foresight
+1,1611710,水入らず,みずいらず,(being) among close family or friends only
+1,1609690,食い下がる,くいさがる,to hang on to
+1,1303000,山川,さんせん,mountains and rivers
+1,1368800,人中,ひとなか,society
+1,1260030,見聞,けんぶん,information
+1,1525960,万国,ばんこく,all countries
+1,1463030,二百十日,にひゃくとおか,210th day (from the first day of spring according to the lunar calendar)
+1,1463040,二百二十日,にひゃくはつか,220th day
+1,1582650,二七日,ふたなぬか,second week's memorial services
+1,1594370,七七日,しちしちにち,49th day after death
+1,1523260,本木,もとき,original stock
+1,1657410,国人,こくじん,indigenous person
+1,1424830,中前,ちゅうぜん,front of center field
+1,1352180,上がったり,あがったり,"doomed (business, trade, etc.)"
+1,1315880,時雨,しぐれ,rain shower in late autumn (fall) or early winter
+1,1611570,小火,ボヤ,small fire
+1,1283470,高見,こうけん,your views
+1,1438480,天下り,あまくだり,retiring high-ranking government officials taking a lucrative job in a private or semi-private corporation
+1,1445390,土人,どじん,native
+1,1352420,上せる,のぼせる,to raise
+1,1227470,休する,きゅうする,to come to an end
+1,1823410,聞き書き,ききがき,writing down what one hears
+1,1613480,右中間,うちゅうかん,between right and center fielders (centre)
+1,1578900,高名,こうめい,famous
