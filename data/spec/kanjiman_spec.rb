@@ -226,6 +226,16 @@ describe Kanjiman::Build do
     end
   end
 
+  # Writes a file with reviewed examples into its own input folder.
+  def write_input(name, content)
+    stub_const("Kanjiman::INPUT_DIR", File.join(sources, "input"))
+    write_source("input/#{name}", content)
+  end
+
+  def find_example_id(text)
+    described_class.new.send(:example_id, text)
+  end
+
   def build_dataset
     build = described_class.new(output: output, ranker: "")
     allow(build).to receive(:log)
@@ -407,6 +417,65 @@ describe Kanjiman::Build do
       expect(list_examples(dataset, "寺院")).to eq([["寺院を建てた。"]])
       expect(list_examples(dataset, "グローバル")).to eq([["グローバルだ。"]])
       expect(list_examples(dataset, "手紙")).to eq([["昨日、手紙を書いた。"]])
+    end
+
+    it "drops an ignored example from that word only and takes the next one" do
+      id = find_example_id("昨日、手紙を書いた。")
+      write_input("ignored_example.csv", <<~CSV)
+        id,jmdict_id,word,reading,ja,reason
+        #{id},32,手紙,よみ32,昨日、手紙を書いた。,wrong reading
+      CSV
+      dataset = build_dataset
+
+      expect(list_examples(dataset, "手紙")).to eq([["手紙を受け取った。"]])
+      expect(list_examples(dataset, "書く")).to eq([["昨日、手紙を書いた。"]])
+    end
+
+    it "shows a custom example first, in the sense that its link names" do
+      id = find_example_id("学びは楽しい。")
+      write_input("custom_example.csv", "id,jp,en\n#{id},学びは楽しい。,Learning is fun.\n")
+      write_input("custom_example_links.csv", <<~CSV)
+        example_id,jmdict_id,sense,word,reading
+        #{id},21,2,学び,よみ21
+      CSV
+      dataset = build_dataset
+      meanings = dataset["words"]["学び"]["readings"].first["meanings"]
+
+      expect(meanings.last["examples"].first).to eq(id)
+      expect(meanings.first).not_to have_key("examples")
+      expect(dataset["examples"][id.to_s]).to eq(
+        "ja" => "学びは楽しい。",
+        "en" => "Learning is fun.",
+        "readings" => { "21" => "よみ21" }
+      )
+    end
+
+    it "adds a reading to an example only for the words that have a link row" do
+      id = find_example_id("昨日、手紙を書いた。")
+      write_input("custom_example_links.csv", <<~CSV)
+        example_id,jmdict_id,sense,word,reading
+        #{id},31,1,書く,よみ31
+      CSV
+      examples = build_dataset["examples"]
+
+      expect(examples[id.to_s]["readings"]).to eq("31" => "よみ31")
+      expect(examples.values.count { |example| example.key?("readings") }).to eq(1)
+    end
+
+    it "stops when a link row has a reading that the word lacks" do
+      id = find_example_id("昨日、手紙を書いた。")
+      write_input("custom_example_links.csv", <<~CSV)
+        example_id,jmdict_id,sense,word,reading
+        #{id},31,1,書く,かく
+      CSV
+
+      expect { build_dataset }.to raise_error(/書く has no reading かく/)
+    end
+
+    it "stops when the ID of a custom example does not fit its text" do
+      write_input("custom_example.csv", "id,jp,en\n1,学びは楽しい。,Learning is fun.\n")
+
+      expect { build_dataset }.to raise_error(/学びは楽しい。 needs the ID/)
     end
 
     it "derives the ID of a kanji from its code point" do

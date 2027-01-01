@@ -182,6 +182,15 @@ module Kanjiman
     a an the to of in on or and be is for with by at as it one something someone etc e g
   ].freeze
 
+  # Derives an ID from a text alone, so it never depends on the rest of the list.
+  def self.stable_id(text)
+    digest = Digest::SHA512.digest(text)
+    digest.byteslice(0, ID_BYTES).unpack1("H*").hex
+  end
+
+  # Has a prefix, since some proverbs are both a word and an example sentence.
+  def self.example_id(sentence) = stable_id("example:#{sentence}")
+
   # Meanings are { language => values } so translations can be added next to English.
   LANGUAGE = "en"
 
@@ -449,6 +458,70 @@ module Kanjiman
     # Every content word of a gloss as lemmas, plus the whole gloss.
     def token_lemmas(text)
       @token_cache[text] ||= Set[@wordnet.normalize(text)] | @wordnet.content_lemmas(text)
+    end
+  end
+
+  # Holds the examples that were reviewed by hand, from three files in data/input:
+  #
+  # - ignored_example.csv: examples that a word must not show, such as one that reads the
+  #   word in another way. Other words may still show them.
+  # - custom_example.csv: sentences of our own, for words that no source covers.
+  # - custom_example_links.csv: the words that show a custom sentence, and the reading of
+  #   words that are easily misread in a sentence, whatever its source.
+  class ReviewedExamples
+    Link = Struct.new(:example_id, :jmdict_id, :sense, :word, :reading, keyword_init: true)
+
+    def initialize
+      @ignored = read_rows("ignored_example.csv").to_set do |row|
+        [row["id"].to_i, row["jmdict_id"]]
+      end
+      @custom = read_rows("custom_example.csv").to_h do |row|
+        [row["id"].to_i, { id: row["id"].to_i, ja: row["jp"], LANGUAGE.to_sym => row["en"] }]
+      end
+      @links = read_rows("custom_example_links.csv").map do |row|
+        Link.new(
+          example_id: row["example_id"].to_i,
+          jmdict_id: row["jmdict_id"],
+          sense: row["sense"].to_i,
+          word: row["word"],
+          reading: row["reading"]
+        )
+      end
+      @readings = @links.to_h { |link| [[link.example_id, link.jmdict_id], link.reading] }
+    end
+
+    def ignored?(example_id, jmdict_id) = @ignored.include?([example_id, jmdict_id])
+
+    # Returns the reviewed reading of a word in an example, or nil if it needs none.
+    def reading(example_id, jmdict_id) = @readings[[example_id, jmdict_id]]
+
+    # Yields each custom example with the JMdict ID and sense number that show it.
+    def each_custom_link
+      @links.each do |link|
+        example = @custom[link.example_id]
+        yield example, link.jmdict_id, link.sense if example
+      end
+    end
+
+    # Stops the build when a row cannot be right. Skips words that the build leaves out.
+    def check(words)
+      @custom.each_value do |example|
+        id = Kanjiman.example_id(example[:ja])
+        raise "#{example[:ja]} needs the ID #{id}" if example[:id] != id
+      end
+      @links.each do |link|
+        word = words[link.jmdict_id]
+        next if word.nil? || word[:kana].include?(link.reading)
+
+        raise "#{link.word} has no reading #{link.reading} (#{link.jmdict_id})"
+      end
+    end
+
+    private
+
+    def read_rows(name)
+      path = File.join(INPUT_DIR, name)
+      File.exist?(path) ? CSV.read(path, headers: true) : []
     end
   end
 
@@ -804,6 +877,7 @@ module Kanjiman
       @output = output
       @ranker = ranker
       @sources = {}
+      @reviewed = ReviewedExamples.new
     end
 
     def run
@@ -1155,6 +1229,7 @@ module Kanjiman
       # Compares senses by identity, since two words can have equal senses.
       candidates = Hash.new { |found, sense| found[sense] = [] }.compare_by_identity
       matcher = SentenceMatcher.new(words, wordnet)
+      @reviewed.check(words)
 
       log("parse  indexed sentences")
       indexed = collect_indexed_sentences(words, matcher, candidates)
@@ -1162,13 +1237,40 @@ module Kanjiman
       collect_wiktionary_sentences(matcher, candidates)
       log("parse  tatoeba sentences")
       collect_tatoeba_sentences(matcher, candidates, indexed)
+      # Runs before the last source too, which fills the words that have nothing left.
+      drop_ignored_examples(words, candidates)
       log("parse  kyoto sentences")
       collect_kyoto_sentences(words, matcher, candidates)
+      drop_ignored_examples(words, candidates)
 
       senses = words.values.flat_map { |word| word[:senses] }
       senses.each { |sense| choose_examples(sense, candidates.fetch(sense, [])) }
+      add_custom_examples(words)
       total = senses.sum { |sense| sense[:examples].size }
       log("link   #{total} example sentences to words")
+    end
+
+    # Drops the examples that a review found wrong for a word, but not for other words.
+    def drop_ignored_examples(words, candidates)
+      words.each do |id, word|
+        word[:senses].each do |sense|
+          sense[:examples].reject! { |example| @reviewed.ignored?(example[:id], id) }
+          found = candidates.fetch(sense, [])
+          found.reject! { |sentence| @reviewed.ignored?(example_id(sentence.ja), id) }
+          candidates.delete(sense) if found.empty?
+        end
+      end
+    end
+
+    # Puts our own sentences before the others of the same sense.
+    def add_custom_examples(words)
+      @reviewed.each_custom_link do |example, jmdict_id, number|
+        word = words[jmdict_id]
+        next unless word
+
+        sense = word[:senses].fetch(number - 1)
+        sense[:examples] = [example, *sense[:examples]].uniq.first(MAX_EXAMPLES)
+      end
     end
 
     # Collects sentences that name their words. Returns the texts that it has read.
@@ -1639,12 +1741,16 @@ module Kanjiman
 
     # Lists each sentence once, since several words can use the same one.
     def export_examples(words)
-      senses = words.values.flat_map { |word| word[:senses] }
-      examples = senses.flat_map { |sense| sense[:examples] }.uniq { |e| e[:id] }
-
-      examples
-        .sort_by { |example| example[:id] }
-        .to_h { |example| [example[:id], example.except(:id)] }
+      examples = {}
+      words.each do |jmdict_id, word|
+        word[:senses].flat_map { |sense| sense[:examples] }.each do |example|
+          id = example[:id]
+          exported = examples[id] ||= example.except(:id)
+          reading = @reviewed.reading(id, jmdict_id)
+          (exported[:readings] ||= {})[jmdict_id] = reading if reading
+        end
+      end
+      examples.sort.to_h
     end
 
     # Groups the dictionary entries by main spelling, since each one is a reading of it.
@@ -1743,16 +1849,9 @@ module Kanjiman
 
     # -- IDs ------------------------------------------------------------------
 
-    # Derives an ID from a text alone, so it never depends on the rest of the list.
-    def stable_id(text)
-      digest = Digest::SHA512.digest(text)
-      digest.byteslice(0, ID_BYTES).unpack1("H*").hex
-    end
+    def stable_id(text) = Kanjiman.stable_id(text)
 
-    # Has a prefix, since some proverbs are both a word and an example sentence.
-    def example_id(sentence)
-      stable_id("example:#{sentence}")
-    end
+    def example_id(sentence) = Kanjiman.example_id(sentence)
 
     # Numbers a repeated first gloss in dictionary order, such as the two 種 "species".
     def add_meaning_ids(words)
