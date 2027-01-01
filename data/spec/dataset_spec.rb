@@ -99,11 +99,9 @@ describe "the built dataset" do
     expect(used_ids.map(&:to_s)).to match_array(@dataset["examples"].keys)
   end
 
-  it "has only words with a kanji or kana in a spelling" do
+  it "names every word with a kanji or kana" do
     wrong = @readings.reject do |word|
-      [word["spelling"], *word["spellings"]].any? do |spelling|
-        spelling.match?(Kanjiman::JAPANESE_RE)
-      end
+      word["spelling"].match?(Kanjiman::JAPANESE_RE)
     end
 
     expect(wrong).to be_empty, wrong.map { |word| word["spelling"] }.join("\n")
@@ -158,6 +156,17 @@ describe "the built dataset" do
     end
 
     expect(missing).to be_empty, missing.join("\n")
+  end
+
+  it "has the numbers that only combine basic ones in N5" do
+    numbers = @readings.select do |word|
+      is_number = word["meanings"].first["pos"].include?("num")
+      is_number && word["spelling"].match?(Kanjiman::NUMBER_RE)
+    end
+    names = numbers.map { |word| word["spelling"] }
+
+    expect(names).to include("十一", "二十", "九十", "三百", "八千")
+    expect(numbers.map { |word| read_level(word) }.uniq).to eq([5])
   end
 
   it "shows an example for every common word in N5 and N4" do

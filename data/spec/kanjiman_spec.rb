@@ -26,11 +26,12 @@ describe Kanjiman::Build do
     reading: "よみ#{id}",
     common: true,
     glosses: ["gloss"],
-    misc: []
+    misc: [],
+    pos: ["n"]
   )
     form = { common: common, tags: [] }
     senses = glosses.map do |gloss|
-      { partOfSpeech: ["n"], gloss: [{ text: gloss }], misc: misc, info: [] }
+      { partOfSpeech: pos, gloss: [{ text: gloss }], misc: misc, info: [] }
     end
 
     {
@@ -138,7 +139,8 @@ describe Kanjiman::Build do
       create_word("51", "丈", reading: "だけ", glosses: ["only"], misc: ["uk"]),
       create_word("52", reading: "グローバル", glosses: ["global"]),
       create_word("53", "ＦＡＸ", reading: "ファックス", glosses: ["fax"]),
-      create_word("54", "２０", "二十", reading: "にじゅう", glosses: ["twenty"])
+      create_word("54", "２０", "二十", reading: "にじゅう", pos: ["num"]),
+      create_word("55", "Ｋ-ＰＯＰ", "Ｋポップ", reading: "ケーポップ")
     ]
     words = [
       *listed,
@@ -248,11 +250,19 @@ describe Kanjiman::Build do
       expect(camera["level"]).to eq("jlpt" => "N4", "grade" => 0b000000111)
     end
 
-    it "skips words that no spelling writes in kanji or kana" do
+    it "skips a word whose main spelling is in Latin letters, if it has no kanji" do
       words = build_dataset["words"]
 
-      expect(words).not_to have_key("ＦＡＸ")
-      expect(words).to have_key("２０")
+      expect(words.keys).not_to include("ＦＡＸ", "Ｋ-ＰＯＰ", "Ｋポップ")
+    end
+
+    it "names a number by its kanji and puts it in N5" do
+      words = build_dataset["words"]
+      twenty = words["二十"]["readings"].first
+
+      expect(words).not_to have_key("２０")
+      expect(twenty["spellings"]).to eq(["２０"])
+      expect(twenty["level"]["jlpt"]).to eq("N5")
     end
 
     it "matches a listed kana word only if no word with kanji sounds the same" do

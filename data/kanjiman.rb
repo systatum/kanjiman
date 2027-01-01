@@ -55,6 +55,7 @@ module Kanjiman
   NINJAL_SCHOOL_FILE = "kyoikukihongoi_2009B.csv"
   NINJAL_LEARNER_FILE = "rokusyutaisyo.csv"
   BASIC_LEVELS = [5, 4].freeze
+  EASIEST_LEVEL = 5
   HARDEST_LEVEL = 1
 
   # Number of leading SHA-512 bytes in an ID. Fits a JavaScript number.
@@ -146,6 +147,8 @@ module Kanjiman
 
   KANJI_RE = /[\p{Han}々〆ヶ]/
   JAPANESE_RE = /[\p{Han}\p{Hiragana}\p{Katakana}]/
+  # Matches a number that only combines basic ones, such as 二十 or 三百.
+  NUMBER_RE = /\A[一二三四五六七八九十百千]{2,}\z/
   # Ends at the last kanji, without most endings that change: 食べ歩 in 食べ歩く.
   KANJI_STEM = /\A.*#{KANJI_RE}/
   MAX_STEM_LENGTH = 10
@@ -1085,9 +1088,13 @@ module Kanjiman
         kana_forms = word["kana"] if kana_forms.empty?
         # A word without kanji uses its kana as the spelling.
         spellings = (kanji_forms.empty? ? kana_forms : kanji_forms).map { |k| k["text"] }
-        # Skips words such as ＦＡＸ, which teach no Japanese writing.
-        next if spellings.none? { |spelling| spelling.match?(JAPANESE_RE) }
+        unless spellings.first.match?(JAPANESE_RE)
+          # Names ２０ by its kanji 二十, and skips words without any, such as ＦＡＸ.
+          with_kanji, others = spellings.partition { |text| text.match?(KANJI_RE) }
+          next if with_kanji.empty?
 
+          spellings = with_kanji + others
+        end
         primary = spellings.first
 
         result[id] = {
@@ -1448,6 +1455,12 @@ module Kanjiman
         end
       end
       BASIC_WORD_LEVELS.each { |id, level| words[id][:jlpt] = level if words.key?(id) }
+
+      numbers = words.values.select do |word|
+        is_number = word[:senses].first[:pos].include?("num")
+        is_number && word[:spellings].first.match?(NUMBER_RE)
+      end
+      numbers.each { |word| word[:jlpt] = EASIEST_LEVEL }
     end
 
     # Finds the word of a row by its form and meaning, or nil when several words fit.
