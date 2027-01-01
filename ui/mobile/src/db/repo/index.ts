@@ -13,5 +13,8 @@ export const repo = {
 }
 
 // Re-exports these, so that tests only need to mock this module.
-export { prepareDictionary } from "@db/dictionary"
-export { runMigrations } from "@db/migrate"
+export {
+  onDictionaryDamage,
+  repairDictionary,
+  startDatabases,
+} from "@db/startup"

@@ -1,6 +1,6 @@
 import { DictionaryStage } from "@constants/dictionary"
 import { RegistryKey } from "@constants/registry"
-import { waitUntilQuiet } from "@db/driver"
+import { dictionaryFile, waitUntilQuiet } from "@db/driver"
 import dictionary from "@db/repo/DictionaryRepo"
 import { dictionaryRegistry } from "@db/repo/RegistryRepo"
 import { readDataset } from "@services/dataset"
@@ -15,6 +15,7 @@ const CORE_SHARE = 0.3
 /** Saves rows in the background, one batch at a time, while the next ones are built. */
 class Saver {
   private saving = Promise.resolve()
+  private readonly generation = dictionaryFile.generation
 
   constructor(
     private readonly rows: DictionaryRows,
@@ -26,7 +27,15 @@ class Saver {
     if (this.isInBackground()) {
       await waitUntilQuiet()
     }
+    this.checkFile()
     this.saving = dictionary.add(this.rows.take())
+  }
+
+  /** Stops if a repair has deleted the file, since another run fills the new one. */
+  checkFile(): void {
+    if (dictionaryFile.generation !== this.generation) {
+      throw new Error("The dictionary was deleted while it was being filled")
+    }
   }
 
   async saveFullBatch(): Promise<void> {
@@ -75,6 +84,7 @@ async function fillDictionary(
     onProgress(Math.min(progress / CORE_SHARE, 1))
     if (rows.hasAllCoreWords) {
       await linkKanji()
+      saver.checkFile()
       await markStage(DictionaryStage.CORE_READY)
       isCoreReady = true
       onCoreReady()
@@ -84,7 +94,9 @@ async function fillDictionary(
   await linkKanji()
   const coreIds = rows.addUncoveredReadings()
   await saver.saveAll()
+  saver.checkFile()
   await dictionary.markCore(coreIds)
+  saver.checkFile()
   await markStage(DictionaryStage.COMPLETE)
 }
 

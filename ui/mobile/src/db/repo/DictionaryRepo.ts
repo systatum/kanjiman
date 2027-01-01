@@ -58,7 +58,7 @@ class DictionaryRepo {
         return [insert.sql, insert.params as Scalar[]]
       },
     )
-    await dictionaryFile.connection.executeBatch(commands)
+    await dictionaryFile.executeTogether(commands)
   }
 
   async markCore(readingIds: number[]): Promise<void> {

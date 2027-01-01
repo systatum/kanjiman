@@ -40,6 +40,8 @@ export function open() {
   })
 
   return {
+    getDbPath: () => "/memory",
+    close: () => database.close(),
     executeSync: (query: string) => {
       database.exec(query)
     },

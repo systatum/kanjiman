@@ -3,7 +3,7 @@ import { DictionaryStage } from "@constants/dictionary"
 import { RegistryKey } from "@constants/registry"
 import { DatabaseFile } from "@db/DatabaseFile"
 import { dictionaryFile } from "@db/driver"
-import { migrate, runMigrations } from "@db/migrate"
+import { migrate } from "@db/migrate"
 import { dictionaryRegistry } from "@db/repo/RegistryRepo"
 
 describe("migrate", () => {
@@ -18,9 +18,7 @@ describe("migrate", () => {
     const { rows } = await file.connection.execute("SELECT * FROM words")
     expect(rows).toEqual([])
   })
-})
 
-describe("runMigrations", () => {
   it("keeps the dictionary of an app that had everything in one file", async () => {
     const { m0000, m0001, m0002 } = dictionaryMigrations.migrations
     await migrate(dictionaryFile, { m0000, m0001, m0002 })
@@ -30,7 +28,7 @@ describe("runMigrations", () => {
       [RegistryKey.DICT_STAGE, JSON.stringify(state)],
     )
 
-    await runMigrations()
+    await migrate(dictionaryFile, dictionaryMigrations.migrations)
 
     const saved = await dictionaryRegistry.get(RegistryKey.DICT_STAGE)
     expect(saved).toEqual(state)

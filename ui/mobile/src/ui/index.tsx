@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react"
 import { StatusBar } from "react-native"
 import { DefaultTheme, NavigationContainer } from "@react-navigation/native"
 import { SafeAreaProvider } from "react-native-safe-area-context"
-import { prepareDictionary, runMigrations } from "@db/repo"
+import { onDictionaryDamage, repairDictionary, startDatabases } from "@db/repo"
 import LoadingScreen from "@ui/screens/LoadingScreen"
 import StartupFailure from "@ui/fragments/StartupFailure"
 import Router from "@ui/router"
@@ -22,14 +22,18 @@ function App(): React.JSX.Element {
   const [progress, setProgress] = useState<number>()
 
   useEffect(() => {
-    async function bootstrap() {
-      await runMigrations()
-      await prepareDictionary(setProgress, announceDictionaryUpdate)
+    const prepare = (run: typeof startDatabases) => {
+      setStartup(Startup.LOADING)
+      run({
+        onProgress: setProgress,
+        onComplete: announceDictionaryUpdate,
+      }).then(
+        () => setStartup(Startup.READY),
+        () => setStartup(Startup.FAILED),
+      )
     }
-    bootstrap().then(
-      () => setStartup(Startup.READY),
-      () => setStartup(Startup.FAILED),
-    )
+    prepare(startDatabases)
+    return onDictionaryDamage(() => prepare(repairDictionary))
   }, [])
 
   if (startup === Startup.LOADING) {

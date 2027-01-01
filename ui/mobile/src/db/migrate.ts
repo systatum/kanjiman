@@ -1,7 +1,4 @@
-import dictionaryMigrations from "../../drizzle/dictionary/migrations"
-import learnerMigrations from "../../drizzle/learner/migrations"
 import type { DatabaseFile } from "./DatabaseFile"
-import { dictionaryFile, learnerFile } from "./driver"
 
 const MIGRATIONS_TABLE = "__kanjiman_migrations"
 
@@ -10,9 +7,10 @@ const MIGRATIONS_TABLE = "__kanjiman_migrations"
  * since the migrator of drizzle-orm does not work with it.
  */
 export async function migrate(
-  { connection }: DatabaseFile,
+  file: DatabaseFile,
   migrationsByTag: Record<string, string>,
 ): Promise<void> {
+  const { connection } = file
   await connection.execute(
     `CREATE TABLE IF NOT EXISTS ${MIGRATIONS_TABLE} (tag TEXT PRIMARY KEY NOT NULL)`,
   )
@@ -31,14 +29,9 @@ export async function migrate(
 
     // Saves the change together with its tag, so that no launch finds half of it.
     const statements = migrationSQL.split("--> statement-breakpoint")
-    await connection.executeBatch([
+    await file.executeTogether([
       ...statements.map((statement): [string] => [statement]),
       [`INSERT INTO ${MIGRATIONS_TABLE} (tag) VALUES (?)`, [tag]],
     ])
   }
-}
-
-export async function runMigrations(): Promise<void> {
-  await migrate(learnerFile, learnerMigrations.migrations)
-  await migrate(dictionaryFile, dictionaryMigrations.migrations)
 }

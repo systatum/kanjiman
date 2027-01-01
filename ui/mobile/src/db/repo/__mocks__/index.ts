@@ -32,6 +32,8 @@ export const repo = {
   },
 }
 
-export const prepareDictionary = jest.fn(async () => {})
+export const startDatabases = jest.fn(async () => {})
 
-export const runMigrations = jest.fn(async () => {})
+export const repairDictionary = jest.fn(async () => {})
+
+export const onDictionaryDamage = jest.fn(() => () => {})
