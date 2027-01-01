@@ -1,6 +1,7 @@
 import React from "react"
-import { View } from "react-native"
+import { useWindowDimensions, View } from "react-native"
 import { StyleSheet, useUnistyles } from "react-native-unistyles"
+import { MAX_FONT_SCALE } from "@constants/fonts"
 import type { ListPlace } from "@db/repo/places"
 import { useIntl } from "@i18n"
 import { messages } from "@i18n/message"
@@ -9,6 +10,10 @@ import type { IconName } from "@ui/fragments/Icon"
 import IconButton from "@ui/fragments/IconButton"
 
 const ICON_SIZE = 20
+const FONT_SIZE = 15
+// Leaves each character slightly more room than it needs. Some screens round the width of
+// each one up, and Android then hides the last number.
+const ROOM_PER_CHARACTER = FONT_SIZE * 0.52
 
 interface Props {
   place: ListPlace
@@ -45,10 +50,13 @@ function ListPager(props: Props): React.JSX.Element {
   const { place, onOpen } = props
   const { position, total, previousId, nextId } = place
   const { formatMessage } = useIntl()
+  const { fontScale } = useWindowDimensions()
   const label = formatMessage(
     { id: messages.pager.position },
     { position, total },
   )
+  const minWidth =
+    label.length * ROOM_PER_CHARACTER * Math.min(fontScale, MAX_FONT_SCALE)
   return (
     <View style={styles.pager}>
       <PagerButton
@@ -57,7 +65,7 @@ function ListPager(props: Props): React.JSX.Element {
         targetId={previousId}
         onOpen={onOpen}
       />
-      <AppText style={styles.position}>{label}</AppText>
+      <AppText style={[styles.position, { minWidth }]}>{label}</AppText>
       <PagerButton
         icon="next"
         label={formatMessage({ id: messages.pager.next })}
@@ -75,7 +83,8 @@ const styles = StyleSheet.create((theme) => ({
     gap: 11,
   },
   position: {
-    ...theme.typeface("bold", 15, "body"),
+    ...theme.typeface("bold", FONT_SIZE, "body"),
+    textAlign: "center",
     color: theme.colors.text,
   },
 }))
