@@ -146,7 +146,7 @@ Notes:
 - A kanji's `words` are sorted: common first, then easier listed JLPT level (estimates do not count), then corpus frequency (`rank`), then shorter. Single-kanji words (e.g. 給う) are included; filter on the key's kanji count for compounds only.
 - Irregular, outdated and search-only spellings (JMdict `iK`/`oK`/`sK`) are dropped, so they don't link a word to a kanji.
 - `furigana` readings are hiragana while kanji `on` readings are katakana; convert before matching (e.g. to group words by which reading of the kanji they use). ~8k words have no furigana, over half of them since they have no kanji.
-- **Word JLPT level** (`level.jlpt`) comes from yomitan-jlpt-vocab by JMdict id. Some of its IDs name another word with the same sound, such as これ (hey) for 此れ (this), so `JLPT_ID_CORRECTIONS` in the script corrects them. Words it lacks are filled from open-anki-jlpt-decks when spelling and reading match exactly one word. That second list also wins if it has a word in N5 or N4 with the same meaning and the first list has it in a harder level, such as 冊 (counter for books) in N1. Other common words get an estimate, from their kanji, their corpus frequency and the NINJAL word lists. Words without kanji have their own estimate. The data does not mark which levels are estimates. Tested on words with a known level, the estimate is exact for about 45% and within one level for about 92%, or 40% and 85% for words without kanji. A common word made only of N5 kanji gets no estimate harder than N3, and `input/word_levels.csv` holds the levels that were set by hand. Rare words outside the lists are set to N1.
+- **Word JLPT level** (`level.jlpt`) comes from yomitan-jlpt-vocab by JMdict id. Some of its IDs name another word with the same sound, such as これ (hey) for 此れ (this), so `JLPT_ID_CORRECTIONS` in the script corrects them. Words it lacks are filled from open-anki-jlpt-decks when spelling and reading match exactly one word. That second list also wins if it has a word in N5 or N4 with the same meaning and the first list has it in a harder level, such as 冊 (counter for books) in N1. Other common words get an estimate, from their kanji, their corpus frequency and the NINJAL word lists. Words without kanji have their own estimate. The data does not mark which levels are estimates. Tested on words with a known level, the estimate is exact for about 45% and within one level for about 92%, or 40% and 85% for words without kanji. A common word made only of N5 kanji gets no estimate harder than N3, and `input/word_levels.csv` holds the levels that were reviewed one by one (see [Correcting a word level](#correcting-a-word-level)). Rare words outside the lists are set to N1.
 - **Grade** (`level.grade`, on kanji and words) is a bit flag with one bit per Japanese school year, where year `n` has the value `1 << (n - 1)`. Years 1 to 6 are elementary school and 7 to 9 are junior high.
 
   | Years | Bits | `grade` | Used for |
@@ -218,8 +218,29 @@ cd data && DATASET=/tmp/trial.json bundle exec rspec spec/dataset_spec.rb
 
 - `input/kanji_ranks/<name>.txt`: one kanji per line in rank order (or `kanji,rank`); `#` starts a comment. Becomes `kanji[c].rank.<name>`.
 - `input/word_tags/<tag>.txt`: one JMdict id or kanji spelling per line. Adds `<tag>` to the word's `tags` (e.g. `Minna 1.txt`, `Core 2k.txt`).
-- `input/word_levels.csv`: the JLPT level of words that were checked by hand, by JMdict id. It wins over the lists and the estimate. The word, reading and meaning are only for the reader. It covers the common words made only of N5 and N4 kanji that no list has and whose estimate was N2 or N1: months, dates and counting are in N5, everyday words in N4, and the hard ones, such as 白書 (white paper), stay in N2 or N1. NINJAL's school stages, its learner lists and the corpus frequency helped to decide.
+- `input/word_levels.csv`: the reviewed JLPT level of words, by JMdict id. It wins over the lists and the estimate. It covers the common words made only of N5 and N4 kanji that no list has and whose estimate was N2 or N1: months, dates and counting are in N5, everyday words in N4, and the hard ones, such as 白書 (white paper), stay in N2 or N1. NINJAL's school stages, its learner lists and the corpus frequency helped to decide.
 - `input/meaning_overrides.tsv`: `<kanji><TAB><meanings to put first, comma-separated>`, applied after the automatic meaning order. Meanings not in the kanji's list are added.
+
+### Correcting a word level
+
+There is no official JLPT word list, so a level can be debatable. If one looks wrong to you:
+
+1. Find the word in `input/word_levels.csv` and change the number in its `level` column, from 5 for N5 (easiest) to 1 for N1 (hardest). For example, this row puts 本屋 (bookstore) in N5:
+
+   ```csv
+   level,jmdict_id,word,reading,meaning
+   5,1522240,本屋,ほんや,"bookstore, bookshop"
+   ```
+
+2. If the word has no row, add one. The `jmdict_id` decides which word gets the level, and each reading has its own, such as いちにち and ついたち of 一日. This command run in `data/` shows them:
+
+   ```sh
+   zstdcat dist/kanjiman.json.zst | jq -c '.words["一日"].readings[] | [.jmdict_id, .kana[0].text, .level.jlpt]'
+   ```
+
+   The word and reading must be written as in the dataset, because the tests compare them. The meaning is only for the reader.
+
+3. [Rebuild](#running) the dataset and run the [tests](#tests). They check that every row has its level in the dataset. They also fail if a basic word of the second list gets harder than its N5 or N4 there, or if a common word in N5 or N4 has no example.
 
 ## Files
 
