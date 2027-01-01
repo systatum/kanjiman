@@ -1609,13 +1609,15 @@ module Kanjiman
       kanji.each_value { |entry| entry[:words].sort_by! { |id| word_sort_key(words[id]) } }
     end
 
-    # Most useful words first: common, then easier JLPT level, then corpus frequency, then shorter.
+    # Most useful words first: common, then easier JLPT level, then corpus frequency, then
+    # shorter. The ID settles ties, so that every computer writes the same order.
     def word_sort_key(word)
       [
         word[:common] ? 0 : 1,
         -(word[:jlpt] || 0),
         word[:rank] || Float::INFINITY,
-        word[:spellings].first.length
+        word[:spellings].first.length,
+        word[:id].to_i
       ]
     end
 
