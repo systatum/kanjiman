@@ -27,6 +27,7 @@ describe "the built dataset" do
     "コピーする" => "1050590", "～時間" => "1315920", "～すぎ" => "1195960",
     "そう; そうです" => "2137720", "誰か" => "1416840", "～番" => "2022640",
     "ゆっくりと" => "1013050", "ラジオカセ" => "1138960", "～中" => "2083570",
+    "欲しい" => "1547330",
     "～家" => "2220280"
   }
 
@@ -226,11 +227,12 @@ describe "the built dataset" do
   end
 
   it "has every reviewed grammar entry at its level, and no other" do
-    path = File.join(Kanjiman::INPUT_DIR, "grammar.csv")
-    rows = CSV.read(path, headers: true)
-    levels = rows.to_h { |row| [row["jmdict_id"], "N#{row["level"]}"] }
+    rows = %w[grammar.csv grammar_senses.csv].flat_map do |name|
+      CSV.read(File.join(Kanjiman::INPUT_DIR, name), headers: true).map(&:to_h)
+    end
+    levels = rows.to_h { |row| [row["pattern"], "N#{row["level"]}"] }
 
-    found = @grammar.to_h { |entry| [entry["jmdict_id"], entry["level"]["jlpt"]] }
+    found = @grammar.to_h { |entry| [entry["pattern"], entry["level"]["jlpt"]] }
 
     expect(found).to eq(levels)
   end

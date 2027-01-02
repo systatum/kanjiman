@@ -44,6 +44,13 @@ level,jmdict_id,pattern,reading,meaning
 5,2457920,〜ですか,ですか,indicates question
 5,2257550,〜ない,ない,not
 5,1631750,〜がる,がる,to show signs of being; to feel
+5,2210290,〜ます,ます,expresses politeness towards the listener (or reader)
+5,2210300,〜ましょう,ましょう,I'll
+5,2210320,〜ません,ません,not
+5,2210330,〜ませんでした,ませんでした,suffix used to negate a verb in the past tense
+5,2654250,〜た,た,did; (have) done
+5,2258690,〜ないで,ないで,without doing ...
+5,2160680,〜ほうがいい,ほうがいい,had better ...
 4,1006610,〜そう,そう,appearing that; seeming that
 4,2143350,〜かも,かも,may; might
 4,2853889,〜けれど,けれど,but; however
@@ -106,6 +113,10 @@ level,jmdict_id,pattern,reading,meaning
 4,2683060,〜なんです,なんです,it is assuredly that ...; can say with confidence that ...
 4,2140410,〜なのだ,なのだ,it is assuredly that ...; can say with confidence that ...
 4,2084000,〜になると,になると,when it becomes; when it comes to
+4,2654270,〜て,て,and
+4,2568000,〜られる,られる,"indicates passive voice (incl. the ""suffering passive"")"
+4,2568020,〜させる,させる,auxiliary verb indicating the causative voice
+4,1012170,〜までに,までに,by; not later than
 3,2100710,〜かもしれん,かもしれん,may; might
 3,1610040,〜せい,せい,consequence; outcome
 3,2724560,〜のせいで,のせいで,because of; owing to

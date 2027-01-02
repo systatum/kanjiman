@@ -1310,11 +1310,28 @@ level,jmdict_id,word,reading,meaning
 1,1499760,風下,かざしも,"leeward, lee"
 1,1288170,黒木,くろき,unbarked lumber
 1,1579030,黒白,くろしろ,"black and white, right and wrong"
+1,1267130,故に,ゆえに,therefore
 5,1132620,メール,メール,email
 5,1077720,チケット,チケット,ticket
 5,1053280,コンビニ,コンビニ,convenience store
 5,2002400,ううん,ううん,"um, er"
 5,2122310,え,え,"eh?, what?"
+5,1000420,彼の,あの,that
+5,2008670,そうですね,そうですね,"that's so, isn't it"
+5,1270680,御免なさい,ごめんなさい,I'm sorry
+5,1295060,済みません,すみません,excuse me
+5,1410800,頂きます,いただきます,thank you (for the meal just served)
+5,1001780,お休みなさい,おやすみなさい,good night
+5,1000930,いらっしゃいませ,いらっしゃいませ,welcome
+5,1541040,有難うございます,ありがとうございます,thank you
+5,2845468,有難うございました,ありがとうございました,thank you
+5,1612720,どうも有難う,どうもありがとう,thank you very much
+5,1625780,初めまして,はじめまして,nice to meet you
+5,1008960,どうぞ宜しく,どうぞよろしく,pleased to meet you
+5,1005080,ご馳走様でした,ごちそうさまでした,thank you for the meal
+5,1009250,どの位,どのくらい,how long
+5,2068080,どれ位,どれくらい,how long
+5,1163420,一緒に,いっしょに,together (with)
 4,2850805,ですが,ですが,"but, however"
 4,1202260,皆様,みなさま,everyone
 4,1022880,インターネット,インターネット,Internet
@@ -1328,6 +1345,17 @@ level,jmdict_id,word,reading,meaning
 4,1017240,アドレス,アドレス,address
 4,1333520,週末,しゅうまつ,weekend
 4,1524670,毎回,まいかい,"every time, each round"
+4,1001540,おめでとう御座います,おめでとうございます,congratulations
+4,1554530,良かったら,よかったら,if you like
+4,1009240,どの様,どのよう,what sort
+4,2748190,どの様に,どのように,how
+4,1004510,こちらこそ,こちらこそ,it is I who should say so
+4,2839191,他にも,ほかにも,furthermore
+4,1612790,可笑しな,おかしな,funny
+4,1611030,何でも,なんでも,any
+4,2858616,それじゃ,それじゃ,"well, ..."
+4,2093030,そうか,そうか,is that so?
+4,1000730,いけない,いけない,bad
 3,1008030,つい,つい,just (now)
 3,1006630,そうすると,そうすると,"having done that, if that is done"
 3,1126560,マイ,マイ,"my, one's own"
@@ -1470,6 +1498,32 @@ level,jmdict_id,word,reading,meaning
 3,1409610,体調,たいちょう,"physical condition, state of health"
 3,1276150,口座,こうざ,account (e.g. bank)
 3,1441210,転職,てんしょく,"change of job, change of occupation"
+3,1597125,仮令,たとえ,even if
+3,1006850,その為,そのため,hence
+3,1004640,このため,このため,because of this
+3,1004820,これ迄,これまで,so far
+3,2026520,それより,それより,apart from that
+3,1007400,だったら,だったら,if it's the case
+3,2027100,何れ丈,どれだけ,how much
+3,1007070,それ等,それら,those
+3,1305510,仕様がない,しょうがない,there's no (other) way
+3,2837391,どちらでもない,どちらでもない,neither
+3,2008040,斯うして,こうして,thus
+3,2008650,然うした,そうした,such
+3,2871535,ですので,ですので,because
+3,2008880,だけれども,だけれども,but
+3,2864165,だけども,だけども,but
+3,2762810,然うしたら,そうしたら,then
+3,2856217,そしたら,そしたら,then
+3,2084030,然うすれば,そうすれば,if so
+3,2197170,その内に,そのうちに,before very long
+3,1979920,貴方,あんた,you
+3,1483160,彼奴,あいつ,he
+3,1579070,此奴,こいつ,he
+3,1006600,其奴,そいつ,he
+3,1012510,若しかしたら,もしかしたら,perhaps
+3,1606710,態々,わざわざ,expressly
+3,1437260,的,てき,-ical
 2,1595125,心,しん,"heart, mind"
 2,1606800,割り,わり,"rate, ratio"
 2,1282270,講座,こうざ,course (e.g. of lectures)
@@ -1496,3 +1550,9 @@ level,jmdict_id,word,reading,meaning
 2,1481130,反論,はんろん,"objection, refutation"
 2,1373160,数値,すうち,numerical value
 2,1316510,次元,じげん,dimension
+2,1328650,殊に,ことに,especially
+2,1982300,どうしようもない,どうしようもない,it cannot be helped
+2,2096190,ひょっとして,ひょっとして,by any chance
+2,2578100,どちらにせよ,どちらにせよ,in either case (used specifically in the instance of two possible outcomes or situations)
+2,1009020,どうやら,どうやら,possibly
+2,1605980,余程,よほど,very
