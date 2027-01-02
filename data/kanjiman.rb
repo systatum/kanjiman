@@ -1609,11 +1609,14 @@ module Kanjiman
       matches.first if matches.one?
     end
 
-    # Drops the words without kanji that are neither common nor on a JLPT list.
+    # Drops the words without kanji that are neither common nor on a JLPT list. Keeps the
+    # grammar, such as ましょう, which JMdict does not mark as common.
     def drop_rare_kana_words(words)
-      words.reject! do |_id, word|
-        Kanjiman.kana_word?(word) && !word[:common] && !word[:jlpt]
-      end
+      words.reject! { |_id, word| rare_kana_word?(word) && !grammar?(word) }
+    end
+
+    def rare_kana_word?(word)
+      Kanjiman.kana_word?(word) && !word[:common] && !word[:jlpt]
     end
 
     # Drops the entries that a review found to be no words, such as てる, which is only the
@@ -1628,18 +1631,68 @@ module Kanjiman
     # Marks the entries that are grammar, such as なら, with their pattern and level. Runs
     # after the other steps, so that it changes nothing about the words and kanji.
     def mark_grammar(words)
-      path = File.join(INPUT_DIR, "grammar.csv")
-      return unless File.exist?(path)
-
       patterns = Set[]
-      CSV.foreach(path, headers: true) do |row|
-        word = words[row["jmdict_id"]]
+      [*grammar_rows, *grammar_sense_rows].each do |row|
         raise "#{row["pattern"]} is listed twice" unless patterns.add?(row["pattern"])
-        raise "#{row["pattern"]} is not in the dictionary (#{row["jmdict_id"]})" unless word
+      end
 
+      grammar_rows.each do |row|
+        word = find_grammar_entry(words, row)
         word[:pattern] = row["pattern"]
         word[:jlpt] = row["level"].to_i
       end
+      split_grammar_senses(words)
+    end
+
+    # Moves the senses that are grammar out of a word, such as "to try ..." of 見る, which
+    # only てみる has. Drops what is left of an entry if it has no other sense, or if it is
+    # only there for its grammar, such as the "wow" of ても.
+    def split_grammar_senses(words)
+      moved = grammar_sense_rows.map do |row|
+        word = find_grammar_entry(words, row)
+        senses = row["senses"].split.map { |number| word[:senses].fetch(number.to_i - 1) }
+        [row, word, senses]
+      end
+      moved.each do |row, word, senses|
+        word[:senses] = word[:senses].reject { |sense| senses.any? { |s| s.equal?(sense) } }
+        entry = create_grammar_entry(row, word, senses)
+        words[entry[:id]] = entry
+      end
+      words.reject! do |_id, word|
+        is_rare = Kanjiman.kana_word?(word) && !word[:common]
+        word[:senses].empty? || (is_rare && !word[:pattern] && grammar?(word))
+      end
+    end
+
+    def create_grammar_entry(row, word, senses)
+      word.merge(
+        id: stable_id("grammar:#{row["pattern"]}").to_s,
+        spellings: row["forms"].split,
+        senses: senses,
+        pattern: row["pattern"],
+        kana: [],
+        jlpt: row["level"].to_i
+      )
+    end
+
+    def find_grammar_entry(words, row)
+      words[row["jmdict_id"]] ||
+        raise("#{row["pattern"]} is not in the dictionary (#{row["jmdict_id"]})")
+    end
+
+    # Tells if only a part of the entry is grammar, or all of it.
+    def grammar?(word)
+      @grammar_ids ||= [*grammar_rows, *grammar_sense_rows].to_set { |row| row["jmdict_id"] }
+      @grammar_ids.include?(word[:id])
+    end
+
+    def grammar_rows = @grammar_rows ||= read_input("grammar.csv")
+
+    def grammar_sense_rows = @grammar_sense_rows ||= read_input("grammar_senses.csv")
+
+    def read_input(name)
+      path = File.join(INPUT_DIR, name)
+      File.exist?(path) ? CSV.read(path, headers: true).map(&:to_h) : []
     end
 
     # Gives every remaining word a level: an estimate if common, else the hardest.

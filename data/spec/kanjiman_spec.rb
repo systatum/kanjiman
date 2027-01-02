@@ -129,7 +129,7 @@ describe Kanjiman::Build do
     kana_only = [
       create_word("41", reading: "カメラ", common: false, glosses: ["camera"]),
       create_word("42", reading: "ケーキ", glosses: ["cake"]),
-      create_word("43", reading: "ガバリ", common: false),
+      create_word("43", reading: "ガバリ", common: false, glosses: %w[bang wow]),
       create_word("44", reading: "パパ", glosses: ["papa"]),
       create_word("45", "幾ら", reading: "いくら", glosses: ["how much"]),
       create_word("46", reading: "いくら", glosses: ["salmon roe"]),
@@ -338,6 +338,49 @@ describe Kanjiman::Build do
         linked_words = dataset["kanji"].values.flat_map { |kanji| kanji["words"] }
 
         expect(linked_words).not_to include("学匪")
+      end
+    end
+
+    it "keeps grammar without kanji that is not common" do
+      grammar = "level,jmdict_id,pattern,reading,meaning\n5,43,〜ガバリ,ガバリ,gloss\n"
+      write_source("input/grammar.csv", grammar)
+
+      expect(build_dataset["grammar"]).to have_key("〜ガバリ")
+    end
+
+    context "with a sense that is grammar" do
+      let(:dataset) do
+        write_source("input/grammar_senses.csv", <<~CSV)
+          level,jmdict_id,senses,pattern,forms,meaning
+          4,22,2,〜学匪る,学匪る がくひる,gloss
+          4,34,1,〜せいぶつ,せいぶつ,organism
+          4,43,1,〜ガバリ,ガバリ,gloss
+        CSV
+        build_dataset
+      end
+
+      it "lists the sense as grammar with its forms and level" do
+        entry = dataset["grammar"]["〜学匪る"]
+
+        expect(entry["forms"]).to eq(%w[学匪る がくひる])
+        expect(entry["level"]).to eq("jlpt" => "N4")
+        expect(entry["meanings"].size).to eq(1)
+      end
+
+      it "leaves the other senses with the word" do
+        word = dataset["words"]["学匪"]["readings"].first
+
+        expect(word["meanings"].size).to eq(1)
+      end
+
+      it "does not bring back the rest of a rare word" do
+        expect(dataset["words"]).not_to have_key("ガバリ")
+      end
+
+      it "drops a word that has no other sense" do
+        readings = dataset["words"]["生物"]["readings"]
+
+        expect(readings.map { |reading| reading["jmdict_id"] }).to eq(["35"])
       end
     end
 
