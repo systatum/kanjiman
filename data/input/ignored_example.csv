@@ -933,7 +933,6 @@ id,jmdict_id,word,reading,ja,reason
 982262076594,2568000,られる,られる,天皇陛下が皇居にお戻りになられる。,unnatural translation
 450106065789,2568020,させる,させる,子供に本を読ませる,"shows the causative, not permission"
 428394686840,1012170,迄に,までに,これほどまでに平和を切望した事はかつて無い。,"これほどまでに means to such an extent, not by"
-53572279488,1207610,掛ける,かける,○○とかけて××と解く。,"had no English translation, now a custom example"
 821843230442,1582090,天地,てんち,天地ひっくり返し,"had no English translation, now a custom example"
 375791257721,1371070,推す,おす,これは推せる,"had no English translation, now a custom example"
 938875911355,1386320,節度,せつど,節度ある交流,"had no English translation, now a custom example"
@@ -958,3 +957,105 @@ id,jmdict_id,word,reading,ja,reason
 223679521470,1413120,大王,だいおう,阿輩&x96de弥はオホキミで、大王(ヤマト王権)とされる。,broken character in the text
 68857894172,1254070,欠番,けつばん,<ref>第三は発起人の意見対立により開業に至らず当時欠番となっていた。,broken markup in the text
 973462306726,2660240,乗船場,じょうせんじょう,1800「1730」（1130）　犬山橋右岸の乗船場より屋形船に乗船。,"times without a colon, hard to read"
+19904186988,1371070,推す,おす,○○さん推すしかない。,has a blank or stand-in instead of a concrete text
+53572279488,1207610,掛ける,かける,○○とかけて××と解く。,has a blank or stand-in instead of a concrete text
+67733076588,1048550,ゲスト,ゲスト,今日のゲストは、なんと、○○役の○○さんです！,has a blank or stand-in instead of a concrete text
+131238749566,2146000,〇〇,まるまる,老中と同じ官名（○○守、○○大輔など）は、自主的に避けられた。,has a blank or stand-in instead of a concrete text
+521040928115,2146000,〇〇,まるまる,○○地方の門徒を「○○門徒」と、地域単位で用いられる場合もある。,has a blank or stand-in instead of a concrete text
+1022448679149,2146000,〇〇,まるまる,各番組では、「上(下)京○○番会社」を設立して、資金運用に当たった。,has a blank or stand-in instead of a concrete text
+147105680756,1584030,墓石,ぼせき,墓石に「○○県士族　何某之墓」と彫った例も多い。,has a blank or stand-in instead of a concrete text
+174367173481,1952960,数え方,かぞえかた,珠の数え方には、「○○珠」以外にも「○○玉」や「○○顆」と呼ぶ事がある。,has a blank or stand-in instead of a concrete text
+209527052031,2027430,オランダ語,オランダご,XXXはオランダ語で何という意味ですか。,has a blank or stand-in instead of a concrete text
+241484503739,1316620,次世代,じせだい,■2人の子供も次世代の狂言師。,has a blank or stand-in instead of a concrete text
+241484503739,2662480,狂言師,きょうげんし,■2人の子供も次世代の狂言師。,has a blank or stand-in instead of a concrete text
+945266468961,2662480,狂言師,きょうげんし,■2人の姉もプロの狂言師。,has a blank or stand-in instead of a concrete text
+245360454908,1461980,二種,にしゅ,新生姜も古生姜も酢に漬けず、●●と二種を添える。,has a blank or stand-in instead of a concrete text
+165136450597,1115240,プッシュ,プッシュ,○○からの猛プッシュで付き合い始めた,has a blank or stand-in instead of a concrete text
+282441926995,2748680,内閣告示,ないかくこくじ,政府による正式表記（内閣告示、宮内庁告示など官報における記載）は「皇太子○○親王妃××」となる。,has a blank or stand-in instead of a concrete text
+303661019435,2210140,まい,まい,○○しねばまいね。,has a blank or stand-in instead of a concrete text
+385106976538,1309230,思い込む,おもいこむ,◯◯を敵だと思い込む,has a blank or stand-in instead of a concrete text
+414918652450,2211220,大谷派,おおたには,本願寺派・大谷派では、男性は「釋○○」、女性は「釋尼○○」である。,has a blank or stand-in instead of a concrete text
+425149732234,1237310,教派,きょうは,○○宗単立、○○派単立などというように、教義・儀礼は伝統宗派や教派に則っていることも珍しくない。,has a blank or stand-in instead of a concrete text
+518334500590,1325230,主眼,しゅがん,○○に主眼を置く,has a blank or stand-in instead of a concrete text
+780061885684,1407150,他宗,たしゅう,他宗と同じように「○○家」とのみ記する事も多い。,has a blank or stand-in instead of a concrete text
+780061885684,2107160,記する,きする,他宗と同じように「○○家」とのみ記する事も多い。,has a blank or stand-in instead of a concrete text
+816823326479,1706640,勝ち名乗り,かちなのり,行司による勝ち名乗りも、〈役相撲にかなう○○（勝った力士のしこ名）〉というものになる。,has a blank or stand-in instead of a concrete text
+855104523594,1765610,紳士録,しんしろく,履歴書や『紳士録』の類には士族という記載が残った（「○○県士族」）。,has a blank or stand-in instead of a concrete text
+879376391488,2826937,便名,びんめい,便名コードは290xx。,has a blank or stand-in instead of a concrete text
+930060591040,1628570,寄り切り,よりきり,ただいまの決まり手は「寄り切り」。寄り切って、◯◯の勝ち。,has a blank or stand-in instead of a concrete text
+1039454233215,1645810,世界観,せかいかん,○○さんの絵から窺える世界観は独特で魅力的。,has a blank or stand-in instead of a concrete text
+1051319720238,1350260,消息筋,しょうそくすじ,消息筋によると、○○社は東証一部への上場を準備している。,has a blank or stand-in instead of a concrete text
+1051319720238,2015400,社,しゃ,消息筋によると、○○社は東証一部への上場を準備している。,has a blank or stand-in instead of a concrete text
+1051319720238,2396750,東証一部,とうしょういちぶ,消息筋によると、○○社は東証一部への上場を準備している。,has a blank or stand-in instead of a concrete text
+33077443483,2267140,参考になる,さんこうになる,Ａ社のアニュアルレポートは参考になる。,has a blank or stand-in instead of a concrete text
+155985229600,1242400,近接,きんせつ,ＡへはＢから近接ことができる。,has a blank or stand-in instead of a concrete text
+192561658268,1401660,総数,そうすう,上の例が不自然であることの証拠は、構成要素Ｘが現れた総数を比較することでわかる。,has a blank or stand-in instead of a concrete text
+276493746754,1301960,傘下,さんか,なぜ、Ａ社の傘下に入ることを選んだのか。,has a blank or stand-in instead of a concrete text
+371708837458,1421380,地点,ちてん,カーブはＡ地点からＢ地点にまでわたっている。,has a blank or stand-in instead of a concrete text
+547938214306,1590190,過酷,かこく,苛酷な価格競争の中で、Ａ社は我々をけしかけてＢ社と戦わせて漁夫の利を得ようとしている。,has a blank or stand-in instead of a concrete text
+547938214306,2007980,嗾ける,けしかける,苛酷な価格競争の中で、Ａ社は我々をけしかけてＢ社と戦わせて漁夫の利を得ようとしている。,has a blank or stand-in instead of a concrete text
+704984933061,1429770,長さ,ながさ,ＡはＢの５倍の長さがある。,has a blank or stand-in instead of a concrete text
+704984933061,1268580,五倍,ごばい,ＡはＢの５倍の長さがある。,has a blank or stand-in instead of a concrete text
+841239192937,1956240,弧,こ,要素ＣとＤは弧の生成には無関係なので排除することができる。,has a blank or stand-in instead of a concrete text
+1058756735407,1379180,生成,せいせい,AとBを反応させるとCが生成されます。,has a blank or stand-in instead of a concrete text
+128941120383,1246480,串揚げ,くしあげ,肉や野菜、魚介類など単独の具を揚げたものは串カツとは呼ばず、通常は「～フライ」や「串揚げ」等と呼ばれる。,has a blank or stand-in instead of a concrete text
+147629109027,1326170,主部,しゅぶ,「主部」とは、文の中の動作をする人・物で、日本語に直した場合に「〜は」「〜が」になる部分です。,has a blank or stand-in instead of a concrete text
+784877043198,1340850,述部,じゅつぶ,「述部」とは、動作を表す部分で、最後が「〜だ」「〜する」などになる部分です。,has a blank or stand-in instead of a concrete text
+227418319414,1536140,門下生,もんかせい,後に京都へ遊学し、御典医・伊良子光通（～みつみち）の門下生となった。,has a blank or stand-in instead of a concrete text
+259578360203,2090020,宝亀,ほうき,宝亀5年（774年）紀広純、大伴駿河麻呂派遣、に侵攻した蝦夷を征討（～宝亀6年）。,has a blank or stand-in instead of a concrete text
+288605886071,2846944,接語,せつご,「～なはい」や「～や」、「～え」などの接語の他にも、独特の表現や語彙が存在する。,has a blank or stand-in instead of a concrete text
+392936160144,1353840,上代,じょうだい,「都・津（つ）」は、上代の格助詞「つ」に当てた万葉仮名で、「～の」の意味になる。,has a blank or stand-in instead of a concrete text
+392936160144,1526540,万葉仮名,まんようがな,「都・津（つ）」は、上代の格助詞「つ」に当てた万葉仮名で、「～の」の意味になる。,has a blank or stand-in instead of a concrete text
+607382483643,1885390,重層的,じゅうそうてき,なお、この重層的支配構造は「職の体系」とも呼ばれ、それぞれの立場の職務と権限を「～職」と呼んだ。,has a blank or stand-in instead of a concrete text
+640302861554,2018260,係助詞,かかりじょし,また「～ゾ」と、係助詞ゾを文末終止に用いた独特の文体が用いられている。,has a blank or stand-in instead of a concrete text
+650713836529,1253170,芸名,げいめい,市川何某という芸名は記されないことが多い。,has a blank or stand-in instead of a concrete text
+241638011880,1284280,号数,ごうすう,列車番号は304XM（Xは号数）である。,has a blank or stand-in instead of a concrete text
+803120337862,2675830,荷物車,にもつしゃ,（荷物車を含めると最大12両編成になる寝台列車「出雲_(列車)」が収まるようにするため。,has a blank or stand-in instead of a concrete text
+16437890729,1349040,少将,しょうしょう,俊章は貴族院_(日本)、陸軍少将、山形県知事などを務めた。,leftover wiki markup in the text
+110489413434,1517450,法務,ほうむ,貞観_(日本)14年（872年）には僧綱の責任者である「法務」も兼ねる慣習が成立した。,leftover wiki markup in the text
+110489413434,1845940,僧綱,そうごう,貞観_(日本)14年（872年）には僧綱の責任者である「法務」も兼ねる慣習が成立した。,leftover wiki markup in the text
+131329608831,2681690,徒罪,ずざい,裁判所の管轄は刑の軽重によって区別され、笞罪・杖罪・徒罪・流罪・死罪_(律令法)の5種があった。,leftover wiki markup in the text
+159521435814,1813350,進歩党,しんぽとう,1896年に国民協会を除く5党派は合同して進歩党_(明治)となった。,leftover wiki markup in the text
+195191532814,2593730,応天門,おうてんもん,応天門が放火され、大納言伴善男は左大臣源信_(公卿)の犯行であると告発した。,leftover wiki markup in the text
+304987893808,1882510,正三位,しょうさんみ,王政復古_(日本)時には正三位参議。,leftover wiki markup in the text
+304987893808,1719100,王政復古,おうせいふっこ,王政復古_(日本)時には正三位参議。,leftover wiki markup in the text
+319173283912,2691420,藍玉,あいだま,渋沢家は藍玉_(染料)の製造販売と養蚕を兼営し米、麦、野菜の生産も手がける大農家だった。,leftover wiki markup in the text
+319173283912,2079270,製造販売,せいぞうはんばい,渋沢家は藍玉_(染料)の製造販売と養蚕を兼営し米、麦、野菜の生産も手がける大農家だった。,leftover wiki markup in the text
+428131895191,2091250,徳治,とくじ,境内には石燈籠2基があり、うち1基には「徳治2年3月7日_(旧暦)」と刻まれている。,leftover wiki markup in the text
+461630565065,1701880,書院造り,しょいんづくり,書院造で、文化_(元号)元年（1804年）に建てられた。,leftover wiki markup in the text
+462947584066,1619270,称揚,しょうよう,日海は碁技に優れ、当時敵手無く、信長から名人_(囲碁)と称揚された。,leftover wiki markup in the text
+471138377740,1478510,判官,はんがん,札幌本庁を統括していた松本十郎_(開拓使大判官)は、強制移住に反対して辞任した。,leftover wiki markup in the text
+471138377740,1822690,本庁,ほんちょう,札幌本庁を統括していた松本十郎_(開拓使大判官)は、強制移住に反対して辞任した。,leftover wiki markup in the text
+537919794026,2784090,有力説,ゆうりょくせつ,なお、近年の日本史学界においては戦国時代_(日本)の始期をこの事件に求める有力説がある。,leftover wiki markup in the text
+540256394254,1785180,大人物,だいじんぶつ,宮尾登美子『天璋院篤姫_(小説)』では姉小路の妹で大奥の大人物として登場する。,leftover wiki markup in the text
+546559952792,1738230,追い腹,おいばら,主君が病死等自然死の場合に、追い腹を切る習慣は、戦国時代_(日本)になかった。,leftover wiki markup in the text
+605456893247,2090120,貞観,じょうがん,貞観_(日本)時代の武人で清和天皇の信頼が厚かった。,leftover wiki markup in the text
+615942506753,1771810,増結,ぞうけつ,土日でもめったに増結しないのは、「きのさき_(列車)」との連絡があるからである。,leftover wiki markup in the text
+623090034601,2133140,院内会派,いんないかいは,懇話会（こんわかい）とは、大日本帝国憲法下における貴族院_(日本)における院内会派の名称。,leftover wiki markup in the text
+660495898428,2632000,辛亥革命,しんがいかくめい,更に辛亥革命の影響もあって陸軍_(日本)の増強圧力が高まった。,leftover wiki markup in the text
+711953027744,5006443,みずほ銀行,みずほぎんこう,これにより、渋沢栄一が1873年に日本初の国立銀行_(明治)である第一国立銀行（現みずほ銀行）を設立。,leftover wiki markup in the text
+716906269681,1546870,謡曲,ようきょく,謡曲『野宮_(謡曲)』（世阿弥）の題材にもなっている。,leftover wiki markup in the text
+728578276879,1568190,梵鐘,ぼんしょう,梵鐘－貞観_(日本)17年（875年）の作。,leftover wiki markup in the text
+750020700980,1097410,バール,バール,なおここでの釘抜きとはバール_(工具)のことではなく、はさんで抜くやっとこに近い道具のことである。,leftover wiki markup in the text
+750020700980,1640420,釘抜き,くぎぬき,なおここでの釘抜きとはバール_(工具)のことではなく、はさんで抜くやっとこに近い道具のことである。,leftover wiki markup in the text
+751567694560,1282380,講話,こうわ,12歳の時、自宅に招かれた叡尊の講話を聴いてその門人となり、西大寺_(奈良市)で出家する。,leftover wiki markup in the text
+784306977833,1421310,地租,ちそ,後に貴族院_(日本)となり地租増徴に反対するなど独自の政治運動を展開した。,leftover wiki markup in the text
+784306977833,1771820,増徴,ぞうちょう,後に貴族院_(日本)となり地租増徴に反対するなど独自の政治運動を展開した。,leftover wiki markup in the text
+868152959880,1550470,裏長屋,うらながや,士族船津幸兵衛は、慣れない商売に失敗し没落、妻と二人の娘1歳の乳飲み子と深川_(江東区)の裏長屋に逼塞している。,leftover wiki markup in the text
+868152959880,1597460,乳飲み子,ちのみご,士族船津幸兵衛は、慣れない商売に失敗し没落、妻と二人の娘1歳の乳飲み子と深川_(江東区)の裏長屋に逼塞している。,leftover wiki markup in the text
+880095352820,1506530,兵制,へいせい,監軍部長・陸軍士官学校_(日本)長、また大山巌と共に欧州の兵制を視察した。,leftover wiki markup in the text
+906418175199,1792270,南北朝時代,なんぼくちょうじだい,成立は南北朝時代_(日本)と推定される。,leftover wiki markup in the text
+926279688717,2599840,実施状況,じっしじょうきょう,それらの実施状況を確かめる事を名目として寛文7年2月18日_(旧暦)に諸国巡見使の制が導入されたのである。,leftover wiki markup in the text
+945555030478,2091430,暦応,りゃくおう,建武_(日本)・暦応年間頃に備前において布教活動をしていた大覚（日像門人）に宗論を挑んで敗れた松田元喬がこれを保護した。,leftover wiki markup in the text
+957056148978,1198720,会戦,かいせん,戦国時代_(日本)における畿内での最大の会戦。,leftover wiki markup in the text
+958587821940,2453400,立憲改進党,りっけんかいしんとう,自由党_(日本)や立憲改進党に対抗する政府与党を目指し、士族や商人らの支持を受けた。,leftover wiki markup in the text
+958587821940,2854008,政府・与党,せいふよとう,自由党_(日本)や立憲改進党に対抗する政府与党を目指し、士族や商人らの支持を受けた。,leftover wiki markup in the text
+998129621771,1453350,同腹,どうふく,柏木、紅梅_(源氏物語)とは同腹。,leftover wiki markup in the text
+1009761746809,1319840,失陥,しっかん,永禄8年（1565年）には東三河の拠点である吉田城_(三河国)が失陥し、今川氏の勢力は三河から駆逐される。,leftover wiki markup in the text
+1011779166709,2133140,院内会派,いんないかいは,茶話会（さわかい）とは、大日本帝国憲法下における貴族院_(日本)における院内会派の一つ。,leftover wiki markup in the text
+1021083605883,2090120,貞観,じょうがん,貞観_(日本)年間には瀬戸内海の海賊鎮圧の命令が出されている。,leftover wiki markup in the text
+1039710540592,1521190,北朝,ほくちょう,北朝_(日本)の実力者二条良基の保護を受けた。,leftover wiki markup in the text
+1055809953946,1813350,進歩党,しんぽとう,三菱財閥の岩崎弥之助は松方に大隈重信の進歩党_(日本)との連携を提案した。,leftover wiki markup in the text
+1055809953946,5740849,三菱財閥,みつびしざいばつ,三菱財閥の岩崎弥之助は松方に大隈重信の進歩党_(日本)との連携を提案した。,leftover wiki markup in the text
+1099057429928,1651690,攻め込む,せめこむ,3月3日_(旧暦)、北朝方が金ヶ崎城に攻め込む。,leftover wiki markup in the text
+402866553898,2859685,葉鞘,ようしょう,葉鞘部が比較的太く濃緑色の九条太葱、葉鞘部が細く葉色が薄い(浅黄色)浅黄系九条葱(さんぎけい_)がある。,leftover wiki markup in the text
