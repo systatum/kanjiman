@@ -735,7 +735,7 @@ level,jmdict_id,word,reading,meaning
 2,1657470,国文学,こくぶんがく,Japanese literature
 2,1763200,地中,ちちゅう,"in the ground, in the earth"
 2,1421400,地道,じみち,"steady, honest"
-2,1453640,堂,どう,"temple, shrine"
+3,1453640,堂,どう,"temple, shrine"
 2,1773970,場外,じょうがい,"outside the hall (or stadium, market, etc.), off the grounds"
 2,1588540,売り手,うりて,"seller, vendor"
 2,1753030,売上金,うりあげきん,"proceeds (from a sale), takings"
@@ -772,7 +772,7 @@ level,jmdict_id,word,reading,meaning
 2,1192160,家族計画,かぞくけいかく,family planning
 2,1610670,小売り店,こうりてん,"retail store, retail shop"
 2,1348050,小言,こごと,"scolding, telling-off"
-2,2165320,少,しょう,"small, little"
+3,2165320,少,しょう,"small, little"
 2,1595600,少なからず,すくなからず,"considerably, not a little"
 2,1303030,山地,さんち,"mountainous region, mountainous district"
 2,1658020,山手,やまて,place near the mountains
@@ -1065,7 +1065,7 @@ level,jmdict_id,word,reading,meaning
 1,1461840,二死,にし,"two out, two down (and one to go)"
 1,1461360,二院,にいん,the two houses of legislature
 1,1268500,五体,ごたい,the whole body
-1,1233320,京,きょう,imperial capital (esp. Kyoto)
+2,1233320,京,きょう,imperial capital (esp. Kyoto)
 1,1367900,人事院,じんじいん,National Personnel Authority
 1,1580740,人文,じんぶん,"humanity, civilization"
 1,1368890,人道,じんどう,humanity
@@ -1116,9 +1116,9 @@ level,jmdict_id,word,reading,meaning
 1,1554850,力む,りきむ,"to strain (oneself), to bear down"
 1,1554980,力作,りきさく,"painstaking piece of work, work of great effort"
 1,1554910,力学,りきがく,"mechanics, dynamics"
-1,1451160,動,どう,motion
+2,1451160,動,どう,motion
 1,1451220,動じる,どうじる,"to be perturbed, to be agitated"
-1,1159710,医,い,"medicine, the healing art"
+3,1159710,医,い,"medicine, the healing art"
 1,1160040,医長,いちょう,"medical director, chief physician"
 1,1581030,千代,ちよ,"thousand years, thousand generations"
 1,1388920,千秋楽,せんしゅうらく,"final day of a performance, closing date"
@@ -1143,7 +1143,7 @@ level,jmdict_id,word,reading,meaning
 1,1635130,地力,じりき,"one's own potential, real ability"
 1,1577430,外界,がいかい,"outside world, physical world"
 1,1204180,外野手,がいやしゅ,outfielder
-1,1407450,多,た,multi-
+2,1407450,多,た,multi-
 1,2851756,多し,おおし,"numerous, frequent"
 1,1408130,多用,たよう,"busyness, a lot of things to do"
 1,1414990,大別,たいべつ,"general classification, broad categorization"
@@ -1227,7 +1227,7 @@ level,jmdict_id,word,reading,meaning
 1,1642060,物言い,ものいい,manner of speaking
 1,1454940,特使,とくし,special envoy
 1,1454950,特質,とくしつ,"characteristic, feature"
-1,1957060,理,り,"reason, principle"
+2,1957060,理,り,"reason, principle"
 1,1378830,生家,せいか,house where one was born
 1,1546370,用地,ようち,site
 1,1428770,町人,ちょうにん,"chōnin (Edo-period social class of town-dwelling commoners, esp. landowning merchants), townspeople"
@@ -1238,7 +1238,7 @@ level,jmdict_id,word,reading,meaning
 1,1477180,発火,はっか,"ignition, combustion"
 1,1611560,発起人,ほっきにん,"originator, promoter"
 1,1535610,目白,めじろ,white-eye family of birds (Zosteropidae)
-1,1363170,真,しん,"truth, reality"
+2,1363170,真,しん,"truth, reality"
 1,1363390,真意,しんい,"real intention, true motive"
 1,1423220,着服,ちゃくふく,"embezzlement, misappropriation"
 1,1658810,社会事業,しゃかいじぎょう,"social work, social project"
@@ -1270,7 +1270,7 @@ level,jmdict_id,word,reading,meaning
 1,1259810,見切り,みきり,"abandonment, giving up"
 1,1365300,親日,しんにち,pro-Japanese
 1,1720870,親書,しんしょ,"official letter (from the Emperor, Prime Minister, etc.), personal message"
-1,1956230,言,げん,"word, remark"
+2,1956230,言,げん,"word, remark"
 1,1610590,言いなり,いいなり,"doing as one is told, yes-man"
 1,1264520,言動,げんどう,"speech and conduct, words and actions"
 1,1264530,言明,げんめい,"declaration, statement"
@@ -1524,7 +1524,7 @@ level,jmdict_id,word,reading,meaning
 3,1012510,若しかしたら,もしかしたら,perhaps
 3,1606710,態々,わざわざ,expressly
 3,1437260,的,てき,-ical
-2,1595125,心,しん,"heart, mind"
+3,1595125,心,しん,"heart, mind"
 2,1606800,割り,わり,"rate, ratio"
 2,1282270,講座,こうざ,course (e.g. of lectures)
 2,1204500,概要,がいよう,"outline, summary"
@@ -1556,3 +1556,500 @@ level,jmdict_id,word,reading,meaning
 2,2578100,どちらにせよ,どちらにせよ,in either case (used specifically in the instance of two possible outcomes or situations)
 2,1009020,どうやら,どうやら,possibly
 2,1605980,余程,よほど,very
+5,2083110,日,か,day of month
+5,1524650,毎,まい,"every (usu. with events, e.g. every weekend), each"
+4,2153740,月,げつ,Monday
+4,2248560,火,か,Tuesday
+4,2153780,水,すい,Wednesday
+4,2248570,木,もく,Thursday
+4,2248580,土,ど,Saturday
+3,2821500,一,ひと,one
+4,1288860,今,こん,"the current ..., this"
+4,1387220,先,せん,"former, previous"
+4,1392570,前,ぜん,"last (i.e. immediately preceding), previous"
+4,2773260,車,しゃ,"car, vehicle"
+4,1344940,女,じょ,"woman, girl"
+4,2273780,所,しょ,"counter for places (offices, facilities, stations)"
+4,2085690,山,さん,"Mt., Mount"
+4,2153790,名,めい,"counter for people (usu. seating, reservations and such)"
+4,2183260,高,こう,high
+4,2270390,行,こう,"going, travelling"
+4,2037940,書,しょ,"book, document"
+4,2259610,校,こう,school
+4,2253290,方,がた,"Sirs, Mesdames"
+4,1582125,店,てん,"store, shop"
+4,2158900,道,どう,"road, path"
+4,2412230,足,そく,"counter for pairs of socks, shoes, etc."
+4,2254970,兄,にい,"older brother, elder brother"
+4,2266990,姉,ねえ,older sister
+4,2153760,者,しゃ,"person, -er"
+4,2652950,場,じょう,"place, spot"
+4,1361480,新,しん,"new, neo-"
+4,1320300,室,しつ,room
+4,2701230,病,びょう,disease
+4,1634040,問,もん,counter for questions
+4,2015400,社,しゃ,"company, firm"
+4,1929870,館,かん,"(large) building, public building"
+4,1499290,部,ぶ,"department (in an organization, company, etc.), division"
+4,1284220,号,ごう,"number, edition"
+4,2854424,園,えん,"garden, orchard"
+3,2100460,話,わ,"counter for stories, episodes of TV series, etc."
+3,2159100,下,か,"under (influence, control, conditions, etc. of), during (war, occupation, etc.)"
+3,2647210,長,なが,long
+3,2869019,東,とう,"eastern, east"
+3,2869020,南,なん,"southern, south"
+3,2751420,白,はく,white
+3,2216440,子,し,child (esp. a boy)
+3,1281690,行,ぎょう,"line (of text), row"
+3,1438210,天,てん,sky
+3,1311125,私,あたし,"I, me"
+3,1191750,家,け,"house, family"
+3,2095920,物,ぶつ,"stock, products"
+3,1409150,体,たい,"body, physique"
+3,2827999,夜,や,counter for nights
+3,2097830,色,しょく,counter for colours
+3,2787310,紙,し,newspaper
+3,2613010,事,ごと,nominalizing suffix
+3,2258680,味,み,(sense of) taste
+3,1324950,主,しゅ,"(one's) master, (one's) employer"
+3,2842911,楽,がく,music
+3,1956400,集,しゅう,"collection, compilation"
+3,1451730,同,どう,"the same, the said"
+3,1605810,世,よ,"world, society"
+3,1554270,料,りょう,"fee, charge"
+3,1310720,死,し,death
+3,1297240,作,さく,"work (e.g. of art), piece"
+3,1363180,真,ま,"just, right"
+3,1477120,発,はつ,"departure, departing from ..."
+3,1151230,悪,あく,"evil, wickedness"
+3,1597470,着,ちゃく,"arrival, arriving at ..."
+3,2093780,着,ぎ,"clothes, outfit"
+3,1265060,古,ふる,"used item, secondhand item"
+3,1333910,住,じゅう,"dwelling, living"
+3,2866243,教,きょう,-ism (religion)
+3,2081500,界,かい,"community, circles"
+3,2414530,院,いん,"house of parliament (congress, diet, etc.)"
+3,2082150,安,やす,cheap
+3,2259190,自,じ,self-
+3,2740960,洋,よう,Occident and Orient (esp. the Occident)
+3,2027780,漢,かん,China
+3,1579580,次,じ,next
+3,2868628,顔,がお,"resembling ..., having the traits or characteristics of ..."
+3,2254010,形,けい,form
+3,2855971,船,せん,"ship, boat"
+3,2085750,港,こう,harbour
+3,1582305,等,とう,"class, order"
+3,1320800,実,じつ,"truth, reality"
+3,1328810,種,しゅ,"kind, sort"
+3,2862909,酒,しゅ,"alcohol, (alcoholic) drink"
+3,2037700,機,き,"chance, opportunity"
+3,1340780,術,じゅつ,"art, technique"
+3,1219950,幾,いく,"some, several"
+3,1239700,曲,きょく,"composition, piece of music"
+3,1484590,費,ひ,"cost, expense"
+3,2080730,戦,せん,"war, battle"
+3,1192680,科,か,department (of a university or hospital)
+3,1556040,類,るい,"kind, sort"
+3,2056760,化,か,"change to ..., becoming ..."
+3,1956280,最,さい,"the most, the extreme"
+3,2106250,産,さん,"(giving) birth, childbirth"
+3,1220540,期,き,"period, time"
+3,1206100,角,かく,angle
+3,1356740,畳,じょう,"tatami mat (esp. as a measure of room size, either 1.82 sqm or 1.54 sqm)"
+3,1607310,羽,わ,counter for birds or rabbits
+3,1312610,誌,し,"magazine, journal"
+3,2080900,史,し,history
+3,1203100,貝,かい,shellfish
+3,2227490,府,ふ,(urban) prefecture (i.e. Osaka and Kyoto)
+3,1919550,泊,はく,counter for nights of a stay
+3,1181760,黄,き,yellow
+3,1311640,紫,むらさき,"purple, violet"
+3,1463740,虹,にじ,rainbow
+3,1448290,桃,もも,peach (Prunus persica)
+3,1167960,芋,いも,"tuber, taro"
+3,1359940,唇,くちびる,"lip, lips"
+3,1323350,蛇,へび,snake
+3,1246850,熊,くま,bear (any mammal of family Ursidae)
+3,1224260,亀,かめ,"tortoise, turtle"
+3,1319030,鹿,しか,"deer (esp. the sika deer, Cervus nippon), cervid"
+3,1478330,鳩,はと,"pigeon, dove"
+3,1196540,蚊,か,mosquito
+3,1429010,蝶,ちょう,butterfly
+3,1415260,第,だい,prefix for forming ordinal numbers
+3,1576870,俺,おれ,"I, me"
+3,1571460,苺,いちご,"strawberry (esp. the garden strawberry, Fragaria x ananassa)"
+3,1577460,蛙,かえる,frog
+3,1517840,蜂,はち,"bee, wasp"
+3,1171450,烏,からす,"crow (Corvus spp.), raven"
+3,1225940,蟻,あり,ant
+3,1416010,茸,きのこ,mushroom
+3,1596910,蛸,たこ,octopus
+3,1202410,蟹,かに,crab
+3,1467630,葱,ねぎ,"Welsh onion (Allium fistulosum), Japanese bunching onion"
+3,1579300,鮭,さけ,salmon (Salmonidae spp.)
+3,1524880,鮪,まぐろ,tuna (Thunnus spp.; esp. the Pacific bluefin)
+2,2843147,一,いつ,one
+2,2742890,男,なん,son
+2,2261470,左,さ,"left (esp. in vertical Japanese writing), the following"
+2,2268350,小,お,"small, narrow"
+2,2256270,見,み,"looking, viewing"
+2,2256280,見,けん,"view (of life, etc.), outlook"
+2,2422860,出,しゅつ,"coming out, emerging"
+2,1378440,生,き,"pure, undiluted"
+2,2728300,私,し,"private affairs, personal matter"
+2,2859162,音,ね,"sound, tone"
+2,2256340,親,しん,"intimacy, closeness"
+2,2423320,地,じ,"ground, land"
+2,1324960,主,ぬし,"head (of a household, etc.), leader"
+2,2427830,正,しょう,"exactly, precisely"
+2,2868256,野,や,"plain, field"
+2,2205770,世,せい,counter for generations
+2,1432840,通,つう,"authority, expert"
+2,1578630,公,こう,"public affair, government matter"
+2,1197050,画,かく,stroke (of a kanji)
+2,1151240,悪,わる,"wicked person, evil person"
+2,2842899,屋,おく,"house, building"
+2,2081550,知,ち,wisdom
+2,2207630,明,めい,brightness
+2,2020300,強,きょう,"a little over, a little more than"
+2,2871001,研,けん,"research (institute, laboratory, group, etc.)"
+2,2414410,工,こう,(factory) worker
+2,2866356,開,かい,"open, beginning"
+2,2414430,考,こう,thought
+2,2609760,走,そう,"run, race"
+2,2799140,飲,いん,"drinking (sometimes esp. alcohol), drink"
+2,2842984,試,し,"testing, experiment"
+2,2843246,頭,ず,head
+2,2220820,薬,やく,"dope, narcotic"
+2,2068070,形,かた,"shape, form"
+2,2843288,石,せき,counter for jewels in a watch
+2,1994890,首,しゅ,counter for songs and poems
+2,2433050,神,しん,"spirit, psyche"
+2,1584630,命,めい,"order, command"
+2,2836325,罪,ざい,crime
+2,1400800,相,あい,"together, mutually"
+2,1261130,原,げん,"original, primitive"
+2,1512370,便,べん,"convenience, service"
+2,2411640,得,う,"to get, to acquire"
+2,2650170,宿,しゅく,lodging
+2,1482860,否,ひ,"disapproval, disagreement"
+2,2406000,直,じか,direct
+2,2836864,民,みん,"citizen, resident"
+2,2188720,要,よう,"main point, essential point"
+2,1578040,共,とも,together with
+2,1258080,権,けん,right (to do something)
+2,1484710,非,ひ,"fault, error"
+2,1374620,制,せい,"system, organization"
+2,1342530,初,はつ,"first, new"
+2,2188520,値,ち,"level, value"
+2,1214770,観,かん,"look, appearance"
+2,1486350,美,び,beauty
+2,1356690,状,じょう,"form, shape"
+2,1552090,流,りゅう,"way, manner"
+2,1291770,座,ざ,"seat, place"
+2,1561920,和,わ,sum
+2,1469320,念,ねん,"sense, idea"
+2,1296770,財,ざい,"fortune, riches"
+2,1956560,選,せん,"selection, choice"
+2,1346570,商,しょう,quotient
+2,1957070,良,りょう,"good (quality, condition, etc.)"
+2,1549460,利,り,"advantage, benefit"
+2,1580550,信,しん,"honesty, sincerity"
+2,1547320,欲,よく,"greed, craving"
+2,1205270,格,かく,"status, position"
+2,1560210,労,ろう,"labor, labour"
+2,1501020,福,ふく,"good fortune, happiness"
+2,1244950,具,ぐ,"tool, means"
+2,1460830,難,なん,"difficulty, trouble"
+2,1421590,恥,はじ,"shame, embarrassment"
+2,1478440,判,はん,"seal, stamp"
+2,1497920,負,ふ,"negative, minus"
+2,1356210,情,じょう,"feelings, emotion"
+2,1299240,雑,ざつ,"rough, crude"
+2,1918840,断,だん,"decision, judgment"
+2,1168640,因,いん,"cause, factor"
+2,1956210,決,けつ,"decision, vote"
+2,1983700,官,かん,"government, government service"
+2,1223130,記,き,"account, history"
+2,2081170,当,とう,"this, our"
+2,1956330,師,し,"teacher, master"
+2,2038270,増,ぞう,increase
+2,1506890,平,ひら,something broad and flat
+2,2414420,好,こう,good
+2,2081460,犯,はん,"perpetrators of (some) crime, (some type of) crime"
+2,2728370,談,だん,"talk, story"
+2,1956690,調,ちょう,key
+2,2076480,解,かい,"solution (of an equation, inequality, etc.), root (e.g. of a polynomial)"
+2,1543840,余,よ,"other, another"
+2,2268500,婦,ふ,married woman
+2,2093400,速,そく,"gear, speed (e.g. 4-speed transmission)"
+2,2078050,活,かつ,"living, life"
+2,2664230,景,けい,"vista, view"
+2,2405850,満,まん,being full
+2,1957100,老,ろう,"old age, age"
+2,1394690,然,ぜん,-like
+2,1344360,助,じょ,"help, rescue"
+2,2248890,続,ぞく,"sequel, second series"
+2,2670380,痛,つう,"pain, ache"
+2,2193250,若,わか,youth
+2,2081390,残,ざん,"remainder, the rest"
+2,2730730,静,せい,stillness
+2,2838586,失,しつ,"loss (of something), disadvantage"
+2,2848970,婚,こん,marriage
+2,2273760,議,ぎ,"discussion, deliberation"
+2,2147200,過,か,"surplus-, excess-"
+2,1556610,冷,れい,refrigerator
+2,2842985,資,し,"funds, capital"
+2,2082010,辞,じ,"address (e.g. opening or closing remarks), speech"
+2,2672340,易,い,easiness
+2,1225480,疑,ぎ,"doubt, distrust"
+2,1314550,似,に,"looking like (someone), taking after (either of one's parents)"
+2,2081560,確,かく,"certain, definite"
+2,2177790,危,き,danger
+2,2258170,居,い,being (somewhere)
+2,2592730,責,せき,"responsibility, duty"
+2,2757210,誤,ご,"mistake, error"
+2,2837865,交,こう,"association, fellowship"
+2,2843845,返,へん,"reply, answer"
+2,2843908,亡,ぼう,death
+2,2845752,暗,あん,darkness
+2,2847901,塩,えん,"salt (e.g. sodium chloride, calcium sulfate, etc.)"
+2,2647530,卵,らん,"ovum, ovule"
+2,1206120,角,つの,"horn, antler"
+2,1659920,戸,こ,"counter for houses, households, apartments, etc."
+2,2087990,湖,こ,lake (in place names)
+2,2814060,逆,さか,"inverse, reverse"
+2,1349370,床,とこ,"bed, bedding"
+2,2088010,城,じょう,castle (in place names)
+2,1288540,骨,こつ,"knack, skill"
+2,1168050,印,いん,"stamp, seal"
+2,1555700,輪,りん,counter for wheels and flowers
+2,1956100,極,きょく,pole
+2,1298970,札,ふだ,"ticket, token"
+2,2519570,灯,とう,"light, lamp"
+2,2526210,齢,れい,instar (developmental stage of arthropods)
+2,1481480,版,はん,"edition, version"
+2,1292290,再,さい,"re-, again"
+2,1429340,超,ちょう,"super-, ultra-"
+2,1511870,編,へん,"compilation (of a text), editing"
+2,1470380,脳,のう,brain
+2,1401470,総,そう,"whole, total"
+2,1956680,著,ちょ,"(written) work, book"
+2,1211140,巻,まき,roll (e.g. of cloth)
+2,1344210,諸,しょ,"various, many"
+2,1403110,像,ぞう,"image, figure"
+2,1225090,技,わざ,"technique, art"
+2,1247490,群,ぐん,"group, bunch"
+2,1426480,柱,はしら,"pillar, post"
+2,1427590,庁,ちょう,"government office, agency"
+2,1598810,届,とどけ,"report, notification"
+2,1324510,弱,じゃく,"a little less than, a little under"
+2,1615490,純,じゅん,"innocent, chaste"
+2,1341490,準,じゅん,"semi-, quasi-"
+2,1599620,並,なみ,"average, medium"
+2,1556150,令,れい,"command, order"
+2,1174970,液,えき,"liquid, fluid"
+2,1464980,乳,ちち,milk
+2,1956190,芸,げい,"art, craft"
+2,1470600,農,のう,"farming, agriculture"
+2,1553290,了,りょう,"finish, completion"
+2,1956540,籍,せき,"one's family register, one's domicile"
+2,1195250,荷,に,"load, baggage"
+2,1449590,筒,つつ,"pipe, tube"
+2,1437210,滴,しずく,"drop (e.g. of water), drip"
+2,1499580,封,ふう,seal
+2,1598710,刺,とげ,"thorn, spine"
+2,1516920,片,かた,one (of a pair)
+2,2268940,細,ほそ,"fine thread, hempen cord"
+2,1399540,層,そう,"layer, stratum"
+2,2081360,材,ざい,"wood, lumber"
+2,2096430,録,ろく,"record, transcript"
+2,2145050,被,ひ,"indicates being the subject or receiver of an action, decision, etc., -ee (e.g. employee, examinee, trustee)"
+2,2083510,武,ぶ,"the art of war, martial arts"
+2,2061700,減,げん,"reduction, decrease"
+2,2152020,署,しょ,"station (esp. a police station), office (e.g. tax office)"
+2,1331020,周,しゅう,counter for laps or circuits
+2,1955810,域,いき,"region, limits"
+2,1999850,薄,うす,"light (e.g color, fabric), faint"
+2,2693230,補,ほ,"assistant ..., probationary ..."
+2,2038290,隻,せき,counter for ships
+2,1956110,禁,きん,"ban (e.g. on smoking), prohibition"
+2,2558760,帽,ぼう,"hat, cap"
+2,2019230,改,かい,revision
+2,2533310,快,かい,"pleasure, delight"
+2,2766780,築,ちく,"... years since construction, ... years old (of a building)"
+2,1275120,効,こう,"efficacy, benefit"
+2,1956030,季,き,"season (in nature, sports, etc.)"
+2,1956930,複,ふく,"compound, composite"
+2,2065150,濃,のう,dark (color)
+2,2236110,圧,あつ,"pressure, force"
+2,2414470,硬,こう,hardness
+2,2600310,刷,さつ,"printing, impression"
+2,2741200,専,せん,"exclusively doing ..., person who exclusively does ..."
+2,2657060,筋,きん,muscle
+2,1386140,節,せつ,"occasion, time"
+2,1177490,縁,えん,"fate, destiny (esp. as a mysterious force that binds two people together)"
+2,1341360,旬,じゅん,ten-day period (in a month)
+2,1251000,系,けい,"system, lineage"
+2,1204570,街,がい,"street, quarter"
+2,1471120,派,は,"group, faction"
+2,1355930,嬢,じょう,unmarried woman
+2,1218880,器,うつわ,"bowl, vessel"
+2,1298260,策,さく,"plan, policy"
+2,1205510,核,かく,"stone (of a fruit), pit"
+2,1351000,症,しょう,"illness, condition"
+2,1445640,奴,やつ,"fellow, guy"
+2,1579170,魂,たましい,"soul, spirit"
+2,1489320,票,ひょう,"vote, ballot"
+2,1562610,枠,わく,"frame, framework"
+2,1337780,塾,じゅく,"cram school, private tutoring school"
+2,1319180,軸,じく,"axis, shaft"
+2,2859158,証,しょう,"proof, evidence"
+2,1196670,我,われ,"I, me"
+2,1534380,網,あみ,"net, netting"
+2,1267110,故,こ,"the late, the deceased"
+2,1483380,扉,とびら,"door, gate"
+2,1335590,獣,けもの,"beast, brute"
+2,1481640,班,はん,"group, party"
+2,1537760,矢,や,arrow
+2,1589190,雄,おす,"male (animal, plant)"
+2,1312880,雌,めす,"female (animal, plant)"
+2,1478060,罰,ばつ,"punishment, penalty"
+2,1304260,酸,さん,acid
+2,1249610,刑,けい,"penalty, sentence"
+2,1369820,刃,は,"edge (of a knife or sword), blade"
+2,1321610,芝,しば,"lawn, sod"
+2,1485770,尾,お,"tail (of an animal), cauda"
+2,1588750,襟,えり,"collar, lapel"
+2,1490710,浜,はま,"beach, seashore"
+2,1524290,麻,あさ,"cannabis (Cannabis sativa), hemp (plant)"
+2,1524850,膜,まく,"membrane, film"
+2,1577640,幹,みき,"tree trunk, bole"
+2,1228490,弓,ゆみ,bow (weapon)
+2,1557950,暦,こよみ,"calendar, almanac"
+2,1490470,苗,なえ,"seedling, young plant"
+2,1578720,溝,みぞ,"ditch, drain"
+2,1428960,腸,ちょう,"intestine, bowel"
+2,1472870,肺,はい,lung
+2,1489990,評,ひょう,"criticism, commentary"
+2,1428620,潮,しお,"tide, current"
+2,1467040,尿,にょう,urine
+2,1633480,錠,じょう,"lock, padlock"
+2,1486270,眉,まゆ,"eyebrow, eyebrows"
+2,1956660,宙,ちゅう,"space, air"
+2,1172310,渦,うず,"whirlpool, swirl"
+2,1178500,鉛,なまり,lead (Pb)
+2,1350010,沼,ぬま,"marsh, swamp"
+2,1514780,穂,ほ,"ear (of a cereal plant), head"
+2,1251950,茎,くき,"stalk, stem"
+2,1454010,胴,どう,"trunk, torso"
+2,1528440,脈,みゃく,pulse
+2,1531160,婿,むこ,"husband, groom"
+2,2847628,雛,ひな,"young bird, chick"
+2,2220320,箇,か,counter used with Sino-Japanese words
+2,1282980,項,こう,"clause, paragraph"
+2,1296370,剤,ざい,"medicine, agent"
+2,2233010,展,てん,"exhibition, exhibit"
+2,1257080,圏,けん,"sphere, circle"
+2,2257780,視,し,"viewing as ..., seeing as ..."
+2,2081050,宮,みや,shrine
+2,2670200,激,げき,"extremely, terrifically"
+2,2062440,抗,こう,anti-
+2,2260030,貴,き,your
+2,1165000,丁,ちょう,"counter for long and narrow things (e.g. guns, spades, hoes, oars, ink sticks, candles, abacuses, kitchen knives, scissors, shamisen, violins), counter for palanquins, rickshaws, and similar vehicles"
+2,1510310,偏,へん,left-hand radical of a character
+2,2844192,賃,ちん,"hire (charge), rent"
+2,2731030,択,たく,"counter for choices, options, etc."
+2,2083950,脚,きゃく,counter for chairs or seats
+2,1437270,的,まと,"mark, target"
+2,1217110,癌,がん,cancer
+2,1356620,杖,つえ,"cane, walking stick"
+2,1204380,崖,がけ,"cliff, precipice"
+2,1179140,甥,おい,nephew
+2,1298250,柵,さく,"fence, paling"
+2,1207560,顎,あご,"jaw, chin"
+2,1647880,蜜,みつ,nectar
+2,1214060,竿,さお,"rod, pole"
+2,1209350,粥,かゆ,"thin rice porridge, watery cooked rice"
+2,1267460,股,また,"groin, thigh"
+2,1373610,裾,すそ,"hem, (trouser) cuff"
+2,1396490,膳,ぜん,"small dining table (usu. for a single person), serving tray (with legs)"
+2,1408410,唾,つば,"saliva, spit"
+2,1562710,藁,わら,straw
+2,1565560,嘴,くちばし,"beak, bill"
+2,1568410,檻,おり,"cage, pen"
+2,1569740,皺,しわ,"wrinkle, crease"
+2,1571800,蕾,つぼみ,(flower) bud
+2,1573310,踵,かかと,"heel (of foot, shoe, stocking, etc.)"
+2,1573410,躾,しつけ,"discipline, training"
+2,1575480,鼾,いびき,"snoring, snore"
+2,1605310,腿,もも,thigh
+2,1277420,垢,あか,"dirt, filth"
+2,1154910,闇,やみ,"darkness, the dark"
+2,1550760,里,さと,"village, hamlet"
+2,1354600,丈,たけ,"height, stature"
+2,2857443,韓,かん,"Republic of Korea, South Korea"
+2,2229660,坊,ぼう,"bonze, monk"
+2,1197030,牙,きば,"tusk, fang"
+2,1246450,串,くし,"spit, skewer"
+2,1629070,豹,ひょう,leopard (Panthera pardus)
+2,1562640,鰐,わに,"crocodile, alligator"
+2,1433870,壺,つぼ,"pot, jar"
+1,1382450,石,こく,"koku, traditional unit of volume, approx. 180.4 litres"
+1,1362820,申,さる,the Monkey (ninth sign of the Chinese zodiac)
+1,1609600,要,かなめ,pivot
+1,1557940,齢,よわい,(one's) age
+1,1158710,衣,ころも,"clothes, garment"
+1,1295830,菜,な,"greens, vegetables"
+1,1431840,珍,ちん,rare
+1,1398670,双,そう,pair
+1,1346260,匠,たくみ,"craftsman, artisan"
+1,1416290,辰,たつ,the Dragon (fifth sign of the Chinese zodiac)
+1,1435810,帝,みかど,"emperor (of Japan), mikado"
+1,1478360,隼,はやぶさ,"falcon (esp. the peregrine falcon, Falco peregrinus)"
+1,1250890,桂,かつら,"katsura (Cercidiphyllum japonicum), Japanese Judas tree"
+1,1549400,藍,あい,"dyer's knotweed (Persicaria tinctoria, used to produce indigo dye)"
+1,1328470,朱,あけ,"red, vermilion"
+1,1226460,橘,たちばな,tachibana orange (Citrus tachibana)
+1,1474240,伯,はく,"count, earl"
+1,1176310,宴,うたげ,"party, banquet"
+1,1365010,薪,まき,piece(s) of firewood (esp. chopped or split from logs)
+1,1075090,仙,セント,cent (monetary unit)
+1,1586720,鮎,あゆ,"ayu (Plecoglossus altivelis), sweetfish"
+1,1207210,岳,たけ,"(high) mountain, Mount"
+1,1207710,潟,かた,lagoon
+1,1343530,曙,あけぼの,"dawn, daybreak"
+1,1323420,邪,よこしま,"wicked, evil"
+1,1470870,巴,ともえ,"tomoe, heraldic design composed of two or more interlocked comma-shaped figures"
+1,1474230,萩,はぎ,"bush clover, Japanese clover (any flowering plant of genus Lespedeza)"
+1,1555420,厘,りん,"one-hundredth, 0.3 mm (one-hundredth of a sun)"
+1,1576720,翁,おきな,"old man, venerable gentleman"
+1,1584760,盲,めくら,"blindness, blind person"
+1,1586930,杏,あんず,apricot (Prunus armeniaca)
+1,1279860,江,え,"inlet, bay"
+1,1346290,升,ます,"measuring container, measuring box"
+1,1241340,錦,にしき,brocade
+1,2229960,琴,きん,"qin (7-stringed Chinese zither), guqin"
+1,1457270,寅,とら,the Tiger (third sign of the Chinese zodiac)
+1,1172250,丑,うし,the Ox (second sign of the Chinese zodiac)
+1,1457290,酉,とり,"the Rooster (tenth sign of the Chinese zodiac), the Cock"
+1,1528180,巳,み,"the Snake (sixth sign of the Chinese zodiac), the Serpent"
+1,1575920,亥,い,"the Boar (twelfth sign of the Chinese zodiac), the Pig"
+1,1567040,戌,いぬ,the Dog (eleventh sign of the Chinese zodiac)
+1,1433720,辻,つじ,"crossroads, crossing"
+1,1956790,灘,なだ,open sea
+1,1154280,庵,いおり,"hermitage, retreat"
+1,1278350,巷,ちまた,"the public, the street (e.g. ""word on the street"")"
+1,1583040,柏,かしわ,"daimyo oak (Quercus dentata), Japanese emperor oak"
+1,1501530,淵,ふち,"deep pool, deep water"
+1,2248290,菅,すげ,"sedge (Cyperaceae spp., esp. members of genus Carex)"
+1,1235870,卿,きょう,"Lord, Sir"
+1,1956360,柴,しば,"brushwood, firewood"
+1,1182610,荻,おぎ,Amur silvergrass (Miscanthus sacchariflorus)
+1,1208770,葛,くず,"kudzu (Pueraria montana), Japanese arrowroot"
+1,1581870,佃,つくだ,cultivated rice field
+1,1207670,笠,かさ,"conical hat (East-Asian style), coolie hat"
+1,1955830,堰,せき,"dam, weir"
+1,1567860,旁,つくり,right-hand radical of a character
+1,1577700,雁,がん,wild goose
+1,2863845,雁,かり,wild goose
