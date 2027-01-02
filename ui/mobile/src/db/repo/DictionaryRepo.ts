@@ -7,6 +7,7 @@ import * as schema from "@db/schema/dictionary"
 
 const { kanji, examples, meanings, words, wordReadings } = schema
 
+/** Lists each table before those that it points to, so that it can be emptied first. */
 const TABLES: SQLiteTable[] = [
   schema.registry,
   schema.meaningExamples,
@@ -52,12 +53,19 @@ function createInsert(table: SQLiteTable, rows: Row[]) {
 class DictionaryRepo {
   /** Adds rows in one transaction and skips those that are there already. */
   async add(rowsByTable: Map<SQLiteTable, Row[]>): Promise<void> {
-    const commands = [...rowsByTable].map(
-      ([table, rows]): [string, Scalar[]] => {
-        const insert = createInsert(table, rows)
-        return [insert.sql, insert.params as Scalar[]]
-      },
-    )
+    // Starts with the tables that others point to, or SQLite refuses the rows.
+    const commands = [...TABLES].reverse().flatMap((table) => {
+      const rows = rowsByTable.get(table)
+      if (!rows) {
+        return []
+      }
+      const insert = createInsert(table, rows)
+      const command: [string, Scalar[]] = [
+        insert.sql,
+        insert.params as Scalar[],
+      ]
+      return [command]
+    })
     await dictionaryFile.executeTogether(commands)
   }
 
