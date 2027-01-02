@@ -39,6 +39,9 @@ module Kanjiman
   INPUT_DIR = File.join(__dir__, "input")
   DIST_DIR = File.join(__dir__, "dist")
   ZSTD_LEVEL = 12 # Higher levels save little space and take far longer.
+  # Lists the versions of the app that can read the dataset, as in ui/mobile/app.json. An
+  # app that is not here keeps the dictionary it has.
+  COMPATIBLE_APPS = ["20270102.1"].freeze
 
   JMDICT_SIMPLIFIED_REPO = "scriptin/jmdict-simplified"
   JMDICT_FURIGANA_REPO = "Doublevil/JmdictFurigana"
@@ -146,6 +149,12 @@ module Kanjiman
   KATAKANA_RUN = /[ァ-ヶー]{2,}/
   KATAKANA_WORD = /\A#{KATAKANA_RUN}\z/
 
+  # Writes katakana as hiragana, so that クルマ and くるま compare as equal.
+  def self.to_hiragana(text) = text.tr("ァ-ヶ", "ぁ-ゖ")
+
+  # Tells whether a text is free of katakana, such as めがね or 眼鏡.
+  def self.without_katakana?(text) = to_hiragana(text) == text
+
   # Tells whether a word is written only in kana, which then doubles as its spelling.
   def self.kana_word?(word) = word[:spellings] == word[:kana]
 
@@ -176,6 +185,15 @@ module Kanjiman
     a an the to of in on or and be is for with by at as it one something someone etc e g
   ].freeze
 
+  # Derives an ID from a text alone, so it never depends on the rest of the list.
+  def self.stable_id(text)
+    digest = Digest::SHA512.digest(text)
+    digest.byteslice(0, ID_BYTES).unpack1("H*").hex
+  end
+
+  # Has a prefix, since some proverbs are both a word and an example sentence.
+  def self.example_id(sentence) = stable_id("example:#{sentence}")
+
   # Meanings are { language => values } so translations can be added next to English.
   LANGUAGE = "en"
 
@@ -201,7 +219,7 @@ module Kanjiman
   # INFO sheet calls this "frequency number", FN; 1 = most frequent), and AVG is
   # the average of those 14 ranks (e.g. 人 = 5.29). The author's row order
   # follows AVG only roughly (~80 kanji are placed out of strict AVG order). We
-  # use the row order as the rank (1 = first row) and keep AVG as `kfl_avg_rank`.
+  # use the row order as the rank (1 = first row) and keep AVG as `kflAvgRank`.
   #
   # The spreadsheet is kept in data/input, since ResearchGate requires a login.
   module KanjiFrequencyList
@@ -444,6 +462,88 @@ module Kanjiman
     def token_lemmas(text)
       @token_cache[text] ||= Set[@wordnet.normalize(text)] | @wordnet.content_lemmas(text)
     end
+  end
+
+  # Holds the examples that were reviewed by hand, from three files in data/input:
+  #
+  # - ignored_example.csv: examples that a word must not show, such as one that reads the
+  #   word in another way. Other words may still show them.
+  # - custom_example.csv: sentences of our own, for words that no source covers.
+  # - custom_example_links.csv: the words that show a custom sentence, with their reading.
+  class ReviewedExamples
+    Link = Struct.new(:example_id, :jmdict_id, :sense, :word, :reading, keyword_init: true)
+
+    def initialize
+      @ignored = read_rows("ignored_example.csv").to_set do |row|
+        [row["id"].to_i, row["jmdict_id"]]
+      end
+      @custom = read_rows("custom_example.csv").to_h do |row|
+        [row["id"].to_i, { id: row["id"].to_i, ja: row["jp"], translation: { LANGUAGE => row["en"] } }]
+      end
+      @links = read_rows("custom_example_links.csv").map do |row|
+        Link.new(
+          example_id: row["example_id"].to_i,
+          jmdict_id: row["jmdict_id"],
+          sense: row["sense"].to_i,
+          word: row["word"],
+          reading: row["reading"]
+        )
+      end
+    end
+
+    def ignored?(example_id, jmdict_id) = @ignored.include?([example_id, jmdict_id])
+
+    # Yields each custom example with the JMdict ID and sense number that show it.
+    def each_custom_link
+      @links.each do |link|
+        example = @custom[link.example_id]
+        yield example, link.jmdict_id, link.sense if example
+      end
+    end
+
+    # Stops the build when a row cannot be right. Skips words that the build leaves out.
+    def check(words)
+      @custom.each_value do |example|
+        id = Kanjiman.example_id(example[:ja])
+        raise "#{example[:ja]} needs the ID #{id}" if example[:id] != id
+      end
+      @links.each do |link|
+        word = words[link.jmdict_id]
+        next if word.nil? || word[:kana].include?(link.reading)
+
+        raise "#{link.word} has no reading #{link.reading} (#{link.jmdict_id})"
+      end
+    end
+
+    private
+
+    def read_rows(name)
+      path = File.join(INPUT_DIR, name)
+      File.exist?(path) ? CSV.read(path, headers: true) : []
+    end
+  end
+
+  # Holds how each kanji and number of the example sentences is read. They were reviewed
+  # by hand, since no analyzer knows whether 一日 is いちにち or ついたち in a sentence.
+  # Each line of example_readings.txt is a sentence such as ｜友《とも》｜達《だち》が｜来《き》た。
+  class ExampleReadings
+    PIECE = /｜([^《]+)《([^》]+)》|([^｜]+)/
+    NEEDS_READING = Regexp.union(KANJI_RE, /[0-9０-９]/)
+
+    def initialize
+      path = File.join(INPUT_DIR, "example_readings.txt")
+      lines = File.exist?(path) ? File.readlines(path, chomp: true) : []
+      @pieces = lines.to_h do |line|
+        pieces = line.scan(PIECE).map { |text, reading, plain| plain ? [plain] : [text, reading] }
+        [pieces.map(&:first).join, pieces]
+      end
+    end
+
+    # Splits a sentence into [text, reading] pairs, and [text] where it needs no reading.
+    # Returns one piece for a sentence that nobody has reviewed yet.
+    def split(sentence) = @pieces.fetch(sentence) { [[sentence]] }
+
+    def missing?(sentence) = sentence.match?(NEEDS_READING) && !@pieces.key?(sentence)
   end
 
   # Finds the dictionary words and senses that a Japanese sentence uses.
@@ -798,6 +898,8 @@ module Kanjiman
       @output = output
       @ranker = ranker
       @sources = {}
+      @reviewed = ReviewedExamples.new
+      @example_readings = ExampleReadings.new
     end
 
     def run
@@ -805,6 +907,7 @@ module Kanjiman
       words = build_words
       fill_jlpt_levels(words)
       drop_rare_kana_words(words)
+      drop_ignored_words(words)
       kanji = build_kanji
       link_words_to_kanji(kanji, words)
       log("parse  wordnet")
@@ -819,37 +922,60 @@ module Kanjiman
       add_examples(words, wordnet)
       add_phonetic_families(kanji)
 
+      mark_grammar(words)
+
       exported_kanji = kanji
         .sort_by { |literal, entry| [*kanji_sort_key(entry), literal] }
         .to_h { |literal, entry| [literal, export_kanji(entry, words)] }
       add_meaning_ids(words)
       check_ids(kanji, words)
       exported_words = export_words(words)
+      exported_grammar = export_grammar(words)
       exported_examples = export_examples(words)
 
-      document = {
-        meta: {
-          generated_at: Time.now.utc.iso8601,
-          languages: [LANGUAGE],
-          sources: @sources,
-          kanji_count: kanji.size,
-          word_count: exported_words.size,
-          example_count: exported_examples.size
-        },
+      content = {
         kanji: exported_kanji,
+        grammar: exported_grammar,
         words: exported_words,
         examples: exported_examples
       }
+      meta = {
+        version: next_version,
+        compatibleApps: COMPATIBLE_APPS,
+        generatedAt: Time.now.utc.iso8601,
+        languages: [LANGUAGE],
+        sources: @sources,
+        kanjiCount: kanji.size,
+        wordCount: exported_words.size,
+        grammarCount: exported_grammar.size,
+        exampleCount: exported_examples.size
+      }
+      document = { meta: meta, **content }
       json = @pretty ? JSON.pretty_generate(document) : JSON.generate(document)
       is_compressed = @output.end_with?(".zst")
-      content = is_compressed ? Zstd.compress(json, level: ZSTD_LEVEL) : json
-      File.binwrite(@output, content)
+      File.binwrite(@output, is_compressed ? Zstd.compress(json, level: ZSTD_LEVEL) : json)
       megabytes = File.size(@output) / 1024 / 1024
       counts = "#{kanji.size} kanji, #{exported_words.size} words"
       log("wrote  #{@output} (#{counts}, #{megabytes} MB)")
     end
 
     private
+
+    # Returns the date and a number that counts the datasets of that day, as in 20270102.1.
+    def next_version
+      today = Time.now.strftime("%Y%m%d")
+      date, number = published_version
+      "#{today}.#{date == today ? number.to_i + 1 : 1}"
+    end
+
+    # Returns the date and the number of the dataset in dist, or nil if it has none.
+    def published_version
+      path = File.join(DIST_DIR, "kanjiman.json.zst")
+      return unless File.exist?(path)
+
+      start = Zstd.decompress(File.binread(path))[0, 1000]
+      start.match(/"version":"(\d{8})\.(\d+)"/)&.captures
+    end
 
     # -- Kanji ----------------------------------------------------------------
 
@@ -880,7 +1006,7 @@ module Kanjiman
           kun: readings.select { |r| r["type"] == "ja_kun" }.map { |r| r["value"] },
           nanori: char.dig("readingMeaning", "nanori") || [],
           meanings: groups.flat_map { |g| g["meanings"] }.select { |m| m["lang"] == "en" }.map { |m| m["value"] },
-          stroke_count: misc["strokeCounts"].first,
+          strokeCount: misc["strokeCounts"].first,
           strokes: writing&.fetch("strokes"),
           radical: char["radicals"].find { |r| r["type"] == "classical" }&.fetch("value"),
           components: components[literal] || [],
@@ -896,7 +1022,7 @@ module Kanjiman
             general: kfl.dig(literal, :rank),
             **ranks.transform_values { |r| r[literal] }
           }.compact,
-          kfl_avg_rank: kfl.dig(literal, :avg),
+          kflAvgRank: kfl.dig(literal, :avg),
           words: []
         }
       end
@@ -912,9 +1038,12 @@ module Kanjiman
     def grade_bits(years) = years.sum { |year| 1 << (year - 1) }
 
     # Reads KanjiVG stroke paths (109x109 viewBox) and parts, or nil for rarer kanji.
+    # Looks for the exact name in the folder, since macOS would also open the file of the
+    # modern form for an old one, such as 神 (U+FA19), which has other strokes.
     def writing_data(dir, literal)
-      path = File.join(dir, "#{literal}.json")
-      JSON.parse(File.read(path)) if File.exist?(path)
+      @writing_names ||= Dir.children(dir).to_set
+      name = "#{literal}.json"
+      JSON.parse(File.read(File.join(dir, name))) if @writing_names.include?(name)
     end
 
     # KANJIDIC2 lists variants as codes (jis208 "1-52-02", ucs "56fd", ...);
@@ -949,7 +1078,7 @@ module Kanjiman
       end
     end
 
-    # rank.general and kfl_avg_rank come from the 2200 Kanji Frequency List (see KanjiFrequencyList).
+    # rank.general and kflAvgRank come from the 2200 Kanji Frequency List (see KanjiFrequencyList).
     def kanji_frequency_list
       unless File.exist?(@ranker)
         log("warn   #{@ranker} not found; rank.general will be missing")
@@ -1056,7 +1185,7 @@ module Kanjiman
     # then stroke count.
     def kanji_sort_key(entry)
       [entry[:rank][:general] || Float::INFINITY, entry[:rank][:newspaper] || Float::INFINITY,
-       entry[:stroke_count] || Float::INFINITY]
+       entry[:strokeCount] || Float::INFINITY]
     end
 
     # -- Words ----------------------------------------------------------------
@@ -1121,7 +1250,7 @@ module Kanjiman
       {
         id: example_id(sentences["jpn"]),
         ja: sentences["jpn"],
-        LANGUAGE.to_sym => sentences["eng"]
+        translation: { LANGUAGE => sentences["eng"] }
       }.compact
     end
 
@@ -1146,6 +1275,7 @@ module Kanjiman
       # Compares senses by identity, since two words can have equal senses.
       candidates = Hash.new { |found, sense| found[sense] = [] }.compare_by_identity
       matcher = SentenceMatcher.new(words, wordnet)
+      @reviewed.check(words)
 
       log("parse  indexed sentences")
       indexed = collect_indexed_sentences(words, matcher, candidates)
@@ -1158,8 +1288,33 @@ module Kanjiman
 
       senses = words.values.flat_map { |word| word[:senses] }
       senses.each { |sense| choose_examples(sense, candidates.fetch(sense, [])) }
+      drop_ignored_examples(words)
+      add_custom_examples(words)
       total = senses.sum { |sense| sense[:examples].size }
       log("link   #{total} example sentences to words")
+    end
+
+    # Drops the examples that a review found wrong for a word, but not for other words.
+    # Runs after the choice, so that no unreviewed sentence takes their place.
+    def drop_ignored_examples(words)
+      words.each do |id, word|
+        word[:senses].each do |sense|
+          sense[:examples] = sense[:examples].reject do |example|
+            @reviewed.ignored?(example[:id], id)
+          end
+        end
+      end
+    end
+
+    # Puts our own sentences before the others of the same sense.
+    def add_custom_examples(words)
+      @reviewed.each_custom_link do |example, jmdict_id, number|
+        word = words[jmdict_id]
+        next unless word
+
+        sense = word[:senses].fetch(number - 1)
+        sense[:examples] = [example, *sense[:examples]].uniq.first(MAX_EXAMPLES)
+      end
     end
 
     # Collects sentences that name their words. Returns the texts that it has read.
@@ -1373,7 +1528,7 @@ module Kanjiman
         {
           id: example_id(sentence.ja),
           ja: sentence.ja,
-          LANGUAGE.to_sym => sentence.en
+          translation: { LANGUAGE => sentence.en }
         }
       end
 
@@ -1494,11 +1649,90 @@ module Kanjiman
       matches.first if matches.one?
     end
 
-    # Drops the words without kanji that are neither common nor on a JLPT list.
+    # Drops the words without kanji that are neither common nor on a JLPT list. Keeps the
+    # grammar, such as ましょう, which JMdict does not mark as common.
     def drop_rare_kana_words(words)
-      words.reject! do |_id, word|
-        Kanjiman.kana_word?(word) && !word[:common] && !word[:jlpt]
+      words.reject! { |_id, word| rare_kana_word?(word) && !grammar?(word) }
+    end
+
+    def rare_kana_word?(word)
+      Kanjiman.kana_word?(word) && !word[:common] && !word[:jlpt]
+    end
+
+    # Drops the entries that a review found to be no words, such as てる, which is only the
+    # spoken ending of 食べている.
+    def drop_ignored_words(words)
+      path = File.join(INPUT_DIR, "ignored_words.csv")
+      return unless File.exist?(path)
+
+      CSV.foreach(path, headers: true) { |row| words.delete(row["jmdict_id"]) }
+    end
+
+    # Marks the entries that are grammar, such as なら, with their pattern and level. Runs
+    # after the other steps, so that it changes nothing about the words and kanji.
+    def mark_grammar(words)
+      patterns = Set[]
+      [*grammar_rows, *grammar_sense_rows].each do |row|
+        raise "#{row["pattern"]} is listed twice" unless patterns.add?(row["pattern"])
       end
+
+      grammar_rows.each do |row|
+        word = find_grammar_entry(words, row)
+        word[:pattern] = row["pattern"]
+        word[:jlpt] = row["level"].to_i
+      end
+      split_grammar_senses(words)
+    end
+
+    # Moves the senses that are grammar out of a word, such as "to try ..." of 見る, which
+    # only てみる has. Drops what is left of an entry if it has no other sense, or if it is
+    # only there for its grammar, such as the "wow" of ても.
+    def split_grammar_senses(words)
+      moved = grammar_sense_rows.map do |row|
+        word = find_grammar_entry(words, row)
+        senses = row["senses"].split.map { |number| word[:senses].fetch(number.to_i - 1) }
+        [row, word, senses]
+      end
+      moved.each do |row, word, senses|
+        word[:senses] = word[:senses].reject { |sense| senses.any? { |s| s.equal?(sense) } }
+        entry = create_grammar_entry(row, word, senses)
+        words[entry[:id]] = entry
+      end
+      words.reject! do |_id, word|
+        is_rare = Kanjiman.kana_word?(word) && !word[:common]
+        word[:senses].empty? || (is_rare && !word[:pattern] && grammar?(word))
+      end
+    end
+
+    def create_grammar_entry(row, word, senses)
+      word.merge(
+        id: stable_id("grammar:#{row["pattern"]}").to_s,
+        spellings: row["forms"].split,
+        senses: senses,
+        pattern: row["pattern"],
+        kana: [],
+        jlpt: row["level"].to_i
+      )
+    end
+
+    def find_grammar_entry(words, row)
+      words[row["jmdict_id"]] ||
+        raise("#{row["pattern"]} is not in the dictionary (#{row["jmdict_id"]})")
+    end
+
+    # Tells if only a part of the entry is grammar, or all of it.
+    def grammar?(word)
+      @grammar_ids ||= [*grammar_rows, *grammar_sense_rows].to_set { |row| row["jmdict_id"] }
+      @grammar_ids.include?(word[:id])
+    end
+
+    def grammar_rows = @grammar_rows ||= read_input("grammar.csv")
+
+    def grammar_sense_rows = @grammar_sense_rows ||= read_input("grammar_senses.csv")
+
+    def read_input(name)
+      path = File.join(INPUT_DIR, name)
+      File.exist?(path) ? CSV.read(path, headers: true).map(&:to_h) : []
     end
 
     # Gives every remaining word a level: an estimate if common, else the hardest.
@@ -1606,13 +1840,15 @@ module Kanjiman
       kanji.each_value { |entry| entry[:words].sort_by! { |id| word_sort_key(words[id]) } }
     end
 
-    # Most useful words first: common, then easier JLPT level, then corpus frequency, then shorter.
+    # Most useful words first: common, then easier JLPT level, then corpus frequency, then
+    # shorter. The ID settles ties, so that every computer writes the same order.
     def word_sort_key(word)
       [
         word[:common] ? 0 : 1,
         -(word[:jlpt] || 0),
         word[:rank] || Float::INFINITY,
-        word[:spellings].first.length
+        word[:spellings].first.length,
+        word[:id].to_i
       ]
     end
 
@@ -1622,66 +1858,153 @@ module Kanjiman
       entry.merge(
         meanings: { LANGUAGE => entry[:meanings] },
         # Words are keyed by spelling; homographs (生物 せいぶつ / なまもの) share one key.
-        words: entry[:words].map { |id| words[id][:spellings].first }.uniq
+        words: entry[:words]
+          .map { |id| words[id] }
+          .reject { |word| word[:pattern] }
+          .map { |word| word[:spellings].first }
+          .uniq
       ).compact
     end
 
     # Lists each sentence once, since several words can use the same one.
     def export_examples(words)
       senses = words.values.flat_map { |word| word[:senses] }
-      examples = senses.flat_map { |sense| sense[:examples] }.uniq { |e| e[:id] }
+      examples = senses.flat_map { |sense| sense[:examples] }.uniq { |example| example[:id] }
+      warn_about_readings(examples)
+      examples.sort_by { |example| example[:id] }.to_h do |example|
+        [example[:id], example.except(:id).merge(ja: @example_readings.split(example[:ja]))]
+      end
+    end
 
-      examples
-        .sort_by { |example| example[:id] }
-        .to_h { |example| [example[:id], example.except(:id)] }
+    # Names the sentences that still need a line in example_readings.txt.
+    def warn_about_readings(examples)
+      missing = examples.map { |example| example[:ja] }.select do |sentence|
+        @example_readings.missing?(sentence)
+      end
+      return if missing.empty?
+
+      log("warn   #{missing.size} examples have no readings in input/example_readings.txt:")
+      missing.first(20).each { |sentence| log("       #{sentence}") }
     end
 
     # Groups the dictionary entries by main spelling, since each one is a reading of it.
     def export_words(words)
-      words.values.sort_by { |w| word_sort_key(w) }.each_with_object({}) do |word, result|
+      first_ids = first_reading_ids
+      vocabulary = words.values.reject { |word| word[:pattern] }
+      sorted = vocabulary.sort_by { |word| word_sort_key(word) }
+      exported = sorted.each_with_object({}) do |word, result|
         level = {
           jlpt: "N#{word[:jlpt]}",
           grade: word[:grade]
         }.compact
 
         spelling, *other_spellings = word[:spellings]
+        kana, script_variants = split_kana(word)
         result[spelling] ||= { id: stable_id(spelling), readings: [] }
         result[spelling][:readings] << {
-          jmdict_id: word[:id],
-          spellings: other_spellings,
-          kana: word[:kana].map { |text| { text: text, accent: word[:accent][text] }.compact },
-          furigana: word[:furigana],
-          meanings: word[:senses].map do |sense|
-            example_ids = sense[:examples].map { |example| example[:id] }
-            {
-              id: sense[:id],
-              pos: sense[:pos],
-              gloss: { LANGUAGE => sense[:gloss] },
-              misc: sense[:misc].empty? ? nil : sense[:misc],
-              info: sense[:info].empty? ? nil : sense[:info],
-              examples: example_ids.empty? ? nil : example_ids
-            }.compact
-          end,
+          jmdictId: word[:id],
+          spellings: (other_spellings + script_variants).uniq - [spelling],
+          kana: kana,
+          furigana: export_furigana(word, kana),
+          meanings: export_meanings(word),
           common: word[:common],
           level: level,
           rank: word[:rank],
           tags: word[:tags].empty? ? nil : word[:tags]
         }.compact
       end
+      exported.each_value do |word|
+        first, others = word[:readings].partition { |r| first_ids.include?(r[:jmdictId]) }
+        word[:readings] = first + others
+      end
+      check_sounds(exported)
+      exported
+    end
+
+    def export_meanings(word)
+      word[:senses].map do |sense|
+        example_ids = sense[:examples].map { |example| example[:id] }
+        {
+          id: sense[:id],
+          pos: sense[:pos],
+          gloss: { LANGUAGE => sense[:gloss] },
+          misc: sense[:misc].empty? ? nil : sense[:misc],
+          info: sense[:info].empty? ? nil : sense[:info],
+          examples: example_ids.empty? ? nil : example_ids
+        }.compact
+      end
+    end
+
+    # Lists the grammar apart from the words, by its pattern, with the most useful first.
+    def export_grammar(words)
+      grammar = words.values.select { |word| word[:pattern] }
+      grammar.sort_by { |word| word_sort_key(word) }.to_h do |word|
+        entry = {
+          id: word[:id].to_i,
+          forms: (word[:spellings] + word[:kana]).uniq,
+          meanings: export_meanings(word),
+          level: { jlpt: "N#{word[:jlpt]}" }
+        }
+        [word[:pattern], entry]
+      end
+    end
+
+    # Splits the kana of a word into its sounds and the same sounds in the other script.
+    # クルマ is a way to write 車, next to くるま, but no other way to read it.
+    def split_kana(word)
+      groups = word[:kana].group_by { |text| Kanjiman.to_hiragana(text) }.values
+      main_texts = groups.map { |texts| choose_script(word, texts) }
+      kana = main_texts.zip(groups).map do |text, texts|
+        accent = word[:accent].values_at(text, *texts).compact.first
+        { text: text, accent: accent }.compact
+      end
+      [kana, word[:kana] - main_texts]
+    end
+
+    # Prefers hiragana, as in めがね for 眼鏡, unless the word itself has katakana: バラ色.
+    def choose_script(word, texts)
+      return texts.first unless Kanjiman.without_katakana?(word[:spellings].first)
+
+      texts.find { |text| Kanjiman.without_katakana?(text) } || texts.first
+    end
+
+    # Writes the furigana in hiragana if the word is read so, as in たばこ for 煙草.
+    def export_furigana(word, kana)
+      text = word[:furigana]&.map { |part| part[:r] || part[:t] }&.join
+      is_same_script = text.nil? || kana.any? { |reading| reading[:text] == text }
+      hiragana = Kanjiman.to_hiragana(text.to_s)
+      return word[:furigana] if is_same_script || kana.none? { |r| r[:text] == hiragana }
+
+      word[:furigana].map do |part|
+        part.to_h { |key, value| [key, key == :r ? Kanjiman.to_hiragana(value) : value] }
+      end
+    end
+
+    # Stops the build when a reading lists the same sound twice, in whatever script.
+    def check_sounds(exported_words)
+      exported_words.each do |spelling, word|
+        word[:readings].each do |reading|
+          sounds = reading[:kana].map { |kana| Kanjiman.to_hiragana(kana[:text]) }
+          next if sounds.uniq.size == sounds.size
+
+          raise "#{spelling} lists a sound twice: #{sounds.join(", ")}"
+        end
+      end
+    end
+
+    # Reads which reading of a word comes first, where the order by use is not helpful.
+    def first_reading_ids
+      path = File.join(INPUT_DIR, "first_readings.csv")
+      return Set[] unless File.exist?(path)
+
+      CSV.read(path, headers: true).to_set { |row| row["jmdict_id"] }
     end
 
     # -- IDs ------------------------------------------------------------------
 
-    # Derives an ID from a text alone, so it never depends on the rest of the list.
-    def stable_id(text)
-      digest = Digest::SHA512.digest(text)
-      digest.byteslice(0, ID_BYTES).unpack1("H*").hex
-    end
+    def stable_id(text) = Kanjiman.stable_id(text)
 
-    # Has a prefix, since some proverbs are both a word and an example sentence.
-    def example_id(sentence)
-      stable_id("example:#{sentence}")
-    end
+    def example_id(sentence) = Kanjiman.example_id(sentence)
 
     # Numbers a repeated first gloss in dictionary order, such as the two 種 "species".
     def add_meaning_ids(words)

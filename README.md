@@ -7,10 +7,11 @@ kanjiman/
 ├── data/              Ruby script that builds the dataset
 │   ├── input/         Kanji ranks, word levels, word tags and meaning overrides
 │   └── dist/          The finished dataset, kanjiman.json.zst
+├── ui/mobile/         React Native app that explores the dataset
 └── parser_data/       Downloaded dictionary sources (not in git)
 ```
 
-Setup, output format and design decisions are in [data/README.md](data/README.md).
+Setup, output format and design decisions are in [data/README.md](data/README.md). The app is described in [ui/mobile/README.md](ui/mobile/README.md).
 
 ## Data sources and licenses
 
@@ -21,7 +22,7 @@ There is no official JLPT word or kanji list since 2010, so all levels are estim
 | Kanji readings, meanings, stroke count, radical, grade, newspaper rank, variants | KANJIDIC2 via [jmdict-simplified](https://github.com/scriptin/jmdict-simplified) | CC BY-SA 4.0 (EDRDG) |
 | Kanji components | KRADFILE via jmdict-simplified | CC BY-SA 4.0 (EDRDG) |
 | Kanji stroke paths, parts | [KanjiVG](https://kanjivg.tagaini.net/), via [Kanji-Dojo-Data](https://github.com/syt0r/Kanji-Dojo-Data) (pinned commit) | CC BY-SA 3.0 |
-| Kanji `rank.general`, `kfl_avg_rank` | [2200 Kanji Frequency List](https://www.researchgate.net/publication/416718808_2200_Kanji_Frequency_List) v1.3, Patrick Kandrac | Not confirmed, see publication |
+| Kanji `rank.general`, `kflAvgRank` | [2200 Kanji Frequency List](https://www.researchgate.net/publication/416718808_2200_Kanji_Frequency_List) v1.3, Patrick Kandrac | Not confirmed, see publication |
 | Kanji JLPT (N5–N1), school grade, WaniKani level | Kanji-Dojo-Data `letter_decks/{n,g,w}*.csv` (JLPT from Tanos) | CC BY |
 | Words: spellings, readings, senses, common flag | JMdict (English) via jmdict-simplified | CC BY-SA 4.0 (EDRDG) |
 | Example sentences | [Tatoeba](https://tatoeba.org/), as linked to JMdict senses (jmdict-examples-eng) | CC BY 2.0 FR |

@@ -9,6 +9,8 @@ describe Kanjiman::Build do
 
   before do
     stub_const("Kanjiman::DOWNLOAD_DIR", sources)
+    stub_const("Kanjiman::INPUT_DIR", File.join(sources, "input"))
+    stub_const("Kanjiman::DIST_DIR", File.dirname(output))
     write_sources
   end
 
@@ -102,11 +104,14 @@ describe Kanjiman::Build do
     )
   end
 
+  # Joins the pieces of an example to its sentence.
+  def join_pieces(example) = example["ja"].map(&:first).join
+
   # Lists the Japanese examples of each reading of a word.
   def list_examples(dataset, spelling)
     dataset["words"][spelling]["readings"].map do |reading|
       ids = reading["meanings"].flat_map { |meaning| meaning.fetch("examples", []) }
-      ids.map { |id| dataset["examples"][id.to_s]["ja"] }
+      ids.map { |id| join_pieces(dataset["examples"][id.to_s]) }
     end
   end
 
@@ -128,7 +133,7 @@ describe Kanjiman::Build do
     kana_only = [
       create_word("41", reading: "カメラ", common: false, glosses: ["camera"]),
       create_word("42", reading: "ケーキ", glosses: ["cake"]),
-      create_word("43", reading: "ガバリ", common: false),
+      create_word("43", reading: "ガバリ", common: false, glosses: %w[bang wow]),
       create_word("44", reading: "パパ", glosses: ["papa"]),
       create_word("45", "幾ら", reading: "いくら", glosses: ["how much"]),
       create_word("46", reading: "いくら", glosses: ["salmon roe"]),
@@ -226,6 +231,15 @@ describe Kanjiman::Build do
     end
   end
 
+  # Writes a file with reviewed examples into its own input folder.
+  def write_input(name, content)
+    write_source("input/#{name}", content)
+  end
+
+  def find_example_id(text)
+    described_class.new.send(:example_id, text)
+  end
+
   def build_dataset
     build = described_class.new(output: output, ranker: "")
     allow(build).to receive(:log)
@@ -235,6 +249,21 @@ describe Kanjiman::Build do
   end
 
   describe "#run" do
+    it "names the version after the day and counts the datasets of that day" do
+      allow(Time).to receive(:now).and_return(Time.new(2027, 1, 2, 12))
+      expect(build_dataset["meta"]["version"]).to eq("20270102.1")
+      expect(build_dataset["meta"]["version"]).to eq("20270102.2")
+
+      allow(Time).to receive(:now).and_return(Time.new(2027, 1, 3, 12))
+      expect(build_dataset["meta"]["version"]).to eq("20270103.1")
+    end
+
+    it "lists the versions of the app that can read the dataset" do
+      stub_const("Kanjiman::COMPATIBLE_APPS", %w[20270102.1 20270105.1])
+
+      expect(build_dataset["meta"]["compatibleApps"]).to eq(%w[20270102.1 20270105.1])
+    end
+
     it "gives every word a JLPT level, listed or not" do
       words = build_dataset["words"]
       listed = words["学1"]["readings"].first
@@ -286,10 +315,99 @@ describe Kanjiman::Build do
     it "puts a word at its reviewed level" do
       reviewed = "level,jmdict_id,word,reading,meaning\n4,36,握手,あくしゅ,handshake\n"
       write_source("input/word_levels.csv", reviewed)
-      stub_const("Kanjiman::INPUT_DIR", File.join(sources, "input"))
       word = build_dataset["words"]["握手"]["readings"].first
 
       expect(word["level"]["jlpt"]).to eq("N4")
+    end
+
+    it "leaves out a word that a review found to be none" do
+      ignored = "jmdict_id,word,reading,meaning\n36,握手,あくしゅ,handshake\n"
+      write_source("input/ignored_words.csv", ignored)
+      dataset = build_dataset
+
+      expect(dataset["words"]).not_to have_key("握手")
+      linked_words = dataset["kanji"].values.flat_map { |kanji| kanji["words"] }
+      expect(linked_words).not_to include("握手")
+    end
+
+    context "with a reviewed grammar entry" do
+      let(:dataset) do
+        grammar = "level,jmdict_id,pattern,reading,meaning\n4,34,〜せいぶつ,せいぶつ,organism\n" \
+          "3,22,〜学匪,がくひ,gloss\n"
+        write_source("input/grammar.csv", grammar)
+        build_dataset
+      end
+
+      it "lists it as grammar with its pattern and level" do
+        entry = dataset["grammar"]["〜せいぶつ"]
+
+        expect(entry["id"]).to eq(34)
+        expect(entry["level"]).to eq("jlpt" => "N4")
+        expect(entry["meanings"].first["gloss"]["en"]).to eq(["organism"])
+      end
+
+      it "takes it out of the words" do
+        readings = dataset["words"]["生物"]["readings"]
+
+        expect(dataset["words"]).not_to have_key("学匪")
+        expect(readings.map { |reading| reading["jmdictId"] }).to eq(["35"])
+      end
+
+      it "takes it out of the words of a kanji" do
+        linked_words = dataset["kanji"].values.flat_map { |kanji| kanji["words"] }
+
+        expect(linked_words).not_to include("学匪")
+      end
+    end
+
+    it "keeps grammar without kanji that is not common" do
+      grammar = "level,jmdict_id,pattern,reading,meaning\n5,43,〜ガバリ,ガバリ,gloss\n"
+      write_source("input/grammar.csv", grammar)
+
+      expect(build_dataset["grammar"]).to have_key("〜ガバリ")
+    end
+
+    context "with a sense that is grammar" do
+      let(:dataset) do
+        write_source("input/grammar_senses.csv", <<~CSV)
+          level,jmdict_id,senses,pattern,forms,meaning
+          4,22,2,〜学匪る,学匪る がくひる,gloss
+          4,34,1,〜せいぶつ,せいぶつ,organism
+          4,43,1,〜ガバリ,ガバリ,gloss
+        CSV
+        build_dataset
+      end
+
+      it "lists the sense as grammar with its forms and level" do
+        entry = dataset["grammar"]["〜学匪る"]
+
+        expect(entry["forms"]).to eq(%w[学匪る がくひる])
+        expect(entry["level"]).to eq("jlpt" => "N4")
+        expect(entry["meanings"].size).to eq(1)
+      end
+
+      it "leaves the other senses with the word" do
+        word = dataset["words"]["学匪"]["readings"].first
+
+        expect(word["meanings"].size).to eq(1)
+      end
+
+      it "does not bring back the rest of a rare word" do
+        expect(dataset["words"]).not_to have_key("ガバリ")
+      end
+
+      it "drops a word that has no other sense" do
+        readings = dataset["words"]["生物"]["readings"]
+
+        expect(readings.map { |reading| reading["jmdictId"] }).to eq(["35"])
+      end
+    end
+
+    it "stops when a grammar entry is not in the dictionary" do
+      grammar = "level,jmdict_id,pattern,reading,meaning\n4,999,〜なら,なら,if\n"
+      write_source("input/grammar.csv", grammar)
+
+      expect { build_dataset }.to raise_error(/〜なら/)
     end
 
     it "names a number by its kanji and puts it in N5" do
@@ -361,8 +479,8 @@ describe Kanjiman::Build do
       expect(unnamed_sense).not_to have_key("examples")
       expect(named_sense["examples"].first).to eq(checked_id)
       expect(dataset["examples"][checked_id.to_s]).to eq(
-        "ja" => "学びは四。",
-        "en" => "Learning four."
+        "ja" => [["学びは四。"]],
+        "translation" => { "en" => "Learning four." }
       )
     end
 
@@ -409,6 +527,69 @@ describe Kanjiman::Build do
       expect(list_examples(dataset, "手紙")).to eq([["昨日、手紙を書いた。"]])
     end
 
+    it "drops an ignored example from that word only and adds no other one" do
+      id = find_example_id("昨日、手紙を書いた。")
+      write_input("ignored_example.csv", <<~CSV)
+        id,jmdict_id,word,reading,ja,reason
+        #{id},32,手紙,よみ32,昨日、手紙を書いた。,wrong reading
+      CSV
+      dataset = build_dataset
+
+      expect(list_examples(dataset, "手紙")).to eq([[]])
+      expect(list_examples(dataset, "書く")).to eq([["昨日、手紙を書いた。"]])
+    end
+
+    it "shows a custom example first, in the sense that its link names" do
+      id = find_example_id("学びは楽しい。")
+      write_input("custom_example.csv", "id,jp,en\n#{id},学びは楽しい。,Learning is fun.\n")
+      write_input("custom_example_links.csv", <<~CSV)
+        example_id,jmdict_id,sense,word,reading
+        #{id},21,2,学び,よみ21
+      CSV
+      dataset = build_dataset
+      meanings = dataset["words"]["学び"]["readings"].first["meanings"]
+
+      expect(meanings.last["examples"].first).to eq(id)
+      expect(meanings.first).not_to have_key("examples")
+      expect(dataset["examples"][id.to_s]).to eq(
+        "ja" => [["学びは楽しい。"]],
+        "translation" => { "en" => "Learning is fun." }
+      )
+    end
+
+    it "splits a sentence into pieces that have their reading" do
+      id = find_example_id("昨日、手紙を書いた。")
+      write_input("example_readings.txt", "｜昨日《きのう》、｜手《て》｜紙《がみ》を｜書《か》いた。\n")
+      example = build_dataset["examples"][id.to_s]
+
+      expect(example["ja"]).to eq(
+        [["昨日", "きのう"], ["、"], ["手", "て"], ["紙", "がみ"], ["を"], ["書", "か"], ["いた。"]]
+      )
+      expect(example.keys.first).to eq("ja")
+    end
+
+    it "keeps a sentence without readings in one piece" do
+      id = find_example_id("昨日、手紙を書いた。")
+
+      expect(build_dataset["examples"][id.to_s]["ja"]).to eq([["昨日、手紙を書いた。"]])
+    end
+
+    it "stops when a link row has a reading that the word lacks" do
+      id = find_example_id("昨日、手紙を書いた。")
+      write_input("custom_example_links.csv", <<~CSV)
+        example_id,jmdict_id,sense,word,reading
+        #{id},31,1,書く,かく
+      CSV
+
+      expect { build_dataset }.to raise_error(/書く has no reading かく/)
+    end
+
+    it "stops when the ID of a custom example does not fit its text" do
+      write_input("custom_example.csv", "id,jp,en\n1,学びは楽しい。,Learning is fun.\n")
+
+      expect { build_dataset }.to raise_error(/学びは楽しい。 needs the ID/)
+    end
+
     it "derives the ID of a kanji from its code point" do
       expect(build_dataset["kanji"]["給"]["id"]).to eq("給".ord)
     end
@@ -428,7 +609,57 @@ describe Kanjiman::Build do
       expect(spellings).to eq([[], ["学び方"]])
     end
 
+    it "lists a sound once and moves its other script to the spellings" do
+      build = described_class.new(output: output, ranker: "")
+      word = {
+        spellings: ["車"],
+        kana: %w[くるま クルマ しゃ],
+        accent: { "クルマ" => [0] }
+      }
+      kana, script_variants = build.send(:split_kana, word)
+
+      expect(kana).to eq([{ text: "くるま", accent: [0] }, { text: "しゃ" }])
+      expect(script_variants).to eq(["クルマ"])
+    end
+
+    it "reads a word in hiragana, unless the word itself has katakana" do
+      build = described_class.new(output: output, ranker: "")
+      glasses = { spellings: ["眼鏡"], kana: %w[メガネ めがね], accent: {} }
+      rose = { spellings: ["バラ色"], kana: %w[バラいろ ばらいろ], accent: {} }
+
+      expect(build.send(:split_kana, glasses)).to eq([[{ text: "めがね" }], ["メガネ"]])
+      expect(build.send(:split_kana, rose)).to eq([[{ text: "バラいろ" }], ["ばらいろ"]])
+    end
+
+    it "writes the furigana in the script of the reading" do
+      build = described_class.new(output: output, ranker: "")
+      tobacco = { furigana: [{ t: "煙草", r: "タバコ" }] }
+      rose = { furigana: [{ t: "バラ" }, { t: "色", r: "いろ" }] }
+
+      expect(build.send(:export_furigana, tobacco, [{ text: "たばこ" }]))
+        .to eq([{ t: "煙草", r: "たばこ" }])
+      expect(build.send(:export_furigana, rose, [{ text: "バラいろ" }]))
+        .to eq(rose[:furigana])
+    end
+
+    it "stops when a reading lists the same sound twice" do
+      allow_any_instance_of(described_class).to receive(:split_kana)
+        .and_return([[{ text: "くるま" }, { text: "クルマ" }], []])
+
+      expect { build_dataset }.to raise_error(/lists a sound twice/)
+    end
+
+    it "puts a reviewed reading before the others" do
+      allow_any_instance_of(described_class).to receive(:first_reading_ids)
+        .and_return(Set["23"])
+      readings = build_dataset["words"].values.map { |word| word["readings"] }
+      reviewed = readings.find { |list| list.any? { |r| r["jmdictId"] == "23" } }
+
+      expect(reviewed.map { |r| r["jmdictId"] }).to eq(%w[23 21])
+    end
+
     it "stops when two entries share an ID" do
+      write_input("custom_example.csv", "id,jp,en\n")
       stub_const("Kanjiman::ID_BYTES", 0)
 
       expect { build_dataset }.to raise_error(/share the ID/)
@@ -436,7 +667,7 @@ describe Kanjiman::Build do
 
     it "skips a sentence whose translation fits another sense better" do
       examples = build_dataset["examples"]
-      sentences = examples.values.map { |example| example["ja"] }
+      sentences = examples.values.map { |example| join_pieces(example) }
 
       expect(sentences).not_to include("学びは六。")
     end

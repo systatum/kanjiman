@@ -1,0 +1,48 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1798797387350,
+      "tag": "0000_create_registry",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798798977242,
+      "tag": "0001_add_kanji_details",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798806448271,
+      "tag": "0002_use_integers",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798806766114,
+      "tag": "0003_separate_learner_data",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798846818641,
+      "tag": "0004_add_grammar",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798875380548,
+      "tag": "0005_add_example_furigana",
+      "breakpoints": true
+    }
+  ]
+}

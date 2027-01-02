@@ -1,0 +1,434 @@
+level,jmdict_id,pattern,reading,meaning
+5,1469800,〜の,の,indicates possessive
+5,2028980,〜で,で,at; in
+5,2017560,〜たい,たい,want to do ...; would like to do ...
+5,1013190,〜より,より,than
+5,1004200,〜けど,けど,but; however
+5,1582300,〜など,など,et cetera; etc.
+5,1154340,〜くらい,くらい,approximately; about
+5,1007340,〜だけ,だけ,only; just
+5,2006560,〜ずつ,ずつ,apiece; each
+5,2028990,〜に,に,at; in
+5,2028920,〜は,は,indicates sentence topic
+5,2029010,〜を,を,indicates direct object of action
+5,2028930,〜が,が,indicates the subject of a sentence
+5,2029080,〜ね,ね,right?; isn't it?
+5,2029090,〜よ,よ,hey; you
+5,2089020,〜だ,だ,be; is
+5,1628500,〜です,です,be; is
+5,2028940,〜も,も,too; also
+5,2028970,〜か,か,indicates a question
+5,1002980,〜から,から,from; since
+5,2028960,〜や,や,such things as ...; and ... and
+5,2029000,〜へ,へ,to; towards
+5,1525680,〜まで,まで,until (a time); till
+5,1008490,〜と,と,if; when
+5,1009970,〜ので,ので,because; as
+5,2029060,〜たり,たり,"-ing and -ing (e.g. ""coming and going"")"
+5,2755350,〜じゃない,じゃない,is not; am not
+5,2823770,〜ではない,ではない,is not; am not
+5,1008420,〜でしょう,でしょう,it seems; I think
+5,2087820,〜のです,のです,the expectation is that ...; the reason is that ...
+5,1632350,〜なければならない,なければならない,have to do; must
+5,2098150,〜なくてはならない,なくてはならない,cannot do without something; indispensable
+5,2255320,〜なくてはいけない,なくてはいけない,cannot do without something; indispensable
+5,2394660,〜ないといけない,ないといけない,have to (verb); must (verb)
+5,2831357,〜なきゃいけない,なきゃいけない,cannot do without something; indispensable
+5,2831358,〜なくちゃいけない,なくちゃいけない,cannot do without something; indispensable
+5,2831359,〜なくてはいけません,なくてはいけません,cannot do without something; indispensable
+5,2592740,〜ないといけません,ないといけません,have to (verb); must (verb)
+5,2255980,〜なきゃならない,なきゃならない,cannot do without something; indispensable
+5,2210270,〜ませんか,ませんか,"won't (hasn't, isn't, doesn't, etc.)"
+5,2210710,〜ましょうか,ましょうか,shall I?; shall we?
+5,2819970,〜だった,だった,was; were
+5,2457920,〜ですか,ですか,indicates question
+5,2257550,〜ない,ない,not
+5,1631750,〜がる,がる,to show signs of being; to feel
+5,2210290,〜ます,ます,expresses politeness towards the listener (or reader)
+5,2210300,〜ましょう,ましょう,I'll
+5,2210320,〜ません,ません,not
+5,2210330,〜ませんでした,ませんでした,suffix used to negate a verb in the past tense
+5,2654250,〜た,た,did; (have) done
+5,2258690,〜ないで,ないで,without doing ...
+5,2160680,〜ほうがいい,ほうがいい,had better ...
+4,1006610,〜そう,そう,appearing that; seeming that
+4,2143350,〜かも,かも,may; might
+4,2853889,〜けれど,けれど,but; however
+4,1013240,〜らしい,らしい,seeming ...; appearing ...
+4,1002940,〜かな,かな,I wonder
+4,1476430,〜はず,はず,should (be); bound (to be)
+4,1010240,〜ばかり,ばかり,only; merely
+4,2016410,〜みたい,みたい,-like; sort of
+4,2772730,〜にくい,にくい,difficult to ...; hard to ...
+4,2096480,〜づらい,づらい,difficult to ... (physically or emotionally); hard to ...
+4,2854117,〜おき,おき,every ...; every other ...
+4,2084550,〜おきに,おきに,every ...; every other ...
+4,1605840,〜よう,よう,appearing ...; looking ...
+4,1382980,〜つもり,つもり,intention; plan
+4,1585410,〜まま,まま,as (it is); remaining (in a state)
+4,1157080,〜ため,ため,good; advantage
+4,1436510,〜ほど,ほど,extent; degree
+4,1009660,〜による,による,by means of; due to
+4,1922760,〜という,という,called; named
+4,1004540,〜ことがある,ことがある,(for something) to have occurred; to have done (something)
+4,1004590,〜ことになる,ことになる,to have been decided (so) that; to have been arranged (so) that
+4,1009780,〜について,について,about; on
+4,2215340,〜ことにする,ことにする,to decide to
+4,2585220,〜ことがない,ことがない,(something) has never occurred; to have never done (something)
+4,1004550,〜ことができる,ことができる,to be able (to); to be possible (to)
+4,1002975,〜かもしれません,かもしれません,may; might
+4,1002970,〜かもしれない,かもしれない,may; might
+4,2086960,〜って,って,you said; he said
+4,2029040,〜ば,ば,if ... then; when
+4,2029050,〜たら,たら,if; when
+4,1009470,〜なら,なら,if; in case
+4,1009980,〜のに,のに,although; despite
+4,2086640,〜し,し,and; besides
+4,1005460,〜しか,しか,nothing but; except
+4,2029110,〜な,な,don't
+4,2029120,〜さ,さ,-ness
+4,1928670,〜だろう,だろう,seems; I think
+4,1459640,〜ながら,ながら,while; during
+4,1013110,〜ように,ように,like; as
+4,1010030,〜のように,のように,like; similar to
+4,1013120,〜ようにする,ようにする,to see to it that ...; to make sure that ...
+4,1013130,〜ようになる,ようになる,to reach the point where ...; to come to ...
+4,1157150,〜ために,ために,for; for the sake of
+4,2122940,〜たがる,たがる,to (seem) eager to; to want to
+4,2192950,〜なさい,なさい,do ...
+4,2087300,〜かどうか,かどうか,whether (or not); if
+4,2667510,〜よね,よね,isn't that right?
+4,2017770,〜かい,かい,yes?; no?
+4,2097680,〜だい,だい,is it?; isn't it?
+4,2849387,〜のだ,のだ,the expectation is that ...; the reason is that ...
+4,2825978,〜でしょうか,でしょうか,don't you think?; indicates question
+4,2825982,〜だろうか,だろうか,don't you think?; indicates question
+4,2027020,〜ではないか,ではないか,isn't it?
+4,2819990,〜じゃないか,じゃないか,isn't it?
+4,2253080,〜でございます,でございます,be; is
+4,1009610,〜にも,にも,also; too
+4,2535720,〜なかろう,なかろう,probably not so
+4,2822120,〜てもいい,てもいい,indicates concession or compromise
+4,2215310,〜なくてもいい,なくてもいい,need not; (not) have to
+4,2683060,〜なんです,なんです,it is assuredly that ...; can say with confidence that ...
+4,2140410,〜なのだ,なのだ,it is assuredly that ...; can say with confidence that ...
+4,2084000,〜になると,になると,when it becomes; when it comes to
+4,2654270,〜て,て,and
+4,2568000,〜られる,られる,"indicates passive voice (incl. the ""suffering passive"")"
+4,2568020,〜させる,させる,auxiliary verb indicating the causative voice
+4,1012170,〜までに,までに,by; not later than
+3,2100710,〜かもしれん,かもしれん,may; might
+3,1610040,〜せい,せい,consequence; outcome
+3,2724560,〜のせいで,のせいで,because of; owing to
+3,1270210,〜おかげで,おかげで,thanks to ...; owing to ...
+3,2780660,〜もの,もの,indicates reason or excuse
+3,1008530,〜とか,とか,and the like; such as
+3,1008590,〜として,として,as (i.e. in the role of); for (i.e. from the viewpoint of)
+3,2089060,〜なんて,なんて,things like; something like
+3,1009500,〜なんか,なんか,something like ...; things like ...
+3,1004410,〜こそ,こそ,it is ... that ...; precisely
+3,2029100,〜わ,わ,indicates emotion or admiration
+3,1632180,〜とも,とも,certainly; of course
+3,1009990,〜のみ,のみ,only; nothing but
+3,2029130,〜ぞ,ぞ,"adds force to a statement, decision or conclusion; indicates command"
+3,1005120,〜さえ,さえ,even
+3,2834812,〜ぜ,ぜ,adds light emphasis or insistence to a statement
+3,1002800,〜かしら,かしら,I wonder; do you think?
+3,1009950,〜のたびに,のたびに,on the occasion of
+3,2215430,〜には,には,to; for
+3,2728330,〜よりも,よりも,than; in comparison to
+3,2034300,〜にかけて,にかけて,till; to
+3,2266130,〜ことにより,ことにより,by (means of); by doing
+3,1004600,〜ことによって,ことによって,via; through
+3,1008510,〜というもの,というもの,something like ...; something called ...
+3,2136300,〜ということは,ということは,that is to say; so that means
+3,2857085,〜ってことは,ってことは,that is to say; so that means
+3,2083720,〜っぽい,っぽい,-ish; -like
+3,1524660,〜ごとに,ごとに,one by one; each
+3,1524640,〜ごと,ごと,each; every
+3,1007480,〜だらけ,だらけ,full of (e.g. mistakes); riddled with
+3,2016470,〜がち,がち,apt to (do); liable to
+3,1790980,〜気味,ぎみ,-like; -looking
+3,1361140,〜ぶり,ぶり,way; manner
+3,1277090,〜向け,むけ,intended for ...; oriented towards ...
+3,1277040,〜向き,むき,direction; orientation
+3,1383800,〜きり,きり,end; finish
+3,2253310,〜っきり,っきり,only; just
+3,1008020,〜っぱなし,っぱなし,"leaving (on, open, unfinished, etc.)"
+3,1316680,〜次第,しだい,depending on
+3,1340580,〜でき次第,できしだい,as soon as ... is completed; as soon as ... is done
+3,1009550,〜において,において,at (a time or place); in
+3,1009560,〜における,における,in; at
+3,1009600,〜にとって,にとって,to; for
+3,1009640,〜によって,によって,according to; due to
+3,2076730,〜により,により,according to; by (means of)
+3,1009670,〜によると,によると,according to (someone)
+3,1013210,〜よれば,よれば,according to
+3,1009800,〜に対して,にたいして,towards; against
+3,1009810,〜に対する,にたいする,regarding; in
+3,2567590,〜に対し,にたいし,towards; against
+3,1009740,〜に関して,にかんして,regarding ...; concerning ...
+3,2567600,〜に関し,にかんし,related to; in relation to
+3,2630530,〜に従って,にしたがって,in accordance with; according to
+3,2630570,〜に従い,にしたがい,in accordance with; according to
+3,2079370,〜につれて,につれて,"as (X, then Y); with"
+3,2136050,〜につれ,につれ,"as (X, then Y); with"
+3,1008830,〜とともに,とともに,"together with; as X, then Y (e.g. as we age we gain wisdom, as wine matures it becomes more valuable, etc.)"
+3,2100520,〜を通して,をとおして,through; throughout
+3,1011430,〜べき,べき,should; must
+3,1006200,〜すべき,すべき,should do; ought to do
+3,2261300,〜するべき,するべき,should do; ought to do
+3,2027080,〜べきではない,べきではない,should not; must not
+3,2037230,〜わけがない,わけがない,there is no way that ...
+3,2057560,〜わけではない,わけではない,it does not mean that ...; I don't mean that ...
+3,2234750,〜わけじゃない,わけじゃない,it does not mean that ...; I don't mean that ...
+3,2841318,〜わけではありません,わけではありません,it does not mean that ...; I don't mean that ...
+3,1008840,〜というわけ,というわけ,this is why; that is the reason why
+3,1631830,〜くせに,くせに,and yet; though
+3,2835691,〜くせして,くせして,and yet; though
+3,1008050,〜ついでに,ついでに,while (one is at it); when
+3,1606930,〜割に,わりに,comparatively; relatively
+3,1007360,〜だけでなく,だけでなく,not only ... (but also); not just
+3,1632410,〜ばかりでなく,ばかりでなく,not only ... but (also); as well as ...
+3,1008600,〜としても,としても,even if ...; even supposing that ...
+3,2026790,〜しかない,しかない,having no choice but to ...; all one can do is ...
+3,2056560,〜さえあれば,さえあれば,if only (you) have; as long as (you) have
+3,2034520,〜でさえ,でさえ,even (e.g. even a child)
+3,2643980,〜たって,たって,even if; even though
+3,1006530,〜せず,せず,without doing
+3,2131200,〜だっけ,だっけ,was it?; I think it was ...
+3,1008340,〜である,である,be; is
+3,2136890,〜とする,とする,to try to ...; to be about to do ...
+3,2537250,〜しようとする,しようとする,to try to do; to attempt to do
+3,2100900,〜となる,となる,to become; to be
+3,1008610,〜とすると,とすると,then; if so
+3,2100740,〜とすれば,とすれば,then; if so
+3,2026640,〜にしても,にしても,even if; even though
+3,2872982,〜といい,といい,(I) hope that ...; (I) wish ...
+3,2070730,〜とは限らない,とはかぎらない,not necessarily so; is not always true
+3,2839008,〜ような気がする,ようなきがする,I feel that ...; I feel as though ...
+3,1009730,〜に過ぎない,にすぎない,no more than; just
+3,2215320,〜ないうちに,ないうちに,before it becomes (verb); before (an undesirable thing occurs)
+3,2791230,〜とのこと,とのこと,I'm told; is what I heard
+3,2612990,〜ということだ,ということだ,I've heard that ...; rumour has it that ...
+3,2252340,〜になって初めて,になってはじめて,(it was) not until; (it was) only when
+3,2057580,〜わけにはいかない,わけにはいかない,cannot (due to external circumstances); cannot afford to
+3,2597190,〜わけにはいけない,わけにはいけない,cannot (due to external circumstances); cannot afford to
+3,2057570,〜わけにはいきません,わけにはいきません,impossible to do (although wants to)
+3,2585230,〜ことはない,ことはない,there is no need to ...
+3,2585240,〜こととなる,こととなる,to have been decided (so) that; to have been arranged (so) that
+3,2441160,〜というより,というより,rather than; more ... than ...
+3,2136190,〜といっても,といっても,although I say; although one might say
+3,2409200,〜ようです,ようです,it seems that ...; it appears that ...
+3,2409190,〜ようだ,ようだ,it seems that ...; it appears that ...
+3,2870459,〜だったりして,だったりして,might it be that; could it be that
+3,2246510,〜なさそう,なさそう,does not seem; unlikely
+3,2757720,〜ではなさそう,ではなさそう,does not seem (to be)
+3,2557100,〜じゃなさそう,じゃなさそう,does not seem (to be)
+3,2097940,〜でもない,でもない,is not ... either; is (neither ...) nor ...
+3,2009070,〜でなければ,でなければ,without; but if
+3,2142120,〜でなければならない,でなければならない,having to be; must be
+3,2085890,〜かね,かね,interrogative sentence-ending particle expressing doubt
+3,1008850,〜といえば,といえば,speaking of ...
+2,1313590,〜ことによる,ことによる,depending on the circumstances
+2,1008120,〜つつ,つつ,while
+2,2029030,〜ものの,ものの,although; though
+2,2862141,〜にて,にて,at; in
+2,2210140,〜まい,まい,probably not; probably won't
+2,2867504,〜がたい,がたい,very difficult to ...; nearly impossible to ...
+2,1256520,〜かねる,かねる,"to be unable to; to find difficult (unpleasant, awkward, painful) to do"
+2,1922120,〜かねない,かねない,quite capable of ...; not unlikely to ...
+2,1384940,〜きれない,きれない,cannot completely ... (because it is excessive)
+2,1632100,〜だの,だの,and; or
+2,2028950,〜とは,とは,indicates word or phrase being defined
+2,2177120,〜ばかりか,ばかりか,not only
+2,2060970,〜ざるを得ない,ざるをえない,have to; have no choice but to
+2,2827820,〜ざるを得ぬ,ざるをえぬ,have to; have no choice but to
+2,2871428,〜ざるを得ません,ざるをえません,have to; have no choice but to
+2,2128060,〜とはいうものの,とはいうものの,having said that; be that as it may
+2,2136710,〜ということはない,ということはない,"it is not possible (to, that); there is no such thing as"
+2,2136040,〜に際して,にさいして,on the occasion of; at the time of
+2,2710920,〜までも,までも,to (an extent); up to
+2,2526680,〜に伴い,にともない,along with; in line with
+2,2838285,〜に伴って,にともなって,as; because
+2,2610940,〜か否か,かいなか,whether or not
+2,1009720,〜に加えて,にくわえて,in addition
+2,1009710,〜に加え,にくわえ,in addition
+2,1589860,〜かかわらず,かかわらず,in spite of; despite
+2,1612900,〜にもかかわらず,にもかかわらず,in spite of; despite
+2,2013910,〜にわたって,にわたって,throughout; over a period of ...
+2,2669380,〜に渡り,にわたり,throughout; over a period of ...
+2,2134700,〜なしには,なしには,without
+2,1518560,〜なしに,なしに,without
+2,1518550,〜なしで,なしで,without
+2,2153930,〜に限って,にかぎって,particularly; only
+2,2206770,〜に限らず,にかぎらず,not limited to; not just ...
+2,2840063,〜にあたっては,にあたっては,when it comes to; concerning
+2,1009820,〜にあたって,にあたって,on the occasion of; at the time of
+2,2842041,〜にあたり,にあたり,on the occasion of; at the time of
+2,2872401,〜につきまして,につきまして,about; concerning
+2,1009850,〜につき,につき,because of; on account of
+2,2026610,〜からには,からには,now that; since
+2,1632160,〜となると,となると,when it comes to ...; where ... is concerned
+2,2100760,〜となれば,となれば,where ... is concerned; when it becomes
+2,2100770,〜となったら,となったら,where ... is concerned; when it becomes
+2,2851031,〜でしかない,でしかない,is nothing but; is nothing more than
+2,2083990,〜ならない,ならない,cannot help (feeling); unbearably
+2,2841254,〜からって,からって,just because; even if
+2,1003030,〜からといって,からといって,just because; even if
+2,1586290,〜挙句,あげく,after (a long process); at the end of
+2,2009220,〜どころか,どころか,far from; anything but
+2,2018190,〜や否や,やいなや,the minute (that) ...; no sooner than ...
+2,2026670,〜ものなら,ものなら,"if I (we, etc.) could"
+2,2200100,〜上では,うえでは,from the viewpoint of; according to
+2,2181810,〜上は,うえは,now that; since
+2,2840365,〜につけ,につけ,every time; whenever
+2,2854242,〜につけて,につけて,every time; whenever
+2,1009700,〜に応じて,におうじて,depending on; dependent on
+2,1009830,〜に反して,にはんして,against; contrary to
+2,2073480,〜に基づき,にもとづき,based on
+2,1009760,〜に基づいて,にもとづいて,based on; on the basis of
+2,2136030,〜というと,というと,when it comes to ...; if one were to speak of ...
+2,1008710,〜とも言う,ともいう,also called
+2,2215300,〜に沿って,にそって,along; parallel to
+2,2258810,〜からなる,からなる,consists of; comprises
+2,2858200,〜よりなる,よりなる,consists of; comprises
+2,2179460,〜ものがある,ものがある,to be the case that
+2,2402090,〜を限りに,をかぎりに,"as of the end of (today, this month, etc.); to make (today, etc.) the last (day)"
+2,2831295,〜によらず,によらず,regardless of; irrespective of
+2,1008870,〜と言われる,といわれる,to be called ...; to be referred to as ...
+2,2435540,〜と思われる,とおもわれる,be considered; be deemed
+2,2540600,〜と見られる,とみられる,to be believed to; to be expected to
+2,2863875,〜と思うと,とおもうと,no sooner than; as soon as
+2,2754040,〜と思ったら,とおもったら,no sooner than; as soon as
+2,2787170,〜かと思うと,かとおもうと,no sooner than; as soon as
+2,2831508,〜かと思えば,かとおもえば,no sooner than; as soon as
+2,2136780,〜を基として,をもととして,based on; built on
+2,2099850,〜ないことには,ないことには,unless (you do something)
+2,2009080,〜というのも,というのも,because
+2,1008500,〜というのは,というのは,because ...; for ...
+2,2108380,〜というのに,というのに,even though; despite
+2,2182710,〜てならない,てならない,unable to resist; unable to suppress
+2,2182720,〜でならない,でならない,unable to resist; unable to suppress
+2,2182690,〜ずにはいられない,ずにはいられない,feel compelled to; can't help but feel
+2,2182700,〜ないではいられない,ないではいられない,feel compelled to; can't help but feel
+2,2864443,〜に至っては,にいたっては,when it comes to; as for
+2,2802320,〜に関する限り,にかんするかぎり,as far as ... is concerned; so far as ... can tell
+2,2841096,〜というものは,というものは,that is to say; so that means
+2,2862010,〜といったらない,といったらない,very ...; nothing more ... than this
+2,2838865,〜だけのことはある,だけのことはある,not ... for nothing; not ... with nothing to show for it
+2,1007380,〜だけに,だけに,as one would expect from ...; given that ... (naturally ...)
+2,2136620,〜と言ってもいい,といってもいい,you could say; you might say
+2,2855334,〜というくらい,というくらい,to the extent that (you could say that)
+2,2842906,〜ないわけにはいかない,ないわけにはいかない,cannot avoid (doing); cannot help (doing)
+2,2133810,〜かといって,かといって,having said that; on the other hand
+2,2724540,〜ではなかろうか,ではなかろうか,is it not so?
+2,2088970,〜しないのではないか,しないのではないか,I think (something) won't (something); probably (something) isn't (something)
+2,2871543,〜かもしれぬ,かもしれぬ,may; might
+2,2864154,〜かもしれず,かもしれず,may; might
+2,2802780,〜ことになりかねない,ことになりかねない,"could result in (something undesirable); might end up (doing, happening)"
+2,2256550,〜ばかし,ばかし,approximately; about
+2,2215400,〜ように言う,ようにいう,to tell (someone) to ...
+1,2029070,〜なり,なり,or something; for instance ... (though there are other suitable options)
+1,1536290,〜也,なり,to be
+1,2092660,〜たる,たる,(those) who are; (that) which is
+1,2827091,〜すら,すら,even
+1,1466930,〜如し,ごとし,like; as if
+1,1466920,〜ごとく,ごとく,like; as
+1,1633840,〜ごとき,ごとき,like; similar to
+1,2585210,〜如,ごと,like...; similar to...
+1,2038230,〜なりに,なりに,in one's own way or style
+1,2098080,〜までもない,までもない,there is no need to ...; it should hardly be necessary to ...
+1,2225240,〜までなら,までなら,up to ... (e.g. items); until ... (times)
+1,2255600,〜であります,であります,be; is
+1,2870837,〜んす,んす,the expectation is that ...; the reason is that ...
+1,2871200,〜かと,かと,I figured ...; ... or something
+1,2136690,〜にあっては,にあっては,in; on
+1,2136660,〜ところを,ところを,although (it is a certain time or something is in a certain condition); even though normally
+1,1632610,〜べし,べし,must; should
+1,2130360,〜べく,べく,in order to; for the purpose of
+1,2411620,〜べい,べい,"word used at sentence-end (like a particle) to indicate speculation, volition or invitation"
+1,1190720,〜べからず,べからず,must not (do); should not
+1,2018300,〜べからざる,べからざる,cannot; must not
+1,2826225,〜べかりけり,べかりけり,should; must
+1,2060160,〜べくして,べくして,as it is bound to (happen); following the natural course
+1,1012440,〜めく,めく,to show signs of ...; to have the appearance of ...
+1,2038080,〜ぶる,ぶる,to assume an air of ...; to act ...
+1,2250310,〜ばる,ばる,to be prominently ...; to be persistently ...
+1,1391130,〜じみる,じみる,to become ...-ish; to appear like ...
+1,2006580,〜げ,げ,seeming; giving the appearance of
+1,1985490,〜ぐるみ,ぐるみ,including (all of); -wide (e.g. company-wide)
+1,2007780,〜がらみ,がらみ,about; concerning
+1,2085020,〜もどき,もどき,-like; pseudo-
+1,2008570,〜ずくめ,ずくめ,entirely; completely
+1,2436480,〜ずく,ずく,relying entirely on ...; using solely ...
+1,2836252,〜みどろ,みどろ,covered with; stained
+1,2068800,〜だてらに,だてらに,in a way that is uncharacteristic of ...; in a way that is unbecoming to ...
+1,2842197,〜なす,なす,-like; resembling
+1,1535750,〜なかれ,なかれ,must not; do not
+1,2113780,〜ありき,ありき,based on; originating from
+1,2582570,〜じまい,じまい,ending; quitting
+1,1192830,〜おおせる,おおせる,to succeed in doing; to see through
+1,2056480,〜しきる,しきる,to do ... incessantly; to do ... hard
+1,2134420,〜たまえ,たまえ,please ...
+1,1383760,〜きっての,きっての,"the most ... of all (in team, department, class, etc.); the greatest ... in"
+1,2865007,〜くんだり,くんだり,all the way ... (to this remote place); as far as ...
+1,2552950,〜共,ごと,including ...; with ...
+1,2138570,〜なき,なき,-less; lacking
+1,2757620,〜っちゅう,っちゅう,meaning; called
+1,2820000,〜ちゃうか,ちゃうか,isn't it?
+1,1579220,〜哉,かな,how!; what!
+1,1272690,〜候,そろ,to be
+1,2194010,〜で候,でそう,be; is
+1,2734460,〜候へ,そえ,please ...; please do ...
+1,2005790,〜能わず,あたわず,unable to do; impossible to do
+1,2824630,〜より上,よりうえ,above; more than
+1,2082460,〜でござる,でござる,be; is
+1,2149250,〜やまない,やまない,always; forever
+1,2175430,〜くりゃる,くりゃる,to receive from another
+1,2867218,〜たまるか,たまるか,like hell I'll ...; I'm not about to ...
+1,2253090,〜で御座ります,でござります,be; is
+1,1342560,〜初める,そめる,to begin to
+1,1481000,〜反面,はんめん,while; although
+1,1479920,〜半面,はんめん,while; although
+1,2136670,〜ながらに,ながらに,while; during
+1,2181920,〜嫌わず,きらわず,without discrimination; indiscriminate
+1,2181910,〜嫌いなく,きらいなく,without discrimination; indiscriminate
+1,2264440,〜なくして,なくして,without; in the event that it did not (or does not) exist
+1,2136680,〜なくしては,なくしては,in the event that it did not (or does not) exist; without
+1,2037320,〜とはいえ,とはいえ,though; although
+1,2871915,〜とは申せ,とはもうせ,though; although
+1,2136540,〜さておき,さておき,setting aside; leaving to one side
+1,2138820,〜如かず,しかず,being inferior to; being no match for
+1,2175420,〜ほどに,ほどに,the more ... the more ...; as
+1,1632150,〜ときたら,ときたら,when it comes to ...; as for ...
+1,2147290,〜といえど,といえど,be (that) as it may; having said that
+1,2862364,〜といえども,といえども,even though; even
+1,2844736,〜といい〜といい,といい,in terms of both ... and ...; from the perspective of ... as well as ...
+1,2851420,〜といわず,といわず,without saying; not
+1,2069670,〜に難くない,にかたくない,"not hard to ... (in certain circumstances, it would be possible)"
+1,2136920,〜ともなしに,ともなしに,somehow; without knowing (it)
+1,2137120,〜ともなく,ともなく,somehow; without knowing (it)
+1,2068900,〜もさることながら,もさることながら,"one may well say so, but ...; even more than"
+1,2767350,〜とでもいうよう,とでもいうよう,as if ...; as if to say ...
+1,2825832,〜からというもの,からというもの,after; since
+1,2847463,〜ともあろうものが,ともあろうものが,of all people; a person of ...'s standing
+1,2722430,〜としたことが,としたことが,of all people
+1,2836784,〜ものかは,ものかは,despite; in spite of
+1,2181860,〜には及ばない,にはおよばない,there is no need to; it is fine if you don't
+1,2160670,〜でなくてなんだろう,でなくてなんだろう,if not ... then what is it?; (this) is nothing other than ...
+1,2406670,〜と言ってしまえばそれまで,といってしまえばそれまで,it is certain true that ... (but); you can't argue that it's not ... (but)
+1,2136640,〜と言っても過言ではない,といってもかごんではない,it is no exaggeration to say; it is not too much to say
+1,2870357,〜と言っていいほど,といっていいほど,so much that one could even say; to the point where one could say
+1,2859145,〜をいいことに,をいいことに,taking advantage of ...; using ... as an excuse
+1,2780680,〜ものとする,ものとする,shall ...
+1,2852729,〜なかりせば,なかりせば,had it not been for; were it not for
+1,2863471,〜如何によらず,いかんによらず,regardless of; irrespective of
+1,2662140,〜如何に関わらず,いかんにかかわらず,regardless of; irrespective of
+1,2576590,〜やもしれぬ,やもしれぬ,may; might
+1,2868559,〜やもしれず,やもしれず,may; might
+1,2871649,〜やもしれない,やもしれない,may; might
+1,2824350,〜かもしんない,かもしんない,may; might
+1,2098160,〜なくては,なくては,without; unless
+1,2527030,〜なくても,なくても,even if not; even without
+1,2785390,〜にとりまして,にとりまして,to; for

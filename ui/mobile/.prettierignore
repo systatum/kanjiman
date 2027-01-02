@@ -1,0 +1,7 @@
+# Generated or managed by other tools.
+ios/
+android/
+pnpm-lock.yaml
+pnpm-workspace.yaml
+patches/
+drizzle/

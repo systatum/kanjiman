@@ -27,6 +27,7 @@ describe "the built dataset" do
     "コピーする" => "1050590", "～時間" => "1315920", "～すぎ" => "1195960",
     "そう; そうです" => "2137720", "誰か" => "1416840", "～番" => "2022640",
     "ゆっくりと" => "1013050", "ラジオカセ" => "1138960", "～中" => "2083570",
+    "欲しい" => "1547330",
     "～家" => "2220280"
   }
 
@@ -56,10 +57,15 @@ describe "the built dataset" do
     @readings = @dataset["words"].flat_map do |spelling, word|
       word["readings"].map { |reading| reading.merge("spelling" => spelling) }
     end
-    @by_id = @readings.to_h { |reading| [reading["jmdict_id"], reading] }
+    @grammar = @dataset["grammar"].map do |pattern, entry|
+      kana = entry["forms"].map { |form| { "text" => form } }
+      details = { "jmdictId" => entry["id"].to_s, "pattern" => pattern }
+      entry.merge(details, "spelling" => entry["forms"].first, "kana" => kana)
+    end
+    @by_id = (@readings + @grammar).to_h { |entry| [entry["jmdictId"], entry] }
     @by_kana = Hash.new { |index, kana| index[kana] = [] }
-    @readings.each do |reading|
-      reading["kana"].each { |kana| @by_kana[kana["text"]] << reading }
+    (@readings + @grammar).each do |entry|
+      entry["kana"].each { |kana| @by_kana[kana["text"]] << entry }
     end
   end
 
@@ -73,6 +79,9 @@ describe "the built dataset" do
     reading["meanings"].flat_map { |meaning| meaning.fetch("examples", []) }
   end
 
+  # Joins the pieces of an example to its sentence.
+  def read_sentence(id) = @dataset["examples"][id.to_s]["ja"].map(&:first).join
+
   # Lists the rows of a JLPT list with their level, after the corrections of the build.
   def read_list(name, levels)
     levels.flat_map do |level|
@@ -85,7 +94,11 @@ describe "the built dataset" do
     end
   end
 
-  def read_forms(cell) = Kanjiman::Build.new.send(:jlpt_forms, cell)
+  # Keeps the builder, since it reads the reviewed files each time it is made.
+  def read_forms(cell)
+    @builder ||= Kanjiman::Build.new
+    @builder.send(:jlpt_forms, cell)
+  end
 
   def describe_reading(reading)
     kana = reading["kana"].first["text"]
@@ -94,12 +107,15 @@ describe "the built dataset" do
 
   it "counts its words, kanji and examples right" do
     meta = @dataset["meta"]
-    used_ids = @readings.flat_map { |reading| example_ids(reading) }.uniq
+    entries = @readings + @grammar
+    used_ids = entries.flat_map { |entry| example_ids(entry) }.to_set(&:to_s)
 
-    expect(meta["word_count"]).to eq(@dataset["words"].size)
-    expect(meta["kanji_count"]).to eq(@dataset["kanji"].size)
-    expect(meta["example_count"]).to eq(@dataset["examples"].size)
-    expect(used_ids.map(&:to_s)).to match_array(@dataset["examples"].keys)
+    expect(meta["wordCount"]).to eq(@dataset["words"].size)
+    expect(meta["kanjiCount"]).to eq(@dataset["kanji"].size)
+    expect(meta["exampleCount"]).to eq(@dataset["examples"].size)
+    expect(meta["grammarCount"]).to eq(@dataset["grammar"].size)
+    # Compares sets, since printing the difference of two long lists takes minutes.
+    expect(used_ids == @dataset["examples"].keys.to_set).to be(true)
   end
 
   it "names every word with a kanji or kana" do
@@ -151,7 +167,7 @@ describe "the built dataset" do
       reviewed_id = reviewed_rows[row["expression"]]
       next if words.push(@by_id[reviewed_id]).compact.any? do |word|
         is_same = Kanjiman.similar_meaning?(row["meaning"], list_glosses(word))
-        is_same ||= word["jmdict_id"] == reviewed_id
+        is_same ||= word["jmdictId"] == reviewed_id
         is_same && read_level(word) >= row["level"]
       end
 
@@ -159,6 +175,45 @@ describe "the built dataset" do
     end
 
     expect(missing).to be_empty, missing.join("\n")
+  end
+
+  it "lists no sound twice in a reading, such as くるま and クルマ" do
+    wrong = @readings.reject do |reading|
+      sounds = reading["kana"].map { |kana| Kanjiman.to_hiragana(kana["text"]) }
+      sounds.uniq.size == sounds.size
+    end
+
+    expect(wrong).to be_empty, wrong.map { |word| describe_reading(word) }.join("\n")
+  end
+
+  it "reads no word in katakana that is also written in hiragana, unless it has katakana" do
+    words = @readings.select { |word| Kanjiman.without_katakana?(word["spelling"]) }
+    wrong = words.select do |word|
+      katakana = word["kana"].map { |kana| kana["text"] }
+        .reject { |text| Kanjiman.without_katakana?(text) }
+      katakana.any? { |text| word["spellings"].include?(Kanjiman.to_hiragana(text)) }
+    end
+
+    expect(wrong).to be_empty, wrong.map { |word| describe_reading(word) }.join("\n")
+  end
+
+  it "puts the reviewed readings first" do
+    path = File.join(Kanjiman::INPUT_DIR, "first_readings.csv")
+    wrong = CSV.read(path, headers: true).reject do |row|
+      first = @dataset["words"].dig(row["word"], "readings", 0)
+      first && first["jmdictId"] == row["jmdict_id"] &&
+        first["kana"].first["text"] == row["reading"]
+    end
+
+    expect(wrong).to be_empty, wrong.join
+  end
+
+  it "gives no old kanji the strokes of its modern form" do
+    modern_forms = @dataset["kanji"].select do |literal, entry|
+      entry["strokes"] && literal.unicode_normalize(:nfc) != literal
+    end
+
+    expect(modern_forms.keys).to be_empty
   end
 
   it "has every reviewed word at its level" do
@@ -172,6 +227,36 @@ describe "the built dataset" do
     end
 
     expect(wrong).to be_empty, wrong.join
+  end
+
+  it "has every reviewed grammar entry at its level, and no other" do
+    rows = %w[grammar.csv grammar_senses.csv].flat_map do |name|
+      CSV.read(File.join(Kanjiman::INPUT_DIR, name), headers: true).map(&:to_h)
+    end
+    levels = rows.to_h { |row| [row["pattern"], "N#{row["level"]}"] }
+
+    found = @grammar.to_h { |entry| [entry["pattern"], entry["level"]["jlpt"]] }
+
+    expect(found).to eq(levels)
+  end
+
+  it "lists no grammar as a word" do
+    word_ids = @readings.map { |reading| reading["jmdictId"] }
+
+    expect(word_ids & @grammar.map { |entry| entry["jmdictId"] }).to be_empty
+  end
+
+  it "lists only words that exist for a kanji" do
+    listed = @dataset["kanji"].values.flat_map { |kanji| kanji["words"] }
+
+    expect(listed.uniq - @dataset["words"].keys).to be_empty
+  end
+
+  it "has no word that a review left out" do
+    path = File.join(Kanjiman::INPUT_DIR, "ignored_words.csv")
+    ignored_ids = CSV.read(path, headers: true).map { |row| row["jmdict_id"] }
+
+    expect(@by_id.keys & ignored_ids).to be_empty
   end
 
   it "has no common word made only of N5 and N4 kanji in N2 or N1, unless a list or review does",
@@ -191,7 +276,7 @@ describe "the built dataset" do
       is_basic = characters.any? && characters.all? do |character|
         %w[N5 N4].include?(kanji.dig(character, "level", "jlpt"))
       end
-      is_listed = listed_ids.include?(word["jmdict_id"]) ||
+      is_listed = listed_ids.include?(word["jmdictId"]) ||
         [word["spelling"], *word["spellings"]].any? { |form| listed_forms.include?(form) }
       is_basic && !is_listed
     end
@@ -233,14 +318,40 @@ describe "the built dataset" do
     expect(names - words_without_examples).to be_empty
   end
 
+  it "gives every kanji and number of the examples a reading in hiragana" do
+    wrong = @dataset["examples"].keys.reject do |id|
+      @dataset["examples"][id]["ja"].all? do |text, reading|
+        reading ? reading.match?(/\A[ぁ-んゔー・]+\z/) : !text.match?(/[\p{Han}0-9０-９]/)
+      end
+    end
+
+    expect(wrong).to be_empty, wrong.first(20).map { |id| read_sentence(id) }.join("\n")
+  end
+
+  it "translates every example, by language" do
+    wrong = @dataset["examples"].reject do |_, example|
+      example.keys == %w[ja translation] && !example["translation"]["en"].to_s.strip.empty?
+    end
+
+    expect(wrong.keys).to be_empty, wrong.keys.first(20).join("\n")
+  end
+
+  it "joins the pieces of an example to the sentence that its ID is made from" do
+    wrong = @dataset["examples"].keys.reject do |id|
+      Kanjiman.example_id(read_sentence(id)) == id.to_i
+    end
+
+    expect(wrong).to be_empty, wrong.first(20).join("\n")
+  end
+
   it "shows a katakana word only in examples that hold it" do
     katakana_words = @readings.select { |word| word["spelling"].match?(/\A[ァ-ヶー]+\z/) }
     checked_words = katakana_words.reject do |word|
       words_with_variants.include?(word["spelling"])
     end
     wrong = checked_words.flat_map do |word|
-      forms = word["kana"].map { |kana| kana["text"] }
-      texts = example_ids(word).map { |id| @dataset["examples"][id.to_s]["ja"] }
+      forms = word["kana"].map { |kana| kana["text"] } + word["spellings"]
+      texts = example_ids(word).map { |id| read_sentence(id) }
       unrelated = texts.reject { |text| forms.any? { |form| text.include?(form) } }
       unrelated.map { |text| "#{word["spelling"]}: #{text}" }
     end

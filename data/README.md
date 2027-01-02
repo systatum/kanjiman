@@ -16,7 +16,7 @@ A Ruby script that builds one JSON dataset of **kanji** (readings, meanings, lev
 
 `rank.general` comes from Patrick Kandrac's *2200 Kanji Frequency List* v1.3, committed at `data/input/2200KFL1.3.xlsx` because ResearchGate needs a login. To use another version, get it from <https://www.researchgate.net/publication/416718808_2200_Kanji_Frequency_List> and pass `--ranker PATH`.
 
-If the default file is absent the build still works and prints a warning; kanji just won't have `rank.general` / `kfl_avg_rank`. A `--ranker` path that doesn't exist is an error.
+If the default file is absent the build still works and prints a warning; kanji just won't have `rank.general` / `kflAvgRank`. A `--ranker` path that doesn't exist is an error.
 
 ### Kanji-Dojo-Data
 
@@ -70,14 +70,15 @@ All sources and their licenses are listed in the [main README](../README.md#data
 
 ```jsonc
 {
-  "meta": { "generated_at": "...", "languages": ["en"], "sources": { ... },
-            "kanji_count": 10384, "word_count": 178442, "example_count": 107900 },
+  "meta": { "version": "20270102.1", "compatibleApps": ["20270102.1"],
+            "generatedAt": "...", "languages": ["en"], "sources": { ... },
+            "kanjiCount": 10384, "grammarCount": 462, "wordCount": 178040, "exampleCount": 107646 },
   "kanji": {
     "給": {
       "id": 32102,                         // Unicode code point
       "on": ["キュウ"], "kun": ["たま.う", "たも.う", "-たま.え"], "nanori": ["きい"],
       "meanings": { "en": ["grant", "gift", "allow", "bestow on", "salary", "wage"] },
-      "stroke_count": 12,
+      "strokeCount": 12,
       "strokes": ["M27.4,15.25c0.31,1.21…", ...],   // SVG path per stroke, in stroke order
       "radical": 120,
       "components": ["口", "糸", "幺", "小", "个", "一"],   // KRADFILE: primitive radicals
@@ -87,8 +88,16 @@ All sources and their licenses are listed in the [main README](../README.md#data
                     "family": ["青", "情", "精", "静", "清", "晴", "請", ...] },
       "level": { "jlpt": "N3", "grade": 8, "wanikani": 27 },
       "rank": { "newspaper": 615, "general": 766 },
-      "kfl_avg_rank": 812.69,
+      "kflAvgRank": 812.69,
       "words": ["供給", "給料", "支給", "給与", "月給", ...]   // keys into "words", most useful first
+    }
+  },
+  "grammar": {
+    "〜なら": {
+      "id": 1009470,                       // JMdict ID, or an ID of our own for a single sense
+      "forms": ["なら"],                   // how sentences write it
+      "meanings": [{ "id": 123, "gloss": { "en": ["if", ...] }, "info": ["hypothetical form of …"], "examples": [...] }],
+      "level": { "jlpt": "N4" }
     }
   },
   "words": {
@@ -96,7 +105,7 @@ All sources and their licenses are listed in the [main README](../README.md#data
       "id": 392911968165,                 // stable ID, see notes
       "readings": [
         {
-          "jmdict_id": "1230360",
+          "jmdictId": "1230360",
           "spellings": [],                 // other ways to write it, often none
           "kana": [{ "text": "きゅうりょう", "accent": [1] }],   // pitch accent, see notes
           "furigana": [{ "t": "給", "r": "きゅう" }, { "t": "料", "r": "りょう" }],
@@ -121,7 +130,10 @@ All sources and their licenses are listed in the [main README](../README.md#data
     }
   },
   "examples": {
-    "964026540779": { "ja": "彼の給料では裕福になれないだろう。", "en": "He won't get fat on his salary." }
+    "964026540779": {
+      "ja": [["彼", "かれ"], ["の"], ["給", "きゅう"], ["料", "りょう"], ["では"], ["裕", "ゆう"], ["福", "ふく"], ["になれないだろう。"]],   // see notes
+      "translation": { "en": "He won't get fat on his salary." }
+    }
   }
 }
 ```
@@ -134,13 +146,15 @@ Notes:
   |---|---|
   | Kanji | Unicode code point |
   | Word | first 5 bytes of SHA-512 of the word, such as `給料` |
-  | Meaning | first 5 bytes of SHA-512 of the word, its first reading and its first gloss, such as `給料\|きゅうりょう\|salary` |
+  | Meaning | first 5 bytes of SHA-512 of the word, its first reading in JMdict and its first gloss, such as `給料\|きゅうりょう\|salary` |
   | Example | first 5 bytes of SHA-512 of `example:` and the Japanese sentence |
 
   The build stops if two different entries share an ID. One sentence can appear under several words with the same ID. When meanings of a word repeat the same hashed text, the later ones get `\|2`, `\|3` and so on. An ID changes only if the text that it is made from is edited. JSON keys are always text, so look up an example with its ID as a string.
-- **Languages.** Everything translatable is a `{ language: … }` map (`meanings`, `gloss`). An example holds its translations next to `ja`, keyed by language. Only English (`en`) is filled; other languages are meant to be added by translating the English text. Kanji meanings should be translated *after* the build, since their order is computed.
+- **Version.** `meta.version` is the day of the build and a number that counts the datasets of that day, as in `20270102.1`. `meta.compatibleApps` lists every version of the app that can read the dataset, and an app that is missing there does not use it. Add new versions of the app to `COMPATIBLE_APPS` in `kanjiman.rb`, and remove the ones that cannot read a new format.
+- **Languages.** Everything translatable is a `{ language: … }` map (`meanings`, `gloss`, and the `translation` of an example). Only English (`en`) is filled; other languages are meant to be added by translating the English text. Kanji meanings should be translated *after* the build, since their order is computed.
+- **Readings of examples.** The `ja` of an example is a list of pieces: `[text, reading]` for kanji and numbers, and `[text]` for what needs no reading. The texts joined together are the sentence, and its ID is made from that text. A reading is in hiragana and belongs to one kanji where it can be divided, so 友達 is `["友", "とも"], ["達", "だち"]`. Otherwise it stays with the whole word, as in `["今日", "きょう"]`. The readings come from a review of every sentence, not from an analyzer.
 - **Kanji order**: `kanji` is written in 2200 KFL order (`rank.general`: 人, 一, 大, 日, …, 鮭), followed by the kanji outside that list by KANJIDIC newspaper frequency, then stroke count. JSON parsers in JavaScript, Ruby, Python etc. keep this key order, but the JSON spec doesn't promise it; sort by `rank.general` yourself if you need a guarantee.
-- **Words** are keyed by their main spelling and have one `id`, so one bookmark covers the word with all its readings. `readings` holds one item per JMdict entry, most useful first: 生物 has せいぶつ "living thing" and なまもの "raw food" (~2k words have several). Readings with the same meaning share one item and are listed in its `kana`, like にほん and にっぽん for 日本. `spellings` lists only the ways to write it that differ from the key. A word is linked to a kanji when the key or any of its `spellings` contains it, so the key itself may lack the kanji (換 lists 取り替える because 取り換える is a spelling of it).
+- **Words** are keyed by their main spelling and have one `id`, so one bookmark covers the word with all its readings. `readings` holds one item per JMdict entry, most useful first: 生物 has せいぶつ "living thing" and なまもの "raw food" (~2k words have several). Readings with the same meaning share one item and are listed in its `kana`, like にほん and にっぽん for 日本. `kana` lists each sound once: if JMdict has it in both scripts, such as くるま and クルマ for 車, one is in `kana` and the other in `spellings`. A word is read in hiragana, such as めがね for 眼鏡, unless the word itself has katakana, such as バラ色. The build stops if a sound still appears twice. `spellings` lists only the ways to write it that differ from the key. `input/first_readings.csv` names the readings that come first where this order does not help a learner, such as ひと before じん for 人. A word is linked to a kanji when the key or any of its `spellings` contains it, so the key itself may lack the kanji (換 lists 取り替える because 取り換える is a spelling of it).
 - **Words without kanji**, such as これ and カメラ, are included if JMdict flags them as common or a JLPT list has them. Their key is the kana itself, they have no `furigana`, and no kanji links to them. A kana word can sound like a word with kanji, such as いくら (salmon roe) and 幾ら (how much). Then its level never comes from a match by spelling, and it only gets sentences from sources that name the word.
 - **Words in Latin letters, digits or symbols**, such as ＦＡＸ, Ｋ-ＰＯＰ and Ω, are left out, unless they have a spelling with kanji, which then names them: ２０ is under 二十, and １日 (ついたち) is a reading of 一日, next to いちにち. Numbers that only combine basic ones, such as 十一, 二十 and 三百, are in N5.
 - A kanji's `words` are sorted: common first, then easier listed JLPT level (estimates do not count), then corpus frequency (`rank`), then shorter. Single-kanji words (e.g. 給う) are included; filter on the key's kanji count for compounds only.
@@ -178,12 +192,12 @@ Notes:
   When a source does not say which sense it means, the script takes the sense whose glosses share the most words with the translation. A later sense must share at least two more words than any other, since the first sense is the usual one. Without a clear winner, the sentence is skipped. In a test on words with several senses, this choice was right about 93% of the time, so a few examples are still under the wrong sense.
 - Absent fields are omitted rather than `null`. About 4.7k of the 10.4k kanji are rare ones with no words.
 
-### About `rank.general` and `kfl_avg_rank`
+### About `rank.general` and `kflAvgRank`
 
 The ORDER worksheet of the 2200 KFL lists each kanji (column `FORM`) with its rank in each of 14 sources (columns `Bunkacho`, `drama`, `Google`, `jisho.org`, `JPDB`, `KD`, `KUF`, `KUF新`, `MCD`, `Netflix`, `NKFR`, `WKFR`, `Novel 5K`, `Tokuhiro`; the INFO worksheet calls this the "frequency number", 1 = most frequent), and `AVG`, the average of those 14 ranks. E.g. 人 is ranked 1, 1, 2, 5, 1, 3, 4, 5, 28, 1, 1, 15, 1, 6 → AVG 5.29. The author's row order follows AVG only roughly (~80 kanji are placed out of strict AVG order). So:
 
 - `rank.general` = the kanji's row position in ORDER (1 = 人, …, 2200 = 鮭)
-- `kfl_avg_rank` = its average rank across the 14 sources (lower = more frequent), rounded to 2 decimals, if you'd rather sort by it
+- `kflAvgRank` = its average rank across the 14 sources (lower = more frequent), rounded to 2 decimals, if you'd rather sort by it
 
 ### Meaning order
 
@@ -218,7 +232,15 @@ cd data && DATASET=/tmp/trial.json bundle exec rspec spec/dataset_spec.rb
 
 - `input/kanji_ranks/<name>.txt`: one kanji per line in rank order (or `kanji,rank`); `#` starts a comment. Becomes `kanji[c].rank.<name>`.
 - `input/word_tags/<tag>.txt`: one JMdict id or kanji spelling per line. Adds `<tag>` to the word's `tags` (e.g. `Minna 1.txt`, `Core 2k.txt`).
-- `input/word_levels.csv`: the reviewed JLPT level of words, by JMdict id. It wins over the lists and the estimate. It covers the common words made only of N5 and N4 kanji that no list has and whose estimate was N2 or N1: months, dates and counting are in N5, everyday words in N4, and the hard ones, such as 白書 (white paper), stay in N2 or N1. NINJAL's school stages, its learner lists and the corpus frequency helped to decide.
+- `input/first_readings.csv`: the reading that comes first for a word, by JMdict id.
+- `input/word_levels.csv`: the reviewed JLPT level of words, by JMdict id. It wins over the lists and the estimate. It covers the common words made only of N5 and N4 kanji that no list has and whose estimate was N2 or N1: months, dates and counting are in N5, everyday words in N4, and the hard ones, such as 白書 (white paper), stay in N2 or N1. It also covers the single kanji used as a word, a prefix, a suffix or a counter, which the lists put in N2 as a block or do not have. They follow the words that learners meet the reading in: 車 (しゃ) is in N4 because of 電車, and 日 (か) is in N5 because of 二日. NINJAL's school stages, its learner lists and the corpus frequency helped to decide.
+- `input/grammar.csv`: the entries that are grammar, by JMdict id, with their pattern and JLPT level. They are in `grammar` and not in `words` or in the words of a kanji. Grammar is what attaches to other words: particles, endings and patterns such as なら, たい and について. What stands on its own stays a word, such as しかし.
+- `input/grammar_senses.csv`: single senses that are grammar, by JMdict id and sense number (counted from 1), with the pattern, its level and how sentences write it. JMdict has no entry for てみる, only the sense "to try ..." of 見る "after the -te form of a verb". The build moves such a sense from the word to the grammar.
+- `input/ignored_words.csv`: entries to leave out, by JMdict id. It holds verb endings that JMdict lists as words, such as てる, the spoken form of ている.
+- `input/ignored_example.csv`: example sentences that a word must not show, with the reason, such as 30日 (にち) under the reading か. Other words may still show the sentence. The build does not pick another sentence in its place, since that one would be unreviewed.
+- `input/custom_example.csv`: reviewed sentences for words that have no good one, most of them our own. The `id` is the example ID of the sentence, and the build names the right ID when it does not fit.
+- `input/custom_example_links.csv`: the word, sense (counted from 1) and reading that each custom sentence belongs to.
+- `input/example_readings.txt`: how every kanji and number of an example is read, one sentence per line, such as `｜友《とも》｜達《だち》が｜来《き》た。` To correct a reading, search for the sentence and change the text between `《` and `》`. A new example needs a line too: the build names the sentences that have none, and the tests fail until each has one.
 - `input/meaning_overrides.tsv`: `<kanji><TAB><meanings to put first, comma-separated>`, applied after the automatic meaning order. Meanings not in the kanji's list are added.
 
 ### Correcting a word level
@@ -235,7 +257,7 @@ There is no official JLPT word list, so a level can be debatable. If one looks w
 2. If the word has no row, add one. The `jmdict_id` decides which word gets the level, and each reading has its own, such as いちにち and ついたち of 一日. This command run in `data/` shows them:
 
    ```sh
-   zstdcat dist/kanjiman.json.zst | jq -c '.words["一日"].readings[] | [.jmdict_id, .kana[0].text, .level.jlpt]'
+   zstdcat dist/kanjiman.json.zst | jq -c '.words["一日"].readings[] | [.jmdictId, .kana[0].text, .level.jlpt]'
    ```
 
    The word and reading must be written as in the dataset, because the tests compare them. The meaning is only for the reader.
@@ -249,7 +271,7 @@ data/
   kanjiman.rb          the script
   Gemfile, Gemfile.lock
   spec/                tests
-  input/               your data (2200KFL1.3.xlsx, kanji_ranks/, word_tags/, word_levels.csv, meaning_overrides.tsv)
+  input/               your data (2200KFL1.3.xlsx, kanji_ranks/, word_tags/, word_levels.csv, grammar.csv, grammar_senses.csv, ignored_words.csv, ignored_example.csv, custom_example.csv, custom_example_links.csv, example_readings.txt, first_readings.csv, meaning_overrides.tsv)
   dist/                build output: kanjiman.json.zst, meaning-changes.tsv (committed)
 parser_data/kanjiman/  downloaded sources (gitignored)
 ```
