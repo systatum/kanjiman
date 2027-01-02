@@ -37,12 +37,24 @@ describe("ExamplesScreen", () => {
       examples: [
         {
           id: 1,
-          text: "市場へ行く。",
+          furigana: [
+            ["市", "いち"],
+            ["場", "ば"],
+            ["へ"],
+            ["行", "い"],
+            ["く。"],
+          ],
           translation: "I go to the market.",
         },
         {
           id: 2,
-          text: "市場は休みだ。",
+          furigana: [
+            ["市", "いち"],
+            ["場", "ば"],
+            ["は"],
+            ["休", "やす"],
+            ["みだ。"],
+          ],
           translation: "The market is closed.",
         },
       ],
@@ -53,9 +65,8 @@ describe("ExamplesScreen", () => {
 
     expect(screen.getByText("いちば")).toBeTruthy()
     expect(screen.getByLabelText("market, marketplace")).toBeTruthy()
-    expect(screen.getByText("へ行く。")).toBeTruthy()
-    // Counts the heading and the word that each sentence marks.
-    expect(screen.getAllByText("市場")).toHaveLength(3)
+    expect(screen.getByLabelText("市場へ行く。")).toBeTruthy()
+    expect(screen.getByLabelText("市場は休みだ。")).toBeTruthy()
     expect(screen.getByText("The market is closed.")).toBeTruthy()
   })
 

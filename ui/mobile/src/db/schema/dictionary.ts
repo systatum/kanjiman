@@ -9,6 +9,7 @@ import {
   unique,
 } from "drizzle-orm/sqlite-core"
 import type { Level } from "@constants/levels"
+import type { SentencePiece } from "@constants/records/ExampleRecord"
 
 // Holds only what the app can fill again from the bundled dataset.
 
@@ -263,7 +264,8 @@ export const meaningGlosses = sqliteTable(
 
 export const examples = sqliteTable("examples", {
   id: integer().primaryKey(),
-  text: text().notNull().unique(),
+  /** Holds the sentence in parts, since a table of them would have a million rows. */
+  furigana: text({ mode: "json" }).$type<SentencePiece[]>().notNull(),
 })
 
 export const exampleTranslations = sqliteTable(

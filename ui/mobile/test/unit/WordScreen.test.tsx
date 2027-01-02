@@ -29,7 +29,15 @@ const word: WordDetails = {
           glosses: ["living thing", "organism"],
           example: {
             id: 1111,
-            text: "水がなければ、生物は生きられない。",
+            furigana: [
+              ["水", "みず"],
+              ["がなければ、"],
+              ["生", "せい"],
+              ["物", "ぶつ"],
+              ["は"],
+              ["生", "い"],
+              ["きられない。"],
+            ],
             translation: "No living things could live without water.",
           },
         },
@@ -132,10 +140,10 @@ describe("WordScreen", () => {
   it("opens a tapped kanji of the word, if it has an entry", async () => {
     const screen = await renderScreens({ name: "Word", params: { wordId: 1 } })
 
-    fireEvent.press(screen.getByText("物"))
+    fireEvent.press(screen.getAllByText("物")[0])
     expect(repo.kanji.findById).not.toHaveBeenCalled()
 
-    fireEvent.press(screen.getByText("生"))
+    fireEvent.press(screen.getAllByText("生")[0])
     await flush()
     expect(repo.kanji.findById).toHaveBeenCalledWith(29983)
   })

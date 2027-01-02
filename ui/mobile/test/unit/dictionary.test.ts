@@ -261,12 +261,14 @@ const dataset = {
   }),
   examples: {
     1: {
-      ja: "市場は休みだ。",
-      en: "The market is closed.",
-      readings: { 1: "いちば" },
+      ja: [["市", "いち"], ["場", "ば"], ["は"], ["休", "やす"], ["みだ。"]],
+      translation: { en: "The market is closed." },
     },
-    2: { ja: "市場へ行く。", en: "I go to the market." },
-    3: { ja: "雨なら行かない。", en: "I will not go if it rains." },
+    2: { ja: [["市場へ行く。"]], translation: { en: "I go to the market." } },
+    3: {
+      ja: [["雨なら行かない。"]],
+      translation: { en: "I will not go if it rains." },
+    },
   },
 }
 
@@ -437,8 +439,22 @@ describe("prepareDictionary", () => {
 
     expect(meaning?.glosses).toEqual(["market", "marketplace"])
     expect(meaning?.examples).toEqual([
-      { id: 2, text: "市場へ行く。", translation: "I go to the market." },
-      { id: 1, text: "市場は休みだ。", translation: "The market is closed." },
+      {
+        id: 2,
+        furigana: [["市場へ行く。"]],
+        translation: "I go to the market.",
+      },
+      {
+        id: 1,
+        furigana: [
+          ["市", "いち"],
+          ["場", "ば"],
+          ["は"],
+          ["休", "やす"],
+          ["みだ。"],
+        ],
+        translation: "The market is closed.",
+      },
     ])
   })
 
@@ -466,7 +482,9 @@ describe("prepareDictionary", () => {
       "if",
       "as for",
     ])
-    expect(grammar?.meanings[0].example?.text).toBe("雨なら行かない。")
+    expect(grammar?.meanings[0].example?.furigana).toEqual([
+      ["雨なら行かない。"],
+    ])
   })
 
   it("tells how to read grammar only if it has kanji", async () => {
@@ -498,8 +516,8 @@ describe("prepareDictionary", () => {
     const meaning = await app.repo.examples.findByMeaning(id)
 
     expect(meaning).toMatchObject({ word: "〜なら", kana: [] })
-    expect(meaning?.examples.map(({ text }) => text)).toEqual([
-      "雨なら行かない。",
+    expect(meaning?.examples.map(({ furigana }) => furigana)).toEqual([
+      [["雨なら行かない。"]],
     ])
   })
 

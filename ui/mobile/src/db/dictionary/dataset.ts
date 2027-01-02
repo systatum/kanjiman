@@ -1,3 +1,5 @@
+import type { SentencePiece } from "@constants/records/ExampleRecord"
+
 export interface DatasetKanji {
   id: number
   on?: string[]
@@ -47,16 +49,16 @@ export interface DatasetGrammar {
   level: { jlpt: string }
 }
 
-/** Holds a sentence in Japanese, under ja, and in the other languages. */
+/** Holds a sentence in Japanese with its translations. */
 export interface DatasetExample {
-  ja: string
-  /** Gives the reading of words that are easily misread, by their jmdict_id. */
-  readings?: Record<string, string>
-  [language: string]: string | Record<string, string> | undefined
+  /** Splits the sentence into parts, each with its reading unless it needs none. */
+  ja: SentencePiece[]
+  /** Holds one translation for each language, such as en. */
+  translation: Record<string, string>
 }
 
 /** Names the generated_at of the bundled dataset. */
-export const DATASET_VERSION = "2027-01-02T07:08:48Z"
+export const DATASET_VERSION = "2027-01-02T07:54:09Z"
 
 // Increase this when the app turns the same dataset into other rows than before.
 const ROWS_VERSION = 3

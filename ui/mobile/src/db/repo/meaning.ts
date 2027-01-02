@@ -1,9 +1,9 @@
-import type { Example } from "@constants/records/ExampleRecord"
+import type { Example, SentencePiece } from "@constants/records/ExampleRecord"
 import type { WordMeaning } from "@constants/records/WordRecord"
 
 interface ExampleRow {
   id: number
-  text: string
+  furigana: SentencePiece[]
   translations: { text: string }[]
 }
 
@@ -15,10 +15,10 @@ interface MeaningRow {
 }
 
 export function createExample(row: ExampleRow): Example {
-  const { id, text, translations } = row
+  const { id, furigana, translations } = row
   return {
     id,
-    text,
+    furigana,
     translation: translations[0]?.text ?? "",
   }
 }

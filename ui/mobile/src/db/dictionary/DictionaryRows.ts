@@ -303,16 +303,13 @@ export class DictionaryRows {
   }
 
   private addExample(id: number, example: DatasetExample): void {
-    const { ja, ...translations } = example
-    this.add(schema.examples, { id, text: ja })
+    const { ja, translation } = example
+    this.add(schema.examples, { id, furigana: ja })
     this.exampleUses.get(id)?.forEach((use) => {
       this.add(schema.meaningExamples, { ...use, exampleId: id })
     })
-    for (const [language, text] of Object.entries(translations)) {
-      // Skips the readings, which are no translation.
-      if (typeof text === "string") {
-        this.add(schema.exampleTranslations, { exampleId: id, language, text })
-      }
+    for (const [language, text] of Object.entries(translation)) {
+      this.add(schema.exampleTranslations, { exampleId: id, language, text })
     }
   }
 }

@@ -13,6 +13,8 @@ const LINE_HEIGHTS = {
   title: 1.2,
   body: 1.45,
   sentence: 1.5,
+  // Keeps a reading close to its kanji.
+  furigana: 1.3,
 } as const
 
 type Font = keyof typeof fonts

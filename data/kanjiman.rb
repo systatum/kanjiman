@@ -466,8 +466,7 @@ module Kanjiman
   # - ignored_example.csv: examples that a word must not show, such as one that reads the
   #   word in another way. Other words may still show them.
   # - custom_example.csv: sentences of our own, for words that no source covers.
-  # - custom_example_links.csv: the words that show a custom sentence, and the reading of
-  #   words that are easily misread in a sentence, whatever its source.
+  # - custom_example_links.csv: the words that show a custom sentence, with their reading.
   class ReviewedExamples
     Link = Struct.new(:example_id, :jmdict_id, :sense, :word, :reading, keyword_init: true)
 
@@ -476,7 +475,7 @@ module Kanjiman
         [row["id"].to_i, row["jmdict_id"]]
       end
       @custom = read_rows("custom_example.csv").to_h do |row|
-        [row["id"].to_i, { id: row["id"].to_i, ja: row["jp"], LANGUAGE.to_sym => row["en"] }]
+        [row["id"].to_i, { id: row["id"].to_i, ja: row["jp"], translation: { LANGUAGE => row["en"] } }]
       end
       @links = read_rows("custom_example_links.csv").map do |row|
         Link.new(
@@ -487,13 +486,9 @@ module Kanjiman
           reading: row["reading"]
         )
       end
-      @readings = @links.to_h { |link| [[link.example_id, link.jmdict_id], link.reading] }
     end
 
     def ignored?(example_id, jmdict_id) = @ignored.include?([example_id, jmdict_id])
-
-    # Returns the reviewed reading of a word in an example, or nil if it needs none.
-    def reading(example_id, jmdict_id) = @readings[[example_id, jmdict_id]]
 
     # Yields each custom example with the JMdict ID and sense number that show it.
     def each_custom_link
@@ -523,6 +518,29 @@ module Kanjiman
       path = File.join(INPUT_DIR, name)
       File.exist?(path) ? CSV.read(path, headers: true) : []
     end
+  end
+
+  # Holds how each kanji and number of the example sentences is read. They were reviewed
+  # by hand, since no analyzer knows whether 一日 is いちにち or ついたち in a sentence.
+  # Each line of example_readings.txt is a sentence such as ｜友《とも》｜達《だち》が｜来《き》た。
+  class ExampleReadings
+    PIECE = /｜([^《]+)《([^》]+)》|([^｜]+)/
+    NEEDS_READING = Regexp.union(KANJI_RE, /[0-9０-９]/)
+
+    def initialize
+      path = File.join(INPUT_DIR, "example_readings.txt")
+      lines = File.exist?(path) ? File.readlines(path, chomp: true) : []
+      @pieces = lines.to_h do |line|
+        pieces = line.scan(PIECE).map { |text, reading, plain| plain ? [plain] : [text, reading] }
+        [pieces.map(&:first).join, pieces]
+      end
+    end
+
+    # Splits a sentence into [text, reading] pairs, and [text] where it needs no reading.
+    # Returns one piece for a sentence that nobody has reviewed yet.
+    def split(sentence) = @pieces.fetch(sentence) { [[sentence]] }
+
+    def missing?(sentence) = sentence.match?(NEEDS_READING) && !@pieces.key?(sentence)
   end
 
   # Finds the dictionary words and senses that a Japanese sentence uses.
@@ -878,6 +896,7 @@ module Kanjiman
       @ranker = ranker
       @sources = {}
       @reviewed = ReviewedExamples.new
+      @example_readings = ExampleReadings.new
     end
 
     def run
@@ -1210,7 +1229,7 @@ module Kanjiman
       {
         id: example_id(sentences["jpn"]),
         ja: sentences["jpn"],
-        LANGUAGE.to_sym => sentences["eng"]
+        translation: { LANGUAGE => sentences["eng"] }
       }.compact
     end
 
@@ -1488,7 +1507,7 @@ module Kanjiman
         {
           id: example_id(sentence.ja),
           ja: sentence.ja,
-          LANGUAGE.to_sym => sentence.en
+          translation: { LANGUAGE => sentence.en }
         }
       end
 
@@ -1828,16 +1847,23 @@ module Kanjiman
 
     # Lists each sentence once, since several words can use the same one.
     def export_examples(words)
-      examples = {}
-      words.each do |jmdict_id, word|
-        word[:senses].flat_map { |sense| sense[:examples] }.each do |example|
-          id = example[:id]
-          exported = examples[id] ||= example.except(:id)
-          reading = @reviewed.reading(id, jmdict_id)
-          (exported[:readings] ||= {})[jmdict_id] = reading if reading
-        end
+      senses = words.values.flat_map { |word| word[:senses] }
+      examples = senses.flat_map { |sense| sense[:examples] }.uniq { |example| example[:id] }
+      warn_about_readings(examples)
+      examples.sort_by { |example| example[:id] }.to_h do |example|
+        [example[:id], example.except(:id).merge(ja: @example_readings.split(example[:ja]))]
       end
-      examples.sort.to_h
+    end
+
+    # Names the sentences that still need a line in example_readings.txt.
+    def warn_about_readings(examples)
+      missing = examples.map { |example| example[:ja] }.select do |sentence|
+        @example_readings.missing?(sentence)
+      end
+      return if missing.empty?
+
+      log("warn   #{missing.size} examples have no readings in input/example_readings.txt:")
+      missing.first(20).each { |sentence| log("       #{sentence}") }
     end
 
     # Groups the dictionary entries by main spelling, since each one is a reading of it.

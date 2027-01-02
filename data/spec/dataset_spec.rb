@@ -79,6 +79,9 @@ describe "the built dataset" do
     reading["meanings"].flat_map { |meaning| meaning.fetch("examples", []) }
   end
 
+  # Joins the pieces of an example to its sentence.
+  def read_sentence(id) = @dataset["examples"][id.to_s]["ja"].map(&:first).join
+
   # Lists the rows of a JLPT list with their level, after the corrections of the build.
   def read_list(name, levels)
     levels.flat_map do |level|
@@ -315,6 +318,32 @@ describe "the built dataset" do
     expect(names - words_without_examples).to be_empty
   end
 
+  it "gives every kanji and number of the examples a reading in hiragana" do
+    wrong = @dataset["examples"].keys.reject do |id|
+      @dataset["examples"][id]["ja"].all? do |text, reading|
+        reading ? reading.match?(/\A[ぁ-んゔー・]+\z/) : !text.match?(/[\p{Han}0-9０-９]/)
+      end
+    end
+
+    expect(wrong).to be_empty, wrong.first(20).map { |id| read_sentence(id) }.join("\n")
+  end
+
+  it "translates every example, by language" do
+    wrong = @dataset["examples"].reject do |_, example|
+      example.keys == %w[ja translation] && !example["translation"]["en"].to_s.strip.empty?
+    end
+
+    expect(wrong.keys).to be_empty, wrong.keys.first(20).join("\n")
+  end
+
+  it "joins the pieces of an example to the sentence that its ID is made from" do
+    wrong = @dataset["examples"].keys.reject do |id|
+      Kanjiman.example_id(read_sentence(id)) == id.to_i
+    end
+
+    expect(wrong).to be_empty, wrong.first(20).join("\n")
+  end
+
   it "shows a katakana word only in examples that hold it" do
     katakana_words = @readings.select { |word| word["spelling"].match?(/\A[ァ-ヶー]+\z/) }
     checked_words = katakana_words.reject do |word|
@@ -322,7 +351,7 @@ describe "the built dataset" do
     end
     wrong = checked_words.flat_map do |word|
       forms = word["kana"].map { |kana| kana["text"] } + word["spellings"]
-      texts = example_ids(word).map { |id| @dataset["examples"][id.to_s]["ja"] }
+      texts = example_ids(word).map { |id| read_sentence(id) }
       unrelated = texts.reject { |text| forms.any? { |form| text.include?(form) } }
       unrelated.map { |text| "#{word["spelling"]}: #{text}" }
     end

@@ -39,10 +39,22 @@ describe("migrate", () => {
   })
 
   it("fills the dictionary again when it gets its grammar", async () => {
-    const { m0004, ...earlier } = dictionaryMigrations.migrations
+    const { m0000, m0001, m0002, m0003, m0004 } =
+      dictionaryMigrations.migrations
+    const earlier = { m0000, m0001, m0002, m0003 }
     await installFilledApp(earlier)
 
     await migrate(dictionaryFile, { ...earlier, m0004 })
+
+    const { stage } = await dictionaryRegistry.get(RegistryKey.DICT_STAGE)
+    expect(stage).toBe(DictionaryStage.EMPTY)
+  })
+
+  it("fills the dictionary again when its examples get their readings", async () => {
+    const { m0005, ...earlier } = dictionaryMigrations.migrations
+    await installFilledApp(earlier)
+
+    await migrate(dictionaryFile, { ...earlier, m0005 })
 
     const { stage } = await dictionaryRegistry.get(RegistryKey.DICT_STAGE)
     expect(stage).toBe(DictionaryStage.EMPTY)

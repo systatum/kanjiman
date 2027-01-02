@@ -1,4 +1,5 @@
-import { fireEvent } from "@testing-library/react-native"
+import { StyleSheet } from "react-native"
+import { fireEvent, within } from "@testing-library/react-native"
 import { Level } from "@constants/levels"
 import type { GrammarDetails } from "@constants/records/GrammarRecord"
 import { repo } from "@db/repo"
@@ -17,7 +18,7 @@ const grammar: GrammarDetails = {
       note: "hypothetical form of だ",
       example: {
         id: 1,
-        text: "雨なら行かない。",
+        furigana: [["雨", "あめ"], ["なら"], ["行", "い"], ["かない。"]],
         translation: "I will not go if it rains.",
       },
     },
@@ -53,7 +54,13 @@ describe("GrammarScreen", () => {
   it("marks the grammar in its example", async () => {
     const screen = await renderGrammar()
 
-    expect(screen.getByText("なら")).toBeTruthy()
+    const getColor = (text: string) => {
+      const sentence = within(screen.getByLabelText("雨なら行かない。"))
+      const [found] = sentence.getAllByText(text)
+      return StyleSheet.flatten(found.props.style).color
+    }
+    expect(getColor("な")).toBe(getColor("ら"))
+    expect(getColor("な")).not.toBe(getColor("雨"))
     expect(screen.getByText("I will not go if it rains.")).toBeTruthy()
   })
 

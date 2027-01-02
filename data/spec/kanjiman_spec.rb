@@ -103,11 +103,14 @@ describe Kanjiman::Build do
     )
   end
 
+  # Joins the pieces of an example to its sentence.
+  def join_pieces(example) = example["ja"].map(&:first).join
+
   # Lists the Japanese examples of each reading of a word.
   def list_examples(dataset, spelling)
     dataset["words"][spelling]["readings"].map do |reading|
       ids = reading["meanings"].flat_map { |meaning| meaning.fetch("examples", []) }
-      ids.map { |id| dataset["examples"][id.to_s]["ja"] }
+      ids.map { |id| join_pieces(dataset["examples"][id.to_s]) }
     end
   end
 
@@ -460,8 +463,8 @@ describe Kanjiman::Build do
       expect(unnamed_sense).not_to have_key("examples")
       expect(named_sense["examples"].first).to eq(checked_id)
       expect(dataset["examples"][checked_id.to_s]).to eq(
-        "ja" => "学びは四。",
-        "en" => "Learning four."
+        "ja" => [["学びは四。"]],
+        "translation" => { "en" => "Learning four." }
       )
     end
 
@@ -533,22 +536,26 @@ describe Kanjiman::Build do
       expect(meanings.last["examples"].first).to eq(id)
       expect(meanings.first).not_to have_key("examples")
       expect(dataset["examples"][id.to_s]).to eq(
-        "ja" => "学びは楽しい。",
-        "en" => "Learning is fun.",
-        "readings" => { "21" => "よみ21" }
+        "ja" => [["学びは楽しい。"]],
+        "translation" => { "en" => "Learning is fun." }
       )
     end
 
-    it "adds a reading to an example only for the words that have a link row" do
+    it "splits a sentence into pieces that have their reading" do
       id = find_example_id("昨日、手紙を書いた。")
-      write_input("custom_example_links.csv", <<~CSV)
-        example_id,jmdict_id,sense,word,reading
-        #{id},31,1,書く,よみ31
-      CSV
-      examples = build_dataset["examples"]
+      write_input("example_readings.txt", "｜昨日《きのう》、｜手《て》｜紙《がみ》を｜書《か》いた。\n")
+      example = build_dataset["examples"][id.to_s]
 
-      expect(examples[id.to_s]["readings"]).to eq("31" => "よみ31")
-      expect(examples.values.count { |example| example.key?("readings") }).to eq(1)
+      expect(example["ja"]).to eq(
+        [["昨日", "きのう"], ["、"], ["手", "て"], ["紙", "がみ"], ["を"], ["書", "か"], ["いた。"]]
+      )
+      expect(example.keys.first).to eq("ja")
+    end
+
+    it "keeps a sentence without readings in one piece" do
+      id = find_example_id("昨日、手紙を書いた。")
+
+      expect(build_dataset["examples"][id.to_s]["ja"]).to eq([["昨日、手紙を書いた。"]])
     end
 
     it "stops when a link row has a reading that the word lacks" do
@@ -644,7 +651,7 @@ describe Kanjiman::Build do
 
     it "skips a sentence whose translation fits another sense better" do
       examples = build_dataset["examples"]
-      sentences = examples.values.map { |example| example["ja"] }
+      sentences = examples.values.map { |example| join_pieces(example) }
 
       expect(sentences).not_to include("学びは六。")
     end

@@ -1,7 +1,11 @@
+/** Holds a part of a sentence, with its reading in hiragana unless it needs none. */
+export type SentencePiece = [text: string] | [text: string, kana: string]
+
 /** Represents a Japanese sentence with its translation. */
 export interface Example {
   id: number
-  text: string
+  /** Holds the sentence in parts, so that each reading can stand above its kanji. */
+  furigana: SentencePiece[]
   translation: string
 }
 

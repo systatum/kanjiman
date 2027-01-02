@@ -3,6 +3,7 @@ import { decompress } from "fzstd"
 import type { SQLiteColumn, SQLiteTable } from "drizzle-orm/sqlite-core"
 import { asc, isNotNull } from "drizzle-orm"
 import type {
+  DatasetExample,
   DatasetGrammar,
   DatasetKanji,
   DatasetReading,
@@ -32,6 +33,7 @@ const dataset: {
   kanji: Record<string, DatasetKanji>
   grammar: Record<string, DatasetGrammar>
   words: Record<string, DatasetWord>
+  examples: Record<string, DatasetExample>
 } = JSON.parse(new TextDecoder().decode(mockBytes))
 const kanji = Object.entries(dataset.kanji)
 const grammar = Object.entries(dataset.grammar)
@@ -237,5 +239,22 @@ describe("the order of the bundled dataset", () => {
       ),
       meanings.map(({ id, examples = [] }) => [id, examples]),
     )
+  })
+
+  it("is kept for the parts of each sentence and their readings", async () => {
+    const stored = await db
+      .select()
+      .from(schema.examples)
+      .orderBy(schema.examples.id)
+
+    const expected = Object.entries(dataset.examples)
+      .map(([id, { ja }]) => ({ id: Number(id), furigana: ja }))
+      .sort((first, second) => first.id - second.id)
+    // Compares texts, since printing a difference of the whole table takes minutes.
+    const index = expected.findIndex(
+      (example, at) => JSON.stringify(example) !== JSON.stringify(stored[at]),
+    )
+    expect(stored[index]).toEqual(expected[index])
+    expect(stored).toHaveLength(expected.length)
   })
 })

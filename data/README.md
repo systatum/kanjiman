@@ -129,7 +129,10 @@ All sources and their licenses are listed in the [main README](../README.md#data
     }
   },
   "examples": {
-    "964026540779": { "ja": "彼の給料では裕福になれないだろう。", "en": "He won't get fat on his salary." }
+    "964026540779": {
+      "ja": [["彼", "かれ"], ["の"], ["給", "きゅう"], ["料", "りょう"], ["では"], ["裕", "ゆう"], ["福", "ふく"], ["になれないだろう。"]],   // see notes
+      "translation": { "en": "He won't get fat on his salary." }
+    }
   }
 }
 ```
@@ -146,7 +149,8 @@ Notes:
   | Example | first 5 bytes of SHA-512 of `example:` and the Japanese sentence |
 
   The build stops if two different entries share an ID. One sentence can appear under several words with the same ID. When meanings of a word repeat the same hashed text, the later ones get `\|2`, `\|3` and so on. An ID changes only if the text that it is made from is edited. JSON keys are always text, so look up an example with its ID as a string.
-- **Languages.** Everything translatable is a `{ language: … }` map (`meanings`, `gloss`). An example holds its translations next to `ja`, keyed by language. Only English (`en`) is filled; other languages are meant to be added by translating the English text. Kanji meanings should be translated *after* the build, since their order is computed.
+- **Languages.** Everything translatable is a `{ language: … }` map (`meanings`, `gloss`, and the `translation` of an example). Only English (`en`) is filled; other languages are meant to be added by translating the English text. Kanji meanings should be translated *after* the build, since their order is computed.
+- **Readings of examples.** The `ja` of an example is a list of pieces: `[text, reading]` for kanji and numbers, and `[text]` for what needs no reading. The texts joined together are the sentence, and its ID is made from that text. A reading is in hiragana and belongs to one kanji where it can be divided, so 友達 is `["友", "とも"], ["達", "だち"]`. Otherwise it stays with the whole word, as in `["今日", "きょう"]`. The readings come from a review of every sentence, not from an analyzer.
 - **Kanji order**: `kanji` is written in 2200 KFL order (`rank.general`: 人, 一, 大, 日, …, 鮭), followed by the kanji outside that list by KANJIDIC newspaper frequency, then stroke count. JSON parsers in JavaScript, Ruby, Python etc. keep this key order, but the JSON spec doesn't promise it; sort by `rank.general` yourself if you need a guarantee.
 - **Words** are keyed by their main spelling and have one `id`, so one bookmark covers the word with all its readings. `readings` holds one item per JMdict entry, most useful first: 生物 has せいぶつ "living thing" and なまもの "raw food" (~2k words have several). Readings with the same meaning share one item and are listed in its `kana`, like にほん and にっぽん for 日本. `kana` lists each sound once: if JMdict has it in both scripts, such as くるま and クルマ for 車, one is in `kana` and the other in `spellings`. A word is read in hiragana, such as めがね for 眼鏡, unless the word itself has katakana, such as バラ色. The build stops if a sound still appears twice. `spellings` lists only the ways to write it that differ from the key. `input/first_readings.csv` names the readings that come first where this order does not help a learner, such as ひと before じん for 人. A word is linked to a kanji when the key or any of its `spellings` contains it, so the key itself may lack the kanji (換 lists 取り替える because 取り換える is a spelling of it).
 - **Words without kanji**, such as これ and カメラ, are included if JMdict flags them as common or a JLPT list has them. Their key is the kana itself, they have no `furigana`, and no kanji links to them. A kana word can sound like a word with kanji, such as いくら (salmon roe) and 幾ら (how much). Then its level never comes from a match by spelling, and it only gets sentences from sources that name the word.
@@ -234,6 +238,7 @@ cd data && DATASET=/tmp/trial.json bundle exec rspec spec/dataset_spec.rb
 - `input/ignored_example.csv`: example sentences that a word must not show, with the reason, such as 30日 (にち) under the reading か. Other words may still show the sentence. The build does not pick another sentence in its place, since that one would be unreviewed.
 - `input/custom_example.csv`: reviewed sentences for words that have no good one, most of them our own. The `id` is the example ID of the sentence, and the build names the right ID when it does not fit.
 - `input/custom_example_links.csv`: the word, sense (counted from 1) and reading that each custom sentence belongs to.
+- `input/example_readings.txt`: how every kanji and number of an example is read, one sentence per line, such as `｜友《とも》｜達《だち》が｜来《き》た。` To correct a reading, search for the sentence and change the text between `《` and `》`. A new example needs a line too: the build names the sentences that have none, and the tests fail until each has one.
 - `input/meaning_overrides.tsv`: `<kanji><TAB><meanings to put first, comma-separated>`, applied after the automatic meaning order. Meanings not in the kanji's list are added.
 
 ### Correcting a word level
@@ -264,7 +269,7 @@ data/
   kanjiman.rb          the script
   Gemfile, Gemfile.lock
   spec/                tests
-  input/               your data (2200KFL1.3.xlsx, kanji_ranks/, word_tags/, word_levels.csv, grammar.csv, grammar_senses.csv, ignored_words.csv, ignored_example.csv, custom_example.csv, custom_example_links.csv, first_readings.csv, meaning_overrides.tsv)
+  input/               your data (2200KFL1.3.xlsx, kanji_ranks/, word_tags/, word_levels.csv, grammar.csv, grammar_senses.csv, ignored_words.csv, ignored_example.csv, custom_example.csv, custom_example_links.csv, example_readings.txt, first_readings.csv, meaning_overrides.tsv)
   dist/                build output: kanjiman.json.zst, meaning-changes.tsv (committed)
 parser_data/kanjiman/  downloaded sources (gitignored)
 ```
