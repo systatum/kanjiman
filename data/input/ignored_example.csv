@@ -933,3 +933,28 @@ id,jmdict_id,word,reading,ja,reason
 982262076594,2568000,られる,られる,天皇陛下が皇居にお戻りになられる。,unnatural translation
 450106065789,2568020,させる,させる,子供に本を読ませる,"shows the causative, not permission"
 428394686840,1012170,迄に,までに,これほどまでに平和を切望した事はかつて無い。,"これほどまでに means to such an extent, not by"
+53572279488,1207610,掛ける,かける,○○とかけて××と解く。,"had no English translation, now a custom example"
+821843230442,1582090,天地,てんち,天地ひっくり返し,"had no English translation, now a custom example"
+375791257721,1371070,推す,おす,これは推せる,"had no English translation, now a custom example"
+938875911355,1386320,節度,せつど,節度ある交流,"had no English translation, now a custom example"
+785630129810,1086660,トリップ,トリップ,異世界にトリップする,"had no English translation, now a custom example"
+846629655836,1603770,毎々,まいまい,毎々お世話になっております。,"had no English translation, now a custom example"
+497466869367,1652520,湧出,ゆうしゅつ,温泉の湧出に成功する,"had no English translation, now a custom example"
+896853398839,2855093,叢考,そうこう,『東方言語史叢考』,"had no English translation, now a custom example"
+400210462012,2872562,編訳,へんやく,石川啄木著・桑原武夫編訳『ローマ字日記』,"had no English translation, now a custom example"
+182943701232,1214070,さお竹,さおだけ,『さおだけ屋はなぜ潰れないのか？』,"had no English translation, now a custom example"
+78613749435,1378970,生殺し,なまごろし,まるで蛇の生殺しのようなやり方だ,"had no English translation, now a custom example"
+256734792797,1628270,没個性,ぼつこせい,キャラの没個性化,"had no English translation, now a custom example"
+99361364341,1823760,朧月夜,おぼろづきよ,照りもせず曇りもはてぬ春の夜のおぼろ月夜にしくものぞなき,"had no English translation, now a custom example"
+414150718185,2834615,諳厄利亜,アンゲリア,『諳厄利亜語林大成』,"had no English translation, now a custom example"
+666997270988,2017560,たい,たい,そうですたい,"had no English translation, now a custom example"
+656519446954,1922370,庵点,いおりてん,庵点（いおりてん）「&12349」は、日本語で、歌のはじめなどに置かれる約物のひとつ。,"broken character in the text, replaced by a custom example"
+1021176539951,2595050,朝陽,ちょうよう,梅花層出、山に溢れ谷を&x5861め、霏々族々朝陽と廉を競う。,"broken character in the text, replaced by a custom example"
+1021176539951,2639370,霏々,ひひ,梅花層出、山に溢れ谷を&x5861め、霏々族々朝陽と廉を競う。,"broken character in the text, replaced by a custom example"
+226696462548,1715980,現代語,げんだいご,現代語訳&#32;般若心経,"broken character in the text, replaced by a custom example"
+274792557375,1752460,名無し,ななし,風吹けば名無し,"a nickname on a web forum, without a translation"
+524075528879,2860629,富士,ふじ,人知れぬ思ひをつねにするがなる富士の山こそ我が身なりけれ,an old poem without a translation
+212017046071,1640030,心する,こころする,心して稀に吹きつる秋風を山おろしにはなさじとぞ思ふ,an old poem without a translation
+223679521470,1413120,大王,だいおう,阿輩&x96de弥はオホキミで、大王(ヤマト王権)とされる。,broken character in the text
+68857894172,1254070,欠番,けつばん,<ref>第三は発起人の意見対立により開業に至らず当時欠番となっていた。,broken markup in the text
+973462306726,2660240,乗船場,じょうせんじょう,1800「1730」（1130）　犬山橋右岸の乗船場より屋形船に乗船。,"times without a colon, hard to read"
