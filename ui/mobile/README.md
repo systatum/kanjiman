@@ -46,6 +46,16 @@ pnpm install
 pnpm run android
 ```
 
+## Build for Google Play
+
+Run these in the root folder of the repository. Each one prints the path of the file that it made.
+
+- `make keystore`: creates the key that signs the app. Needed once. Keep a copy of the two files that it names, since every update needs the same key. Git ignores them.
+- `make aab`: builds the file to upload. Google Play takes no APK for new apps.
+- `make apk`: builds a file to install on a phone directly.
+
+Increase `versionCode` in `android/app/build.gradle` before each upload. Without a key, Gradle signs release builds with the debug key, which is enough for the emulator.
+
 ## Database
 
 The app ships only the dataset, `../../data/dist/kanjiman.json.zst`. On the first launch it creates `kanjiman.db` with the migrations, reads the dataset in pieces and adds the rows. It shows a progress bar until the kanji and the words of all levels are there, and adds the rest in the background. An interrupted launch continues the next time and skips the rows that are there.
