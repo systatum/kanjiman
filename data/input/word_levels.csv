@@ -91,7 +91,6 @@ level,jmdict_id,word,reading,meaning
 4,1688500,読みにくい,よみにくい,hard to read
 4,1606540,分かりにくい,わかりにくい,hard to understand
 4,2847599,人気のある,にんきのある,popular
-4,1004550,ことが出来る,ことができる,to be able (to)
 4,1358450,食後,しょくご,after a meal
 4,2842263,お時間,おじかん,(your) time
 4,2066670,何人か,なんにんか,some people
@@ -102,11 +101,8 @@ level,jmdict_id,word,reading,meaning
 4,1611010,何十,なんじゅう,(several) tens
 4,1189290,何百,なんびゃく,hundreds
 4,1189120,何千,なんぜん,many thousands
-4,1009660,に依る,による,according to
-4,1009780,に就いて,について,about
 4,1156990,易い,やすい,easy to
 4,1577985,居る,おる,to be (animate)
-4,1585410,儘,まま,as it is
 4,2220280,家,か,person who does something
 4,2854195,男たち,おとこたち,men
 4,1462470,二人とも,ふたりとも,both (people)
@@ -265,11 +261,9 @@ level,jmdict_id,word,reading,meaning
 4,2069030,いつも通り,いつもどおり,"as always, as usual"
 4,1002260,お世話になる,おせわになる,"to receive favor, to receive assistance"
 4,2513640,お会計,おかいけい,"bill (at a restaurant), check"
-4,1002975,かも知れません,かもしれません,"may, might"
 4,1004320,こう言う,こういう,"such, this sort of"
 4,1394680,そう言う,そういう,"such, like that"
 4,2114420,できるだけ早く,できるだけはやく,as soon as possible
-4,1922760,と言う,という,"called, named"
 4,1008920,どう言う,どういう,"what kind of, what sort of"
 4,1908750,ほんの少し,ほんのすこし,just a little
 4,1629570,オレンジ色,オレンジいろ,"orange (colour, color)"
@@ -277,10 +271,6 @@ level,jmdict_id,word,reading,meaning
 4,1073380,スポーツ新聞,スポーツしんぶん,sports newspaper
 4,1657970,三度,さんど,"three times, thrice"
 4,1310500,上手く行く,うまくいく,"to go smoothly, to turn out well"
-4,1004540,事がある,ことがある,"(for something) to have occurred, to have done (something)"
-4,2585220,事がない,ことがない,"(something) has never occurred, to have never done (something)"
-4,2215340,事にする,ことにする,to decide to
-4,1004590,事になる,ことになる,"to have been decided (so) that, to have been arranged (so) that"
 4,1625070,二つ目,ふたつめ,second (in a series)
 4,1462730,二度,にど,"two times, twice"
 4,1305020,仕事中,しごとちゅう,"at work, in the midst of work"
@@ -352,17 +342,10 @@ level,jmdict_id,word,reading,meaning
 3,2101010,ある意味で,あるいみで,"in a sense, in some way"
 3,2101020,ある意味では,あるいみでは,"in a sense, in some way"
 3,1270540,お中元,おちゅうげん,"mid-year gift, summer gift"
-3,2100710,かも知れん,かもしれん,"may, might"
 3,2202790,こう言った,こういった,"this sort of, this type of"
 3,2008640,そう言った,そういった,"like that, this type"
 3,1612700,その物,そのもの,"the very thing, itself"
-3,2136300,と言うことは,ということは,"that is to say, so that means"
-3,1008510,と言うもの,というもの,"something like ..., something called ..."
-3,2441160,と言うより,というより,"rather than, more ... than ..."
-3,1008850,と言えば,といえば,speaking of ...
-3,2136190,と言っても,といっても,"although I say, although one might say"
 3,2136160,どちらかと言うと,どちらかというと,"if anything, if pushed I'd say"
-3,1009950,の度に,のたびに,on the occasion of
 3,1611330,ひき肉,ひきにく,"minced meat, ground meat"
 3,1486070,みじん切り,みじんぎり,finely chopped (cooking)
 3,2438910,ゆうちょ銀行,ゆうちょぎんこう,"JP Bank (former Postal Savings Bank, created when the Postal Services were privatized)"
@@ -396,8 +379,6 @@ level,jmdict_id,word,reading,meaning
 3,1888100,世界銀行,せかいぎんこう,World Bank
 3,1424170,中古車,ちゅうこしゃ,"used car, secondhand car"
 3,1324940,主,おも,"chief, main"
-3,1004600,事によって,ことによって,"via, through"
-3,2266130,事により,ことにより,"by (means of), by doing"
 3,1462080,二重,にじゅう,"double, two-fold"
 3,1367260,人見知り,ひとみしり,"shyness, fear of strangers"
 3,1304990,仕事場,しごとば,"place where one works, construction site"
@@ -630,10 +611,7 @@ level,jmdict_id,word,reading,meaning
 2,1568440,うつ病,うつびょう,depression
 2,1621110,お待ちかね,おまちかね,"long-awaited, long-waited-for"
 2,2859247,お試しあれ,おためしあれ,give it a try!
-2,2133810,かと言って,かといって,"having said that, on the other hand"
 2,1006960,そよ風,そよかぜ,"gentle breeze, soft wind"
-2,2128060,とは言うものの,とはいうものの,"having said that, be that as it may"
-2,2136710,と言うことはない,ということはない,"it is not possible (to, that), there is no such thing as"
 2,1612960,やり切れない,やりきれない,"unable to finish (on time, etc.)"
 2,1636520,カスピ海,カスピかい,Caspian Sea
 2,1613030,カトリック教会,カトリックきょうかい,Catholic Church
@@ -664,7 +642,6 @@ level,jmdict_id,word,reading,meaning
 2,1491830,不気味,ぶきみ,"weird, eerie"
 2,1324980,主として,しゅとして,"mainly, chiefly"
 2,1326430,主力,しゅりょく,"main force, main strength"
-2,1313590,事による,ことによる,depending on the circumstances
 2,1462550,二世,にせい,"nisei, second-generation Japanese (or Korean, etc.)"
 2,1367880,人事,ひとごと,"other people's affairs, someone else's problem"
 2,1369510,人力車,じんりきしゃ,"rickshaw, jinrikisha"
@@ -1333,16 +1310,11 @@ level,jmdict_id,word,reading,meaning
 1,1499760,風下,かざしも,"leeward, lee"
 1,1288170,黒木,くろき,unbarked lumber
 1,1579030,黒白,くろしろ,"black and white, right and wrong"
-5,2017560,たい,たい,"want to do ..., would like to do ..."
-5,1004200,けど,けど,"but, however"
 5,1132620,メール,メール,email
 5,1077720,チケット,チケット,ticket
 5,1053280,コンビニ,コンビニ,convenience store
 5,2002400,ううん,ううん,"um, er"
 5,2122310,え,え,"eh?, what?"
-4,2143350,かも,かも,"may, might"
-4,2016410,みたい,みたい,"-like, sort of"
-4,1002940,かな,かな,I wonder
 4,2850805,ですが,ですが,"but, however"
 4,1202260,皆様,みなさま,everyone
 4,1022880,インターネット,インターネット,Internet
@@ -1356,17 +1328,8 @@ level,jmdict_id,word,reading,meaning
 4,1017240,アドレス,アドレス,address
 4,1333520,週末,しゅうまつ,weekend
 4,1524670,毎回,まいかい,"every time, each round"
-3,2780660,もの,もの,indicates reason or excuse
-3,1008590,として,として,"as (i.e. in the role of), for (i.e. from the viewpoint of)"
-3,2089060,なんて,なんて,"things like, something like"
-3,2029100,わ,わ,indicates emotion or admiration
-3,1009990,のみ,のみ,"only, nothing but"
-3,2083720,っぽい,っぽい,"-ish, -like"
 3,1008030,つい,つい,just (now)
 3,1006630,そうすると,そうすると,"having done that, if that is done"
-3,1002800,かしら,かしら,"I wonder, do you think?"
-3,2034300,にかけて,にかけて,"till, to"
-3,2834812,ぜ,ぜ,adds light emphasis or insistence to a statement
 3,1126560,マイ,マイ,"my, one's own"
 3,2067770,等,ら,pluralizing suffix
 3,1554840,力,りょく,"strength, power"

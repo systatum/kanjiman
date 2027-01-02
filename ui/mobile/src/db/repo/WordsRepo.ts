@@ -32,6 +32,7 @@ import {
 } from "@db/schema/dictionary"
 import { toHiragana } from "@db/dictionary/sounds"
 import { findLevelName } from "./levelName"
+import { createMeaning } from "./meaning"
 import { findPlaceInList, type ListPlace } from "./places"
 import { isWrittenWithKanji } from "./spelling"
 
@@ -315,18 +316,7 @@ class WordsRepo {
       kana: getTexts(reading.kana),
       spellings: getTexts(reading.spellings),
       isUsuallyKana: reading.isUsuallyKana,
-      meanings: reading.meanings.map(({ id, glosses, examples }) => {
-        const [best] = examples
-        return {
-          id,
-          glosses: getTexts(glosses),
-          example: best && {
-            id: best.example.id,
-            text: best.example.text,
-            translation: best.example.translations[0]?.text ?? "",
-          },
-        }
-      }),
+      meanings: reading.meanings.map(createMeaning),
     }))
   }
 }

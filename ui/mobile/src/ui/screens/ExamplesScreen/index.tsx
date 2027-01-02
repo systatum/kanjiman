@@ -9,11 +9,13 @@ import { useIntl } from "@i18n"
 import { messages } from "@i18n/message"
 import AppText from "@ui/fragments/AppText"
 import ExampleSentence from "@ui/fragments/ExampleSentence"
+import GrammarPattern from "@ui/fragments/GrammarPattern"
 import JapaneseText from "@ui/fragments/JapaneseText"
 import Screen from "@ui/fragments/Screen"
 import ScreenHeader from "@ui/fragments/ScreenHeader"
 import type { RootStackParamList } from "@ui/router"
 import { useQuery } from "@ui/useQuery"
+import GlossList from "./GlossList"
 import Glosses from "./Glosses"
 
 const SENTENCE_SIZE = 19
@@ -21,26 +23,48 @@ const WORD_SIZE = 42
 
 type Props = NativeStackScreenProps<RootStackParamList, "Examples">
 
+function WordHeading(props: { meaning: MeaningExamples }): React.JSX.Element {
+  const { word, kana, glosses } = props.meaning
+  return (
+    <View style={[styles.heading, styles.wordHeading]}>
+      <JapaneseText
+        style={styles.word}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.5}
+      >
+        {word}
+      </JapaneseText>
+      <View style={styles.details}>
+        <AppText style={styles.reading}>{kana.join(", ")}</AppText>
+        <Glosses glosses={glosses} />
+      </View>
+    </View>
+  )
+}
+
+/** Gives the pattern the whole width, since grammar is longer than most words. */
+function GrammarHeading(props: {
+  meaning: MeaningExamples
+}): React.JSX.Element {
+  const { word, kana, glosses } = props.meaning
+  return (
+    <View style={styles.heading}>
+      <GrammarPattern pattern={word} kana={kana[0]} />
+      <GlossList glosses={glosses} />
+    </View>
+  )
+}
+
 function ExampleList(props: { meaning: MeaningExamples }): React.JSX.Element {
   const { meaning } = props
-  const { word, kana, spellings, glosses, examples } = meaning
-  const forms = [word, ...spellings, ...kana]
+  const { word, isGrammar, kana, spellings, examples } = meaning
+  // Leaves out the pattern, since no sentence has its wave dash.
+  const forms = isGrammar ? spellings : [word, ...spellings, ...kana]
+  const Heading = isGrammar ? GrammarHeading : WordHeading
   return (
     <ScrollView contentContainerStyle={styles.list}>
-      <View style={styles.heading}>
-        <JapaneseText
-          style={styles.word}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.5}
-        >
-          {word}
-        </JapaneseText>
-        <View style={styles.details}>
-          <AppText style={styles.reading}>{kana.join(", ")}</AppText>
-          <Glosses glosses={glosses} />
-        </View>
-      </View>
+      <Heading meaning={meaning} />
       {examples.map((example) => (
         <View key={example.id} style={styles.example}>
           <ExampleSentence
@@ -76,10 +100,12 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingHorizontal: theme.spacing.screen,
   },
   heading: {
+    marginBottom: 15,
+  },
+  wordHeading: {
     flexDirection: "row",
     alignItems: "flex-start",
     gap: 14,
-    marginBottom: 15,
   },
   // Spans the lines of the reading and the meaning beside it.
   word: {

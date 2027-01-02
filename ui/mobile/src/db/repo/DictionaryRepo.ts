@@ -15,6 +15,8 @@ const TABLES: SQLiteTable[] = [
   examples,
   schema.meaningGlosses,
   meanings,
+  schema.grammarForms,
+  schema.grammar,
   schema.readingLevels,
   schema.readingFurigana,
   schema.readingSpellings,

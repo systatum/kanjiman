@@ -1,7 +1,7 @@
 import { decodeUTF8 } from "@db/decodeUTF8"
 
 /** Lists the sections to read, in the order of the document. */
-const SECTIONS = ["kanji", "words", "examples"]
+const SECTIONS = ["kanji", "grammar", "words", "examples"]
 
 // Every entry starts with one of these after its key. They contain plain quotes, which
 // JSON never leaves inside a text, so they cannot be part of a sentence.

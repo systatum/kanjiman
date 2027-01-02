@@ -159,6 +159,40 @@ const dataset = {
       words: ["請ける"],
     }),
   },
+  grammar: {
+    "〜なら": {
+      id: 1009470,
+      forms: ["なら"],
+      level: { jlpt: "N4" },
+      meanings: [
+        {
+          id: createId("meaning なら"),
+          gloss: { en: ["if", "in case", "provided"] },
+          info: ["hypothetical form of だ", "sometimes a particle"],
+          examples: [3],
+        },
+        { id: createId("meaning なら 2"), gloss: { en: ["as for"] } },
+      ],
+    },
+    "〜は": {
+      id: 2028920,
+      forms: ["は"],
+      level: { jlpt: "N5" },
+      meanings: [
+        {
+          id: createId("meaning は"),
+          gloss: { en: ["indicates the topic"] },
+          examples: [1],
+        },
+      ],
+    },
+    "〜に依る": {
+      id: 1009660,
+      forms: ["に依る", "による"],
+      level: { jlpt: "N4" },
+      meanings: [{ id: createId("meaning による"), gloss: { en: ["by"] } }],
+    },
+  },
   words: createWords({
     市場: [
       createReading("いちば", "N3", {
@@ -232,6 +266,7 @@ const dataset = {
       readings: { 1: "いちば" },
     },
     2: { ja: "市場へ行く。", en: "I go to the market." },
+    3: { ja: "雨なら行かない。", en: "I will not go if it rains." },
   },
 }
 
@@ -405,6 +440,79 @@ describe("prepareDictionary", () => {
       { id: 2, text: "市場へ行く。", translation: "I go to the market." },
       { id: 1, text: "市場は休みだ。", translation: "The market is closed." },
     ])
+  })
+
+  it("lists the grammar of a level with its main meaning and use", async () => {
+    expect(await app.repo.grammar.findByLevel(Level.JLPT_N4)).toEqual([
+      {
+        id: 1009470,
+        pattern: "〜なら",
+        gloss: "if, in case",
+        note: "hypothetical form of だ; sometimes a particle",
+      },
+      {
+        id: 1009660,
+        pattern: "〜に依る",
+        gloss: "by",
+      },
+    ])
+  })
+
+  it("finds grammar with all of its meanings and its first examples", async () => {
+    const grammar = await app.repo.grammar.findById(1009470)
+
+    expect(grammar).toMatchObject({ pattern: "〜なら", forms: ["なら"] })
+    expect(grammar?.meanings.map(({ glosses }) => glosses[0])).toEqual([
+      "if",
+      "as for",
+    ])
+    expect(grammar?.meanings[0].example?.text).toBe("雨なら行かない。")
+  })
+
+  it("tells how to read grammar only if it has kanji", async () => {
+    const withKanji = await app.repo.grammar.findById(1009660)
+    const withoutKanji = await app.repo.grammar.findById(1009470)
+
+    expect(withKanji?.kana).toBe("による")
+    expect(withoutKanji?.kana).toBeUndefined()
+  })
+
+  it("does not mark a single kana, since most sentences have it in words", async () => {
+    const grammar = await app.repo.grammar.findById(2028920)
+
+    expect(grammar?.forms).toEqual([])
+  })
+
+  it("tells the place of grammar in its level", async () => {
+    const place = await app.repo.grammar.findPlace(1009470, Level.JLPT_N4)
+
+    expect(place).toMatchObject({
+      position: 1,
+      total: 2,
+      nextId: 1009660,
+    })
+  })
+
+  it("finds the examples of a meaning of grammar", async () => {
+    const id = createId("meaning なら")
+    const meaning = await app.repo.examples.findByMeaning(id)
+
+    expect(meaning).toMatchObject({ word: "〜なら", kana: [] })
+    expect(meaning?.examples.map(({ text }) => text)).toEqual([
+      "雨なら行かない。",
+    ])
+  })
+
+  it("refuses a meaning that belongs to a word and to grammar", async () => {
+    const readingId = createId("reading いちば")
+    const add = getFile().executeTogether([
+      [
+        `INSERT INTO meanings (id, reading_id, grammar_id, position)
+          VALUES (-1, ${readingId}, 1009470, 9)`,
+      ],
+    ])
+
+    await expect(add).rejects.toThrow(/check/i)
   })
 
   it("refuses a row that belongs to nothing", async () => {

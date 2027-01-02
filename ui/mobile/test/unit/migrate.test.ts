@@ -6,6 +6,15 @@ import { dictionaryFile } from "@db/driver"
 import { migrate } from "@db/migrate"
 import { dictionaryRegistry } from "@db/repo/RegistryRepo"
 
+/** Installs an app that filled its dictionary before a migration was there. */
+async function installFilledApp(migrations: Record<string, string>) {
+  await dictionaryFile.delete()
+  await migrate(dictionaryFile, migrations)
+  const state = { stage: DictionaryStage.COMPLETE, version: "2027" }
+  await dictionaryRegistry.set(RegistryKey.DICT_STAGE, state)
+  return state
+}
+
 describe("migrate", () => {
   it("undoes a migration that fails halfway, and applies it the next time", async () => {
     const file = new DatabaseFile("test.db")
@@ -20,17 +29,22 @@ describe("migrate", () => {
   })
 
   it("keeps the dictionary of an app that had everything in one file", async () => {
-    const { m0000, m0001, m0002 } = dictionaryMigrations.migrations
-    await migrate(dictionaryFile, { m0000, m0001, m0002 })
-    const state = { stage: DictionaryStage.COMPLETE, version: "2027" }
-    await dictionaryFile.connection.execute(
-      "INSERT INTO registry (key, value) VALUES (?, ?)",
-      [RegistryKey.DICT_STAGE, JSON.stringify(state)],
-    )
+    const { m0000, m0001, m0002, m0003 } = dictionaryMigrations.migrations
+    const state = await installFilledApp({ m0000, m0001, m0002 })
 
-    await migrate(dictionaryFile, dictionaryMigrations.migrations)
+    await migrate(dictionaryFile, { m0000, m0001, m0002, m0003 })
 
     const saved = await dictionaryRegistry.get(RegistryKey.DICT_STAGE)
     expect(saved).toEqual(state)
+  })
+
+  it("fills the dictionary again when it gets its grammar", async () => {
+    const { m0004, ...earlier } = dictionaryMigrations.migrations
+    await installFilledApp(earlier)
+
+    await migrate(dictionaryFile, { ...earlier, m0004 })
+
+    const { stage } = await dictionaryRegistry.get(RegistryKey.DICT_STAGE)
+    expect(stage).toBe(DictionaryStage.EMPTY)
   })
 })

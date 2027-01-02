@@ -18,6 +18,8 @@ export interface DatasetMeaning {
   id: number
   gloss: Record<string, string[]>
   misc?: string[]
+  /** Explains the use, such as after the -masu stem. */
+  info?: string[]
   examples?: number[]
 }
 
@@ -37,6 +39,14 @@ export interface DatasetWord {
   readings: DatasetReading[]
 }
 
+/** Describes what attaches to other words. Its key is the pattern, such as 〜なら. */
+export interface DatasetGrammar {
+  id: number
+  forms: string[]
+  meanings: DatasetMeaning[]
+  level: { jlpt: string }
+}
+
 /** Holds a sentence in Japanese, under ja, and in the other languages. */
 export interface DatasetExample {
   ja: string
@@ -46,7 +56,7 @@ export interface DatasetExample {
 }
 
 /** Names the generated_at of the bundled dataset. */
-export const DATASET_VERSION = "2027-01-01T23:20:43Z"
+export const DATASET_VERSION = "2027-01-01T23:55:04Z"
 
 // Increase this when the app turns the same dataset into other rows than before.
 const ROWS_VERSION = 3

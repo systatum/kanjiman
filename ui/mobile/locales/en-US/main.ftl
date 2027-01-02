@@ -7,6 +7,7 @@ choose-level-school = School year
 choose-level-kanji-count = { NUMBER($count) } kanji
 level-details-words = Words
 level-details-kanji = Kanji
+level-details-grammar = Grammar
 explore-title = Explore
 explore-jlpt = JLPT { $level }
 explore-school = school { $year }

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react"
-import { Pressable, View } from "react-native"
+import { Pressable } from "react-native"
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -9,6 +9,7 @@ import { scheduleOnRN } from "react-native-worklets"
 import { StyleSheet } from "react-native-unistyles"
 import AppText from "@ui/fragments/AppText"
 import { TAP_MOTION } from "@ui/motion"
+import GlossList from "./GlossList"
 
 /** Shows the translations on one line. A tap turns a line that is cut off into a list. */
 function Glosses(props: { glosses: string[] }): React.JSX.Element {
@@ -85,14 +86,7 @@ function Glosses(props: { glosses: string[] }): React.JSX.Element {
               startWithList(nativeEvent.layout.height)
             }
           >
-            {glosses.map((gloss, index) => (
-              <View key={gloss} style={styles.item}>
-                <AppText style={styles.text}>{`${index + 1}.`}</AppText>
-                <AppText style={[styles.text, styles.itemText]}>
-                  {gloss}
-                </AppText>
-              </View>
-            ))}
+            <GlossList glosses={glosses} />
           </Animated.View>
         ) : null}
         {/* Counts the lines without a limit, since a cut off text reports only one. */}
@@ -124,13 +118,6 @@ const styles = StyleSheet.create((theme) => ({
   },
   measure: {
     opacity: 0,
-  },
-  item: {
-    flexDirection: "row",
-    gap: 6,
-  },
-  itemText: {
-    flex: 1,
   },
 }))
 

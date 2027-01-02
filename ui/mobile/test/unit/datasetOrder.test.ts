@@ -1,8 +1,9 @@
 import fs from "node:fs"
 import { decompress } from "fzstd"
 import type { SQLiteColumn, SQLiteTable } from "drizzle-orm/sqlite-core"
-import { asc } from "drizzle-orm"
+import { asc, isNotNull } from "drizzle-orm"
 import type {
+  DatasetGrammar,
   DatasetKanji,
   DatasetReading,
   DatasetWord,
@@ -29,12 +30,16 @@ jest.mock("@services/dataset", () => ({ readDataset: mockReadDataset }))
 
 const dataset: {
   kanji: Record<string, DatasetKanji>
+  grammar: Record<string, DatasetGrammar>
   words: Record<string, DatasetWord>
 } = JSON.parse(new TextDecoder().decode(mockBytes))
 const kanji = Object.entries(dataset.kanji)
+const grammar = Object.entries(dataset.grammar)
 const words = Object.entries(dataset.words)
 const readings = words.flatMap(([, word]) => word.readings)
-const meanings = readings.flatMap((reading) => reading.meanings)
+const meanings = [...readings, ...grammar.map(([, entry]) => entry)].flatMap(
+  (entry) => entry.meanings,
+)
 
 type List = [owner: number, entries: unknown[]]
 
@@ -55,6 +60,7 @@ async function readLists(
   const rows = await db
     .select({ owner, value })
     .from(table)
+    .where(isNotNull(owner))
     .orderBy(asc(owner), asc(table.position))
   const lists = new Map<number, unknown[]>()
   for (const row of rows) {
@@ -87,11 +93,15 @@ describe("the order of the bundled dataset", () => {
     })
   }, IMPORT_TIMEOUT)
 
-  it("is kept for kanji and words", async () => {
+  it("is kept for kanji, grammar and words", async () => {
     const storedKanji = await db
       .select({ text: schema.kanji.literal })
       .from(schema.kanji)
       .orderBy(schema.kanji.position)
+    const storedGrammar = await db
+      .select({ text: schema.grammar.pattern })
+      .from(schema.grammar)
+      .orderBy(schema.grammar.position)
     const storedWords = await db
       .select({ text: schema.words.text })
       .from(schema.words)
@@ -102,6 +112,7 @@ describe("the order of the bundled dataset", () => {
     expect(join(storedKanji) === Object.keys(dataset.kanji).join("|")).toBe(
       true,
     )
+    expect(join(storedGrammar)).toBe(Object.keys(dataset.grammar).join("|"))
     expect(join(storedWords) === Object.keys(dataset.words).join("|")).toBe(
       true,
     )
@@ -198,6 +209,17 @@ describe("the order of the bundled dataset", () => {
         schema.meanings.id,
       ),
       listByReading((reading) => reading.meanings.map(({ id }) => id)),
+    )
+    expectSameLists(
+      await readLists(
+        schema.meanings,
+        schema.meanings.grammarId,
+        schema.meanings.id,
+      ),
+      grammar.map(([, entry]) => [
+        entry.id,
+        entry.meanings.map((meaning) => meaning.id),
+      ]),
     )
     expectSameLists(
       await readLists(

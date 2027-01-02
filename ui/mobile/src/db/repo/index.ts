@@ -1,4 +1,5 @@
 import examples from "./ExamplesRepo"
+import grammar from "./GrammarRepo"
 import kanji from "./KanjiRepo"
 import levels from "./LevelsRepo"
 import { learnerRegistry } from "./RegistryRepo"
@@ -6,6 +7,7 @@ import words from "./WordsRepo"
 
 export const repo = {
   examples,
+  grammar,
   kanji,
   levels,
   registry: learnerRegistry,

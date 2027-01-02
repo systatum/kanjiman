@@ -5,6 +5,11 @@ export const repo = {
   examples: {
     findByMeaning: jest.fn(async () => undefined),
   },
+  grammar: {
+    findByLevel: jest.fn(async () => []),
+    findById: jest.fn(async () => undefined),
+    findPlace: jest.fn(async () => undefined),
+  },
   kanji: {
     findById: jest.fn(async () => undefined),
     findPlace: jest.fn(async () => undefined),

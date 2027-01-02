@@ -25,10 +25,18 @@ function Meaning(props: Props): React.JSX.Element {
   const { theme } = useUnistyles()
 
   const gloss = meaning.glosses.join(", ")
+  const text = (
+    <>
+      <AppText style={styles.gloss}>{gloss}</AppText>
+      {meaning.note ? (
+        <AppText style={styles.note}>{meaning.note}</AppText>
+      ) : null}
+    </>
+  )
   if (!meaning.example) {
     return (
       <View style={styles.meaning}>
-        <AppText style={styles.gloss}>{gloss}</AppText>
+        <View style={styles.content}>{text}</View>
       </View>
     )
   }
@@ -44,7 +52,7 @@ function Meaning(props: Props): React.JSX.Element {
       onPress={onPress}
     >
       <View style={styles.content}>
-        <AppText style={styles.gloss}>{gloss}</AppText>
+        {text}
         <ExampleSentence example={meaning.example} forms={forms} size={18} />
       </View>
       <Icon
@@ -77,6 +85,10 @@ const styles = StyleSheet.create((theme) => ({
     ...theme.typeface("bold", 16, "body"),
     flexShrink: 1,
     color: theme.colors.text,
+  },
+  note: {
+    ...theme.typeface("medium", 14, "body"),
+    color: theme.colors.textSecondary,
   },
 }))
 

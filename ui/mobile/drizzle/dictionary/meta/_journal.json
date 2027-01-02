@@ -29,6 +29,13 @@
       "when": 1798806766114,
       "tag": "0003_separate_learner_data",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798846818641,
+      "tag": "0004_add_grammar",
+      "breakpoints": true
     }
   ]
 }

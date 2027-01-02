@@ -56,10 +56,15 @@ describe "the built dataset" do
     @readings = @dataset["words"].flat_map do |spelling, word|
       word["readings"].map { |reading| reading.merge("spelling" => spelling) }
     end
-    @by_id = @readings.to_h { |reading| [reading["jmdict_id"], reading] }
+    @grammar = @dataset["grammar"].map do |pattern, entry|
+      kana = entry["forms"].map { |form| { "text" => form } }
+      details = { "jmdict_id" => entry["id"].to_s, "pattern" => pattern }
+      entry.merge(details, "spelling" => entry["forms"].first, "kana" => kana)
+    end
+    @by_id = (@readings + @grammar).to_h { |entry| [entry["jmdict_id"], entry] }
     @by_kana = Hash.new { |index, kana| index[kana] = [] }
-    @readings.each do |reading|
-      reading["kana"].each { |kana| @by_kana[kana["text"]] << reading }
+    (@readings + @grammar).each do |entry|
+      entry["kana"].each { |kana| @by_kana[kana["text"]] << entry }
     end
   end
 
@@ -85,7 +90,11 @@ describe "the built dataset" do
     end
   end
 
-  def read_forms(cell) = Kanjiman::Build.new.send(:jlpt_forms, cell)
+  # Keeps the builder, since it reads the reviewed files each time it is made.
+  def read_forms(cell)
+    @builder ||= Kanjiman::Build.new
+    @builder.send(:jlpt_forms, cell)
+  end
 
   def describe_reading(reading)
     kana = reading["kana"].first["text"]
@@ -94,12 +103,15 @@ describe "the built dataset" do
 
   it "counts its words, kanji and examples right" do
     meta = @dataset["meta"]
-    used_ids = @readings.flat_map { |reading| example_ids(reading) }.uniq
+    entries = @readings + @grammar
+    used_ids = entries.flat_map { |entry| example_ids(entry) }.to_set(&:to_s)
 
     expect(meta["word_count"]).to eq(@dataset["words"].size)
     expect(meta["kanji_count"]).to eq(@dataset["kanji"].size)
     expect(meta["example_count"]).to eq(@dataset["examples"].size)
-    expect(used_ids.map(&:to_s)).to match_array(@dataset["examples"].keys)
+    expect(meta["grammar_count"]).to eq(@dataset["grammar"].size)
+    # Compares sets, since printing the difference of two long lists takes minutes.
+    expect(used_ids == @dataset["examples"].keys.to_set).to be(true)
   end
 
   it "names every word with a kanji or kana" do
@@ -211,6 +223,28 @@ describe "the built dataset" do
     end
 
     expect(wrong).to be_empty, wrong.join
+  end
+
+  it "has every reviewed grammar entry at its level, and no other" do
+    path = File.join(Kanjiman::INPUT_DIR, "grammar.csv")
+    rows = CSV.read(path, headers: true)
+    levels = rows.to_h { |row| [row["jmdict_id"], "N#{row["level"]}"] }
+
+    found = @grammar.to_h { |entry| [entry["jmdict_id"], entry["level"]["jlpt"]] }
+
+    expect(found).to eq(levels)
+  end
+
+  it "lists no grammar as a word" do
+    word_ids = @readings.map { |reading| reading["jmdict_id"] }
+
+    expect(word_ids & @grammar.map { |entry| entry["jmdict_id"] }).to be_empty
+  end
+
+  it "lists only words that exist for a kanji" do
+    listed = @dataset["kanji"].values.flat_map { |kanji| kanji["words"] }
+
+    expect(listed.uniq - @dataset["words"].keys).to be_empty
   end
 
   it "has no word that a review left out" do

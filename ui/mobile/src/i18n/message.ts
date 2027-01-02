@@ -8,6 +8,7 @@ export const messages = {
   levelDetails: {
     words: "level-details-words",
     kanji: "level-details-kanji",
+    grammar: "level-details-grammar",
   },
   explore: {
     title: "explore-title",

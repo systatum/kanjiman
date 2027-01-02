@@ -1,5 +1,6 @@
-import { relations } from "drizzle-orm"
+import { relations, sql } from "drizzle-orm"
 import {
+  check,
   index,
   integer,
   primaryKey,
@@ -198,16 +199,51 @@ export const readingLevels = sqliteTable(
   ],
 )
 
+/** Holds what attaches to other words, such as 〜なら. It is in no list of words. */
+export const grammar = sqliteTable(
+  "grammar",
+  {
+    id: integer().primaryKey(),
+    /** Shows where the other word goes. */
+    pattern: text().notNull().unique(),
+    position: integer().notNull().unique(),
+    level: integer().$type<Level>().notNull(),
+  },
+  (table) => [index("grammar_by_level").on(table.level, table.position)],
+)
+
+/** Holds the ways to write the grammar in a sentence. */
+export const grammarForms = sqliteTable(
+  "grammar_forms",
+  {
+    grammarId: integer()
+      .notNull()
+      .references(() => grammar.id),
+    position: integer().notNull(),
+    text: text().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.grammarId, table.position] })],
+)
+
+/** Holds the meanings of words and grammar. Each one belongs to one of the two. */
 export const meanings = sqliteTable(
   "meanings",
   {
     id: integer().primaryKey(),
-    readingId: integer()
-      .notNull()
-      .references(() => wordReadings.id),
+    readingId: integer().references(() => wordReadings.id),
+    grammarId: integer().references(() => grammar.id),
     position: integer().notNull(),
+    /** Tells how to use grammar, such as after the -masu stem. Words have none. */
+    note: text(),
   },
-  (table) => [unique().on(table.readingId, table.position)],
+  (table) => [
+    unique().on(table.readingId, table.position),
+    unique().on(table.grammarId, table.position),
+    check(
+      "meanings_has_one_owner",
+      sql`(${table.readingId} IS NULL) <> (${table.grammarId} IS NULL)`,
+    ),
+  ],
 )
 
 export const meaningGlosses = sqliteTable(
@@ -320,10 +356,26 @@ export const readingLevelsRelations = relations(readingLevels, ({ one }) => ({
   }),
 }))
 
+export const grammarRelations = relations(grammar, ({ many }) => ({
+  forms: many(grammarForms),
+  meanings: many(meanings),
+}))
+
+export const grammarFormsRelations = relations(grammarForms, ({ one }) => ({
+  grammar: one(grammar, {
+    fields: [grammarForms.grammarId],
+    references: [grammar.id],
+  }),
+}))
+
 export const meaningsRelations = relations(meanings, ({ one, many }) => ({
   reading: one(wordReadings, {
     fields: [meanings.readingId],
     references: [wordReadings.id],
+  }),
+  grammar: one(grammar, {
+    fields: [meanings.grammarId],
+    references: [grammar.id],
   }),
   glosses: many(meaningGlosses),
   examples: many(meaningExamples),

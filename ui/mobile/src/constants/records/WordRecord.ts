@@ -12,10 +12,12 @@ export interface WordSummary {
   gloss: string
 }
 
-/** Represents one meaning of a word with its best example, if it has any. */
+/** Represents one meaning of a word or of grammar with its best example, if any. */
 export interface WordMeaning {
   id: number
   glosses: string[]
+  /** Tells how to use grammar. Words have none. */
+  note?: string
   example?: Example
 }
 

@@ -1,4 +1,5 @@
 import { fireEvent, type RenderAPI } from "@testing-library/react-native"
+import type { MeaningExamples } from "@constants/records/ExampleRecord"
 import { repo } from "@db/repo"
 import { flush, renderScreens } from "@test/unit/tools/screen"
 
@@ -11,6 +12,7 @@ const LINE = GLOSSES.join(", ")
 async function renderGlosses(lineCount: number): Promise<RenderAPI> {
   jest.mocked(repo.examples.findByMeaning).mockResolvedValue({
     word: "呼ぶ",
+    isGrammar: false,
     kana: ["よぶ"],
     spellings: [],
     glosses: GLOSSES,
@@ -28,6 +30,7 @@ describe("ExamplesScreen", () => {
   it("lists every example of the meaning below the word", async () => {
     jest.mocked(repo.examples.findByMeaning).mockResolvedValue({
       word: "市場",
+      isGrammar: false,
       kana: ["いちば"],
       spellings: [],
       glosses: ["market", "marketplace"],
@@ -87,5 +90,42 @@ describe("ExamplesScreen", () => {
     fireEvent.press(screen.getByLabelText(LINE))
 
     expect(screen.queryByText("1.")).toBeNull()
+  })
+
+  describe("with grammar", () => {
+    async function renderGrammar(grammar: Partial<MeaningExamples>) {
+      jest.mocked(repo.examples.findByMeaning).mockResolvedValue({
+        word: "〜割に",
+        isGrammar: true,
+        kana: ["わりに"],
+        spellings: ["割に", "わりに"],
+        glosses: ["considering", "despite"],
+        examples: [],
+        ...grammar,
+      })
+      return renderScreens({ name: "Examples", params: { meaningId: 7 } })
+    }
+
+    it("lists every translation from the start", async () => {
+      const screen = await renderGrammar({})
+
+      const numbers = screen.getAllByText(/^\d\.$/)
+      expect(numbers).toHaveLength(2)
+      expect(screen.getByText("considering")).toBeTruthy()
+      expect(screen.getByText("despite")).toBeTruthy()
+    })
+
+    it("does not number a single translation", async () => {
+      const screen = await renderGrammar({ glosses: ["cannot"] })
+
+      expect(screen.getByText("cannot")).toBeTruthy()
+      expect(screen.queryByText("1.")).toBeNull()
+    })
+
+    it("shows how to read a pattern with kanji", async () => {
+      const screen = await renderGrammar({})
+
+      expect(screen.getByText("わりに")).toBeTruthy()
+    })
   })
 })

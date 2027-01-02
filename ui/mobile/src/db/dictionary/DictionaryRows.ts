@@ -3,7 +3,9 @@ import type { Level } from "@constants/levels"
 import * as schema from "@db/schema/dictionary"
 import type {
   DatasetExample,
+  DatasetGrammar,
   DatasetKanji,
+  DatasetMeaning,
   DatasetReading,
   DatasetWord,
 } from "./dataset"
@@ -62,6 +64,7 @@ export class DictionaryRows {
   private rows = new Map<SQLiteTable, Row[]>()
   private readonly kanji = new Map<string, KnownKanji>()
   private readonly families = new Map<string, SoundFamily>()
+  private grammarCount = 0
   private readonly wordIds = new Map<string, number>()
   private readonly shownKanji = new Set<string>()
   private readonly rareReadings = new Map<string, RareReading[]>()
@@ -71,6 +74,8 @@ export class DictionaryRows {
   addEntry({ section, key, value }: Entry): void {
     if (section === "kanji") {
       this.addKanji(key, value as DatasetKanji)
+    } else if (section === "grammar") {
+      this.addGrammar(key, value as DatasetGrammar)
     } else if (section === "words") {
       this.addWord(key, value as DatasetWord)
     } else if (section === "examples") {
@@ -203,6 +208,22 @@ export class DictionaryRows {
     })
   }
 
+  private addGrammar(pattern: string, grammar: DatasetGrammar): void {
+    const { id, forms, meanings, level } = grammar
+    this.add(schema.grammar, {
+      id,
+      pattern,
+      position: this.grammarCount,
+      level: findJLPTLevel(level.jlpt),
+    })
+    this.grammarCount += 1
+    this.addTexts(schema.grammarForms, { grammarId: id }, forms)
+    meanings.forEach((meaning, position) => {
+      const note = meaning.info?.join("; ")
+      this.addMeaning(meaning, { grammarId: id, position, note })
+    })
+  }
+
   private addWord(text: string, word: DatasetWord): void {
     this.add(schema.words, {
       id: word.id,
@@ -259,14 +280,19 @@ export class DictionaryRows {
         kana: r ?? null,
       }),
     )
-    meanings.forEach(({ id, gloss, examples = [] }, position) => {
-      this.add(schema.meanings, { id, readingId, position })
-      this.addTranslations(schema.meaningGlosses, { meaningId: id }, gloss)
-      examples.forEach((exampleId, examplePosition) => {
-        const uses = this.exampleUses.get(exampleId) ?? []
-        uses.push({ meaningId: id, position: examplePosition })
-        this.exampleUses.set(exampleId, uses)
-      })
+    meanings.forEach((meaning, position) =>
+      this.addMeaning(meaning, { readingId, position }),
+    )
+  }
+
+  private addMeaning(meaning: DatasetMeaning, details: Row): void {
+    const { id, gloss, examples = [] } = meaning
+    this.add(schema.meanings, { id, ...details })
+    this.addTranslations(schema.meaningGlosses, { meaningId: id }, gloss)
+    examples.forEach((exampleId, position) => {
+      const uses = this.exampleUses.get(exampleId) ?? []
+      uses.push({ meaningId: id, position })
+      this.exampleUses.set(exampleId, uses)
     })
   }
 
