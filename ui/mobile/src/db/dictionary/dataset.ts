@@ -56,7 +56,7 @@ export interface DatasetExample {
 }
 
 /** Names the generated_at of the bundled dataset. */
-export const DATASET_VERSION = "2027-01-02T02:36:01Z"
+export const DATASET_VERSION = "2027-01-02T03:06:15Z"
 
 // Increase this when the app turns the same dataset into other rows than before.
 const ROWS_VERSION = 3

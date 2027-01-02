@@ -71,7 +71,7 @@ All sources and their licenses are listed in the [main README](../README.md#data
 ```jsonc
 {
   "meta": { "generated_at": "...", "languages": ["en"], "sources": { ... },
-            "kanji_count": 10384, "grammar_count": 462, "word_count": 178040, "example_count": 107652 },
+            "kanji_count": 10384, "grammar_count": 462, "word_count": 178040, "example_count": 107646 },
   "kanji": {
     "給": {
       "id": 32102,                         // Unicode code point
