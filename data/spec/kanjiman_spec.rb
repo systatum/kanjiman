@@ -9,6 +9,7 @@ describe Kanjiman::Build do
 
   before do
     stub_const("Kanjiman::DOWNLOAD_DIR", sources)
+    stub_const("Kanjiman::INPUT_DIR", File.join(sources, "input"))
     write_sources
   end
 
@@ -228,7 +229,6 @@ describe Kanjiman::Build do
 
   # Writes a file with reviewed examples into its own input folder.
   def write_input(name, content)
-    stub_const("Kanjiman::INPUT_DIR", File.join(sources, "input"))
     write_source("input/#{name}", content)
   end
 
@@ -296,7 +296,6 @@ describe Kanjiman::Build do
     it "puts a word at its reviewed level" do
       reviewed = "level,jmdict_id,word,reading,meaning\n4,36,握手,あくしゅ,handshake\n"
       write_source("input/word_levels.csv", reviewed)
-      stub_const("Kanjiman::INPUT_DIR", File.join(sources, "input"))
       word = build_dataset["words"]["握手"]["readings"].first
 
       expect(word["level"]["jlpt"]).to eq("N4")
@@ -305,12 +304,48 @@ describe Kanjiman::Build do
     it "leaves out a word that a review found to be none" do
       ignored = "jmdict_id,word,reading,meaning\n36,握手,あくしゅ,handshake\n"
       write_source("input/ignored_words.csv", ignored)
-      stub_const("Kanjiman::INPUT_DIR", File.join(sources, "input"))
       dataset = build_dataset
 
       expect(dataset["words"]).not_to have_key("握手")
       linked_words = dataset["kanji"].values.flat_map { |kanji| kanji["words"] }
       expect(linked_words).not_to include("握手")
+    end
+
+    context "with a reviewed grammar entry" do
+      let(:dataset) do
+        grammar = "level,jmdict_id,pattern,reading,meaning\n4,34,〜せいぶつ,せいぶつ,organism\n" \
+          "3,22,〜学匪,がくひ,gloss\n"
+        write_source("input/grammar.csv", grammar)
+        build_dataset
+      end
+
+      it "lists it as grammar with its pattern and level" do
+        entry = dataset["grammar"]["〜せいぶつ"]
+
+        expect(entry["id"]).to eq(34)
+        expect(entry["level"]).to eq("jlpt" => "N4")
+        expect(entry["meanings"].first["gloss"]["en"]).to eq(["organism"])
+      end
+
+      it "takes it out of the words" do
+        readings = dataset["words"]["生物"]["readings"]
+
+        expect(dataset["words"]).not_to have_key("学匪")
+        expect(readings.map { |reading| reading["jmdict_id"] }).to eq(["35"])
+      end
+
+      it "takes it out of the words of a kanji" do
+        linked_words = dataset["kanji"].values.flat_map { |kanji| kanji["words"] }
+
+        expect(linked_words).not_to include("学匪")
+      end
+    end
+
+    it "stops when a grammar entry is not in the dictionary" do
+      grammar = "level,jmdict_id,pattern,reading,meaning\n4,999,〜なら,なら,if\n"
+      write_source("input/grammar.csv", grammar)
+
+      expect { build_dataset }.to raise_error(/〜なら/)
     end
 
     it "names a number by its kanji and puts it in N5" do

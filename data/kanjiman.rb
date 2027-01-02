@@ -900,12 +900,15 @@ module Kanjiman
       add_examples(words, wordnet)
       add_phonetic_families(kanji)
 
+      mark_grammar(words)
+
       exported_kanji = kanji
         .sort_by { |literal, entry| [*kanji_sort_key(entry), literal] }
         .to_h { |literal, entry| [literal, export_kanji(entry, words)] }
       add_meaning_ids(words)
       check_ids(kanji, words)
       exported_words = export_words(words)
+      exported_grammar = export_grammar(words)
       exported_examples = export_examples(words)
 
       document = {
@@ -915,9 +918,11 @@ module Kanjiman
           sources: @sources,
           kanji_count: kanji.size,
           word_count: exported_words.size,
+          grammar_count: exported_grammar.size,
           example_count: exported_examples.size
         },
         kanji: exported_kanji,
+        grammar: exported_grammar,
         words: exported_words,
         examples: exported_examples
       }
@@ -1620,6 +1625,23 @@ module Kanjiman
       CSV.foreach(path, headers: true) { |row| words.delete(row["jmdict_id"]) }
     end
 
+    # Marks the entries that are grammar, such as なら, with their pattern and level. Runs
+    # after the other steps, so that it changes nothing about the words and kanji.
+    def mark_grammar(words)
+      path = File.join(INPUT_DIR, "grammar.csv")
+      return unless File.exist?(path)
+
+      patterns = Set[]
+      CSV.foreach(path, headers: true) do |row|
+        word = words[row["jmdict_id"]]
+        raise "#{row["pattern"]} is listed twice" unless patterns.add?(row["pattern"])
+        raise "#{row["pattern"]} is not in the dictionary (#{row["jmdict_id"]})" unless word
+
+        word[:pattern] = row["pattern"]
+        word[:jlpt] = row["level"].to_i
+      end
+    end
+
     # Gives every remaining word a level: an estimate if common, else the hardest.
     def estimate_jlpt_levels(words, school)
       known, unknown = words.values.partition { |word| word[:jlpt] }
@@ -1743,7 +1765,11 @@ module Kanjiman
       entry.merge(
         meanings: { LANGUAGE => entry[:meanings] },
         # Words are keyed by spelling; homographs (生物 せいぶつ / なまもの) share one key.
-        words: entry[:words].map { |id| words[id][:spellings].first }.uniq
+        words: entry[:words]
+          .map { |id| words[id] }
+          .reject { |word| word[:pattern] }
+          .map { |word| word[:spellings].first }
+          .uniq
       ).compact
     end
 
@@ -1764,7 +1790,8 @@ module Kanjiman
     # Groups the dictionary entries by main spelling, since each one is a reading of it.
     def export_words(words)
       first_ids = first_reading_ids
-      sorted = words.values.sort_by { |word| word_sort_key(word) }
+      vocabulary = words.values.reject { |word| word[:pattern] }
+      sorted = vocabulary.sort_by { |word| word_sort_key(word) }
       exported = sorted.each_with_object({}) do |word, result|
         level = {
           jlpt: "N#{word[:jlpt]}",
@@ -1779,17 +1806,7 @@ module Kanjiman
           spellings: (other_spellings + script_variants).uniq - [spelling],
           kana: kana,
           furigana: export_furigana(word, kana),
-          meanings: word[:senses].map do |sense|
-            example_ids = sense[:examples].map { |example| example[:id] }
-            {
-              id: sense[:id],
-              pos: sense[:pos],
-              gloss: { LANGUAGE => sense[:gloss] },
-              misc: sense[:misc].empty? ? nil : sense[:misc],
-              info: sense[:info].empty? ? nil : sense[:info],
-              examples: example_ids.empty? ? nil : example_ids
-            }.compact
-          end,
+          meanings: export_meanings(word),
           common: word[:common],
           level: level,
           rank: word[:rank],
@@ -1802,6 +1819,34 @@ module Kanjiman
       end
       check_sounds(exported)
       exported
+    end
+
+    def export_meanings(word)
+      word[:senses].map do |sense|
+        example_ids = sense[:examples].map { |example| example[:id] }
+        {
+          id: sense[:id],
+          pos: sense[:pos],
+          gloss: { LANGUAGE => sense[:gloss] },
+          misc: sense[:misc].empty? ? nil : sense[:misc],
+          info: sense[:info].empty? ? nil : sense[:info],
+          examples: example_ids.empty? ? nil : example_ids
+        }.compact
+      end
+    end
+
+    # Lists the grammar apart from the words, by its pattern, with the most useful first.
+    def export_grammar(words)
+      grammar = words.values.select { |word| word[:pattern] }
+      grammar.sort_by { |word| word_sort_key(word) }.to_h do |word|
+        entry = {
+          id: word[:id].to_i,
+          forms: (word[:spellings] + word[:kana]).uniq,
+          meanings: export_meanings(word),
+          level: { jlpt: "N#{word[:jlpt]}" }
+        }
+        [word[:pattern], entry]
+      end
     end
 
     # Splits the kana of a word into its sounds and the same sounds in the other script.

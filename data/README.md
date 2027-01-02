@@ -71,7 +71,7 @@ All sources and their licenses are listed in the [main README](../README.md#data
 ```jsonc
 {
   "meta": { "generated_at": "...", "languages": ["en"], "sources": { ... },
-            "kanji_count": 10384, "word_count": 178442, "example_count": 107900 },
+            "kanji_count": 10384, "grammar_count": 422, "word_count": 178043, "example_count": 107900 },
   "kanji": {
     "給": {
       "id": 32102,                         // Unicode code point
@@ -89,6 +89,14 @@ All sources and their licenses are listed in the [main README](../README.md#data
       "rank": { "newspaper": 615, "general": 766 },
       "kfl_avg_rank": 812.69,
       "words": ["供給", "給料", "支給", "給与", "月給", ...]   // keys into "words", most useful first
+    }
+  },
+  "grammar": {
+    "〜なら": {
+      "id": 1009470,                       // JMdict ID
+      "forms": ["なら"],                   // how sentences write it
+      "meanings": [{ "id": 123, "gloss": { "en": ["if", ...] }, "info": ["hypothetical form of …"], "examples": [...] }],
+      "level": { "jlpt": "N4" }
     }
   },
   "words": {
@@ -220,6 +228,7 @@ cd data && DATASET=/tmp/trial.json bundle exec rspec spec/dataset_spec.rb
 - `input/word_tags/<tag>.txt`: one JMdict id or kanji spelling per line. Adds `<tag>` to the word's `tags` (e.g. `Minna 1.txt`, `Core 2k.txt`).
 - `input/first_readings.csv`: the reading that comes first for a word, by JMdict id.
 - `input/word_levels.csv`: the reviewed JLPT level of words, by JMdict id. It wins over the lists and the estimate. It covers the common words made only of N5 and N4 kanji that no list has and whose estimate was N2 or N1: months, dates and counting are in N5, everyday words in N4, and the hard ones, such as 白書 (white paper), stay in N2 or N1. NINJAL's school stages, its learner lists and the corpus frequency helped to decide.
+- `input/grammar.csv`: the entries that are grammar, by JMdict id, with their pattern and JLPT level. They are in `grammar` and not in `words` or in the words of a kanji. Grammar is what attaches to other words: particles, endings and patterns such as なら, たい and について. What stands on its own stays a word, such as しかし.
 - `input/ignored_words.csv`: entries to leave out, by JMdict id. It holds verb endings that JMdict lists as words, such as てる, the spoken form of ている.
 - `input/ignored_example.csv`: example sentences that a word must not show, with the reason, such as 30日 (にち) under the reading か. Other words may still show the sentence. The build does not pick another sentence in its place, since that one would be unreviewed.
 - `input/custom_example.csv`: reviewed sentences for words that have no good one, most of them our own. The `id` is the example ID of the sentence, and the build names the right ID when it does not fit.
@@ -254,7 +263,7 @@ data/
   kanjiman.rb          the script
   Gemfile, Gemfile.lock
   spec/                tests
-  input/               your data (2200KFL1.3.xlsx, kanji_ranks/, word_tags/, word_levels.csv, ignored_words.csv, ignored_example.csv, custom_example.csv, custom_example_links.csv, first_readings.csv, meaning_overrides.tsv)
+  input/               your data (2200KFL1.3.xlsx, kanji_ranks/, word_tags/, word_levels.csv, grammar.csv, ignored_words.csv, ignored_example.csv, custom_example.csv, custom_example_links.csv, first_readings.csv, meaning_overrides.tsv)
   dist/                build output: kanjiman.json.zst, meaning-changes.tsv (committed)
 parser_data/kanjiman/  downloaded sources (gitignored)
 ```
