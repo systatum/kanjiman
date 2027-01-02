@@ -168,7 +168,7 @@ export class DictionaryRows {
       id,
       literal,
       position: this.kanji.size,
-      strokeCount: kanji.stroke_count,
+      strokeCount: kanji.strokeCount,
     })
     this.addTranslations(schema.kanjiMeanings, { kanjiId: id }, kanji.meanings)
     strokes.forEach((path, position) =>
@@ -234,7 +234,7 @@ export class DictionaryRows {
     const year = findWordYear(this.kanji, text)
     this.hasAllCoreWords ||= !word.readings.some(isCoreReading)
     word.readings.forEach((reading, readingPosition) => {
-      const id = Number(reading.jmdict_id)
+      const id = Number(reading.jmdictId)
       const isCore = isCoreReading(reading)
       const levels = [findJLPTLevel(reading.level.jlpt), year].flatMap(
         (level) => level ?? [],

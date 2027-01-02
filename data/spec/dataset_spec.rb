@@ -59,10 +59,10 @@ describe "the built dataset" do
     end
     @grammar = @dataset["grammar"].map do |pattern, entry|
       kana = entry["forms"].map { |form| { "text" => form } }
-      details = { "jmdict_id" => entry["id"].to_s, "pattern" => pattern }
+      details = { "jmdictId" => entry["id"].to_s, "pattern" => pattern }
       entry.merge(details, "spelling" => entry["forms"].first, "kana" => kana)
     end
-    @by_id = (@readings + @grammar).to_h { |entry| [entry["jmdict_id"], entry] }
+    @by_id = (@readings + @grammar).to_h { |entry| [entry["jmdictId"], entry] }
     @by_kana = Hash.new { |index, kana| index[kana] = [] }
     (@readings + @grammar).each do |entry|
       entry["kana"].each { |kana| @by_kana[kana["text"]] << entry }
@@ -110,10 +110,10 @@ describe "the built dataset" do
     entries = @readings + @grammar
     used_ids = entries.flat_map { |entry| example_ids(entry) }.to_set(&:to_s)
 
-    expect(meta["word_count"]).to eq(@dataset["words"].size)
-    expect(meta["kanji_count"]).to eq(@dataset["kanji"].size)
-    expect(meta["example_count"]).to eq(@dataset["examples"].size)
-    expect(meta["grammar_count"]).to eq(@dataset["grammar"].size)
+    expect(meta["wordCount"]).to eq(@dataset["words"].size)
+    expect(meta["kanjiCount"]).to eq(@dataset["kanji"].size)
+    expect(meta["exampleCount"]).to eq(@dataset["examples"].size)
+    expect(meta["grammarCount"]).to eq(@dataset["grammar"].size)
     # Compares sets, since printing the difference of two long lists takes minutes.
     expect(used_ids == @dataset["examples"].keys.to_set).to be(true)
   end
@@ -167,7 +167,7 @@ describe "the built dataset" do
       reviewed_id = reviewed_rows[row["expression"]]
       next if words.push(@by_id[reviewed_id]).compact.any? do |word|
         is_same = Kanjiman.similar_meaning?(row["meaning"], list_glosses(word))
-        is_same ||= word["jmdict_id"] == reviewed_id
+        is_same ||= word["jmdictId"] == reviewed_id
         is_same && read_level(word) >= row["level"]
       end
 
@@ -201,7 +201,7 @@ describe "the built dataset" do
     path = File.join(Kanjiman::INPUT_DIR, "first_readings.csv")
     wrong = CSV.read(path, headers: true).reject do |row|
       first = @dataset["words"].dig(row["word"], "readings", 0)
-      first && first["jmdict_id"] == row["jmdict_id"] &&
+      first && first["jmdictId"] == row["jmdict_id"] &&
         first["kana"].first["text"] == row["reading"]
     end
 
@@ -241,9 +241,9 @@ describe "the built dataset" do
   end
 
   it "lists no grammar as a word" do
-    word_ids = @readings.map { |reading| reading["jmdict_id"] }
+    word_ids = @readings.map { |reading| reading["jmdictId"] }
 
-    expect(word_ids & @grammar.map { |entry| entry["jmdict_id"] }).to be_empty
+    expect(word_ids & @grammar.map { |entry| entry["jmdictId"] }).to be_empty
   end
 
   it "lists only words that exist for a kanji" do
@@ -276,7 +276,7 @@ describe "the built dataset" do
       is_basic = characters.any? && characters.all? do |character|
         %w[N5 N4].include?(kanji.dig(character, "level", "jlpt"))
       end
-      is_listed = listed_ids.include?(word["jmdict_id"]) ||
+      is_listed = listed_ids.include?(word["jmdictId"]) ||
         [word["spelling"], *word["spellings"]].any? { |form| listed_forms.include?(form) }
       is_basic && !is_listed
     end

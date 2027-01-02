@@ -219,7 +219,7 @@ module Kanjiman
   # INFO sheet calls this "frequency number", FN; 1 = most frequent), and AVG is
   # the average of those 14 ranks (e.g. 人 = 5.29). The author's row order
   # follows AVG only roughly (~80 kanji are placed out of strict AVG order). We
-  # use the row order as the rank (1 = first row) and keep AVG as `kfl_avg_rank`.
+  # use the row order as the rank (1 = first row) and keep AVG as `kflAvgRank`.
   #
   # The spreadsheet is kept in data/input, since ResearchGate requires a login.
   module KanjiFrequencyList
@@ -942,13 +942,13 @@ module Kanjiman
       meta = {
         version: next_version,
         compatibleApps: COMPATIBLE_APPS,
-        generated_at: Time.now.utc.iso8601,
+        generatedAt: Time.now.utc.iso8601,
         languages: [LANGUAGE],
         sources: @sources,
-        kanji_count: kanji.size,
-        word_count: exported_words.size,
-        grammar_count: exported_grammar.size,
-        example_count: exported_examples.size
+        kanjiCount: kanji.size,
+        wordCount: exported_words.size,
+        grammarCount: exported_grammar.size,
+        exampleCount: exported_examples.size
       }
       document = { meta: meta, **content }
       json = @pretty ? JSON.pretty_generate(document) : JSON.generate(document)
@@ -1006,7 +1006,7 @@ module Kanjiman
           kun: readings.select { |r| r["type"] == "ja_kun" }.map { |r| r["value"] },
           nanori: char.dig("readingMeaning", "nanori") || [],
           meanings: groups.flat_map { |g| g["meanings"] }.select { |m| m["lang"] == "en" }.map { |m| m["value"] },
-          stroke_count: misc["strokeCounts"].first,
+          strokeCount: misc["strokeCounts"].first,
           strokes: writing&.fetch("strokes"),
           radical: char["radicals"].find { |r| r["type"] == "classical" }&.fetch("value"),
           components: components[literal] || [],
@@ -1022,7 +1022,7 @@ module Kanjiman
             general: kfl.dig(literal, :rank),
             **ranks.transform_values { |r| r[literal] }
           }.compact,
-          kfl_avg_rank: kfl.dig(literal, :avg),
+          kflAvgRank: kfl.dig(literal, :avg),
           words: []
         }
       end
@@ -1078,7 +1078,7 @@ module Kanjiman
       end
     end
 
-    # rank.general and kfl_avg_rank come from the 2200 Kanji Frequency List (see KanjiFrequencyList).
+    # rank.general and kflAvgRank come from the 2200 Kanji Frequency List (see KanjiFrequencyList).
     def kanji_frequency_list
       unless File.exist?(@ranker)
         log("warn   #{@ranker} not found; rank.general will be missing")
@@ -1185,7 +1185,7 @@ module Kanjiman
     # then stroke count.
     def kanji_sort_key(entry)
       [entry[:rank][:general] || Float::INFINITY, entry[:rank][:newspaper] || Float::INFINITY,
-       entry[:stroke_count] || Float::INFINITY]
+       entry[:strokeCount] || Float::INFINITY]
     end
 
     # -- Words ----------------------------------------------------------------
@@ -1902,7 +1902,7 @@ module Kanjiman
         kana, script_variants = split_kana(word)
         result[spelling] ||= { id: stable_id(spelling), readings: [] }
         result[spelling][:readings] << {
-          jmdict_id: word[:id],
+          jmdictId: word[:id],
           spellings: (other_spellings + script_variants).uniq - [spelling],
           kana: kana,
           furigana: export_furigana(word, kana),
@@ -1914,7 +1914,7 @@ module Kanjiman
         }.compact
       end
       exported.each_value do |word|
-        first, others = word[:readings].partition { |r| first_ids.include?(r[:jmdict_id]) }
+        first, others = word[:readings].partition { |r| first_ids.include?(r[:jmdictId]) }
         word[:readings] = first + others
       end
       check_sounds(exported)

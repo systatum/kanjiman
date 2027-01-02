@@ -86,7 +86,7 @@ function expectSameLists(stored: string[], lists: List[]): void {
 }
 
 function listByReading(pick: (reading: DatasetReading) => unknown[]): List[] {
-  return readings.map((reading) => [Number(reading.jmdict_id), pick(reading)])
+  return readings.map((reading) => [Number(reading.jmdictId), pick(reading)])
 }
 
 describe("the order of the bundled dataset", () => {
@@ -180,7 +180,7 @@ describe("the order of the bundled dataset", () => {
       await readLists(wordReadings, wordReadings.wordId, wordReadings.id),
       words.map(([, word]) => [
         word.id,
-        word.readings.map((reading) => reading.jmdict_id),
+        word.readings.map((reading) => reading.jmdictId),
       ]),
     )
     expectSameLists(

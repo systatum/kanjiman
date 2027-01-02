@@ -4,7 +4,7 @@ export interface DatasetKanji {
   id: number
   on?: string[]
   kun?: string[]
-  stroke_count: number
+  strokeCount: number
   level?: { jlpt?: string; grade?: number }
   words?: string[]
   meanings?: Record<string, string[]>
@@ -26,7 +26,7 @@ export interface DatasetMeaning {
 }
 
 export interface DatasetReading {
-  jmdict_id: string
+  jmdictId: string
   spellings: string[]
   kana: { text: string }[]
   /** Splits the word into parts: t is the text, r its reading unless it is kana. */

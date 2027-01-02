@@ -16,7 +16,7 @@ A Ruby script that builds one JSON dataset of **kanji** (readings, meanings, lev
 
 `rank.general` comes from Patrick Kandrac's *2200 Kanji Frequency List* v1.3, committed at `data/input/2200KFL1.3.xlsx` because ResearchGate needs a login. To use another version, get it from <https://www.researchgate.net/publication/416718808_2200_Kanji_Frequency_List> and pass `--ranker PATH`.
 
-If the default file is absent the build still works and prints a warning; kanji just won't have `rank.general` / `kfl_avg_rank`. A `--ranker` path that doesn't exist is an error.
+If the default file is absent the build still works and prints a warning; kanji just won't have `rank.general` / `kflAvgRank`. A `--ranker` path that doesn't exist is an error.
 
 ### Kanji-Dojo-Data
 
@@ -71,14 +71,14 @@ All sources and their licenses are listed in the [main README](../README.md#data
 ```jsonc
 {
   "meta": { "version": "20270102.1", "compatibleApps": ["20270102.1"],
-            "generated_at": "...", "languages": ["en"], "sources": { ... },
-            "kanji_count": 10384, "grammar_count": 462, "word_count": 178040, "example_count": 107646 },
+            "generatedAt": "...", "languages": ["en"], "sources": { ... },
+            "kanjiCount": 10384, "grammarCount": 462, "wordCount": 178040, "exampleCount": 107646 },
   "kanji": {
     "給": {
       "id": 32102,                         // Unicode code point
       "on": ["キュウ"], "kun": ["たま.う", "たも.う", "-たま.え"], "nanori": ["きい"],
       "meanings": { "en": ["grant", "gift", "allow", "bestow on", "salary", "wage"] },
-      "stroke_count": 12,
+      "strokeCount": 12,
       "strokes": ["M27.4,15.25c0.31,1.21…", ...],   // SVG path per stroke, in stroke order
       "radical": 120,
       "components": ["口", "糸", "幺", "小", "个", "一"],   // KRADFILE: primitive radicals
@@ -88,7 +88,7 @@ All sources and their licenses are listed in the [main README](../README.md#data
                     "family": ["青", "情", "精", "静", "清", "晴", "請", ...] },
       "level": { "jlpt": "N3", "grade": 8, "wanikani": 27 },
       "rank": { "newspaper": 615, "general": 766 },
-      "kfl_avg_rank": 812.69,
+      "kflAvgRank": 812.69,
       "words": ["供給", "給料", "支給", "給与", "月給", ...]   // keys into "words", most useful first
     }
   },
@@ -105,7 +105,7 @@ All sources and their licenses are listed in the [main README](../README.md#data
       "id": 392911968165,                 // stable ID, see notes
       "readings": [
         {
-          "jmdict_id": "1230360",
+          "jmdictId": "1230360",
           "spellings": [],                 // other ways to write it, often none
           "kana": [{ "text": "きゅうりょう", "accent": [1] }],   // pitch accent, see notes
           "furigana": [{ "t": "給", "r": "きゅう" }, { "t": "料", "r": "りょう" }],
@@ -192,12 +192,12 @@ Notes:
   When a source does not say which sense it means, the script takes the sense whose glosses share the most words with the translation. A later sense must share at least two more words than any other, since the first sense is the usual one. Without a clear winner, the sentence is skipped. In a test on words with several senses, this choice was right about 93% of the time, so a few examples are still under the wrong sense.
 - Absent fields are omitted rather than `null`. About 4.7k of the 10.4k kanji are rare ones with no words.
 
-### About `rank.general` and `kfl_avg_rank`
+### About `rank.general` and `kflAvgRank`
 
 The ORDER worksheet of the 2200 KFL lists each kanji (column `FORM`) with its rank in each of 14 sources (columns `Bunkacho`, `drama`, `Google`, `jisho.org`, `JPDB`, `KD`, `KUF`, `KUF新`, `MCD`, `Netflix`, `NKFR`, `WKFR`, `Novel 5K`, `Tokuhiro`; the INFO worksheet calls this the "frequency number", 1 = most frequent), and `AVG`, the average of those 14 ranks. E.g. 人 is ranked 1, 1, 2, 5, 1, 3, 4, 5, 28, 1, 1, 15, 1, 6 → AVG 5.29. The author's row order follows AVG only roughly (~80 kanji are placed out of strict AVG order). So:
 
 - `rank.general` = the kanji's row position in ORDER (1 = 人, …, 2200 = 鮭)
-- `kfl_avg_rank` = its average rank across the 14 sources (lower = more frequent), rounded to 2 decimals, if you'd rather sort by it
+- `kflAvgRank` = its average rank across the 14 sources (lower = more frequent), rounded to 2 decimals, if you'd rather sort by it
 
 ### Meaning order
 
@@ -257,7 +257,7 @@ There is no official JLPT word list, so a level can be debatable. If one looks w
 2. If the word has no row, add one. The `jmdict_id` decides which word gets the level, and each reading has its own, such as いちにち and ついたち of 一日. This command run in `data/` shows them:
 
    ```sh
-   zstdcat dist/kanjiman.json.zst | jq -c '.words["一日"].readings[] | [.jmdict_id, .kana[0].text, .level.jlpt]'
+   zstdcat dist/kanjiman.json.zst | jq -c '.words["一日"].readings[] | [.jmdictId, .kana[0].text, .level.jlpt]'
    ```
 
    The word and reading must be written as in the dataset, because the tests compare them. The meaning is only for the reader.

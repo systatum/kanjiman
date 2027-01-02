@@ -53,7 +53,7 @@ function createKanji(
     id: literal.charCodeAt(0),
     on: readings,
     kun: [],
-    stroke_count: 2,
+    strokeCount: 2,
     level: { jlpt, grade },
     words,
     meanings: { en: meanings },
@@ -74,7 +74,7 @@ function createReading(
 ): DatasetReading {
   const { glosses = ["gloss"], misc = [], examples = [], ...rest } = options
   return {
-    jmdict_id: String(createId(`reading ${kana}`)),
+    jmdictId: String(createId(`reading ${kana}`)),
     spellings: [],
     kana: [{ text: kana }],
     furigana: [],
