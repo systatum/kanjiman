@@ -27,7 +27,10 @@ async function* mockReadDataset() {
   }
 }
 
-jest.mock("@services/dataset", () => ({ readDataset: mockReadDataset }))
+jest.mock("@services/dataset", () => ({
+  readDataset: mockReadDataset,
+  readDatasetStart: async () => mockBytes.slice(0, PIECE_SIZE),
+}))
 
 const dataset: {
   kanji: Record<string, DatasetKanji>

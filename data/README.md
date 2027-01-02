@@ -70,7 +70,8 @@ All sources and their licenses are listed in the [main README](../README.md#data
 
 ```jsonc
 {
-  "meta": { "generated_at": "...", "languages": ["en"], "sources": { ... },
+  "meta": { "version": "20270102.1", "compatibleApps": ["20270102.1"],
+            "generated_at": "...", "languages": ["en"], "sources": { ... },
             "kanji_count": 10384, "grammar_count": 462, "word_count": 178040, "example_count": 107646 },
   "kanji": {
     "給": {
@@ -149,6 +150,7 @@ Notes:
   | Example | first 5 bytes of SHA-512 of `example:` and the Japanese sentence |
 
   The build stops if two different entries share an ID. One sentence can appear under several words with the same ID. When meanings of a word repeat the same hashed text, the later ones get `\|2`, `\|3` and so on. An ID changes only if the text that it is made from is edited. JSON keys are always text, so look up an example with its ID as a string.
+- **Version.** `meta.version` is the day of the build and a number that counts the datasets of that day, as in `20270102.1`. `meta.compatibleApps` lists every version of the app that can read the dataset, and an app that is missing there does not use it. Add new versions of the app to `COMPATIBLE_APPS` in `kanjiman.rb`, and remove the ones that cannot read a new format.
 - **Languages.** Everything translatable is a `{ language: … }` map (`meanings`, `gloss`, and the `translation` of an example). Only English (`en`) is filled; other languages are meant to be added by translating the English text. Kanji meanings should be translated *after* the build, since their order is computed.
 - **Readings of examples.** The `ja` of an example is a list of pieces: `[text, reading]` for kanji and numbers, and `[text]` for what needs no reading. The texts joined together are the sentence, and its ID is made from that text. A reading is in hiragana and belongs to one kanji where it can be divided, so 友達 is `["友", "とも"], ["達", "だち"]`. Otherwise it stays with the whole word, as in `["今日", "きょう"]`. The readings come from a review of every sentence, not from an analyzer.
 - **Kanji order**: `kanji` is written in 2200 KFL order (`rank.general`: 人, 一, 大, 日, …, 鮭), followed by the kanji outside that list by KANJIDIC newspaper frequency, then stroke count. JSON parsers in JavaScript, Ruby, Python etc. keep this key order, but the JSON spec doesn't promise it; sort by `rank.general` yourself if you need a guarantee.

@@ -39,6 +39,9 @@ module Kanjiman
   INPUT_DIR = File.join(__dir__, "input")
   DIST_DIR = File.join(__dir__, "dist")
   ZSTD_LEVEL = 12 # Higher levels save little space and take far longer.
+  # Lists the versions of the app that can read the dataset, as in ui/mobile/app.json. An
+  # app that is not here keeps the dictionary it has.
+  COMPATIBLE_APPS = ["20270102.1"].freeze
 
   JMDICT_SIMPLIFIED_REPO = "scriptin/jmdict-simplified"
   JMDICT_FURIGANA_REPO = "Doublevil/JmdictFurigana"
@@ -930,31 +933,49 @@ module Kanjiman
       exported_grammar = export_grammar(words)
       exported_examples = export_examples(words)
 
-      document = {
-        meta: {
-          generated_at: Time.now.utc.iso8601,
-          languages: [LANGUAGE],
-          sources: @sources,
-          kanji_count: kanji.size,
-          word_count: exported_words.size,
-          grammar_count: exported_grammar.size,
-          example_count: exported_examples.size
-        },
+      content = {
         kanji: exported_kanji,
         grammar: exported_grammar,
         words: exported_words,
         examples: exported_examples
       }
+      meta = {
+        version: next_version,
+        compatibleApps: COMPATIBLE_APPS,
+        generated_at: Time.now.utc.iso8601,
+        languages: [LANGUAGE],
+        sources: @sources,
+        kanji_count: kanji.size,
+        word_count: exported_words.size,
+        grammar_count: exported_grammar.size,
+        example_count: exported_examples.size
+      }
+      document = { meta: meta, **content }
       json = @pretty ? JSON.pretty_generate(document) : JSON.generate(document)
       is_compressed = @output.end_with?(".zst")
-      content = is_compressed ? Zstd.compress(json, level: ZSTD_LEVEL) : json
-      File.binwrite(@output, content)
+      File.binwrite(@output, is_compressed ? Zstd.compress(json, level: ZSTD_LEVEL) : json)
       megabytes = File.size(@output) / 1024 / 1024
       counts = "#{kanji.size} kanji, #{exported_words.size} words"
       log("wrote  #{@output} (#{counts}, #{megabytes} MB)")
     end
 
     private
+
+    # Returns the date and a number that counts the datasets of that day, as in 20270102.1.
+    def next_version
+      today = Time.now.strftime("%Y%m%d")
+      date, number = published_version
+      "#{today}.#{date == today ? number.to_i + 1 : 1}"
+    end
+
+    # Returns the date and the number of the dataset in dist, or nil if it has none.
+    def published_version
+      path = File.join(DIST_DIR, "kanjiman.json.zst")
+      return unless File.exist?(path)
+
+      start = Zstd.decompress(File.binread(path))[0, 1000]
+      start.match(/"version":"(\d{8})\.(\d+)"/)&.captures
+    end
 
     # -- Kanji ----------------------------------------------------------------
 

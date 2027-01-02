@@ -1,13 +1,17 @@
 import { DictionaryStage } from "@constants/dictionary"
 import { RegistryKey } from "@constants/registry"
+import { decodeUTF8 } from "@db/decodeUTF8"
 import { dictionaryFile, waitUntilQuiet } from "@db/driver"
 import dictionary from "@db/repo/DictionaryRepo"
 import { dictionaryRegistry } from "@db/repo/RegistryRepo"
-import { readDataset } from "@services/dataset"
-import { DICTIONARY_VERSION } from "./dataset"
+import { readDataset, readDatasetStart } from "@services/dataset"
+import { version as APP_VERSION } from "../../../app.json"
+import type { DatasetMeta } from "./dataset"
 import { DictionaryRows } from "./DictionaryRows"
 import { EntryReader } from "./EntryReader"
 
+// Increase this when the app turns the same dataset into other rows than before.
+const ROWS_VERSION = 3
 const ROWS_PER_BATCH = 20_000
 // Tells how much of the file holds the kanji and the words of the levels, measured once.
 const CORE_SHARE = 0.3
@@ -50,13 +54,23 @@ class Saver {
   }
 }
 
-async function markStage(stage: DictionaryStage): Promise<void> {
-  const version = DICTIONARY_VERSION
+/** Reads what the bundled dataset says about itself, without unpacking the rest. */
+export async function readMeta(): Promise<DatasetMeta> {
+  const start = decodeUTF8(await readDatasetStart())
+  const end = start.indexOf(',"kanji":{"')
+  return JSON.parse(`${start.slice(0, end)}}`).meta
+}
+
+async function markStage(
+  stage: DictionaryStage,
+  version: string,
+): Promise<void> {
   await dictionaryRegistry.set(RegistryKey.DICT_STAGE, { stage, version })
 }
 
 /** Reads the whole dataset, and reports when the words of all levels are saved. */
 async function addDataset(
+  version: string,
   isCoreSaved: boolean,
   onProgress: (progress: number) => void,
   onCoreReady: () => void,
@@ -85,7 +99,7 @@ async function addDataset(
     if (rows.hasAllCoreWords) {
       await linkKanji()
       saver.checkFile()
-      await markStage(DictionaryStage.CORE_READY)
+      await markStage(DictionaryStage.CORE_READY, version)
       isCoreReady = true
       onCoreReady()
     }
@@ -97,35 +111,43 @@ async function addDataset(
   saver.checkFile()
   await dictionary.markCore(coreIds)
   saver.checkFile()
-  await markStage(DictionaryStage.COMPLETE)
+  await markStage(DictionaryStage.COMPLETE, version)
 }
 
 /**
  * Fills the dictionary from the bundled dataset on the first launch, and again when the
  * app brings a new one. Resolves once the kanji and the words of all levels are there.
  * Adds rare words and examples after that, and then calls onComplete. Continues at the
- * next launch if the app is closed before.
+ * next launch if the app is closed before. Keeps the dictionary as it is when the dataset
+ * is not made for this version of the app.
  */
 export async function fillDictionary(
   onProgress: (progress: number) => void,
   onComplete: () => void = () => {},
 ): Promise<void> {
-  const { stage, version } = await dictionaryRegistry.get(
-    RegistryKey.DICT_STAGE,
-  )
-  const isCurrent = version === DICTIONARY_VERSION
+  const filled = await dictionaryRegistry.get(RegistryKey.DICT_STAGE)
+  const { stage } = filled
+  const meta = await readMeta()
+  if (!meta.compatibleApps.includes(APP_VERSION)) {
+    if (stage >= DictionaryStage.CORE_READY) {
+      return
+    }
+    throw new Error(`Dataset ${meta.version} does not support ${APP_VERSION}`)
+  }
+  const version = `${meta.version}/${ROWS_VERSION}`
+  const isCurrent = filled.version === version
   if (isCurrent && stage === DictionaryStage.COMPLETE) {
     return
   }
   if (!isCurrent) {
     onProgress(0)
     await dictionary.clear()
-    await markStage(DictionaryStage.STARTED)
+    await markStage(DictionaryStage.STARTED, version)
   }
 
   const isCoreSaved = isCurrent && stage === DictionaryStage.CORE_READY
   await new Promise<void>((resolve, reject) => {
-    addDataset(isCoreSaved, onProgress, resolve).then(() => {
+    addDataset(version, isCoreSaved, onProgress, resolve).then(() => {
       resolve()
       onComplete()
     }, reject)

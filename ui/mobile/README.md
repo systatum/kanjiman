@@ -54,7 +54,7 @@ Run these in the root folder of the repository. Each one prints the path of the 
 - `make aab`: builds the file to upload. Google Play takes no APK for new apps.
 - `make apk`: builds a file to install on a phone directly.
 
-Increase `versionCode` in `android/app/build.gradle` before each upload. Without a key, Gradle signs release builds with the debug key, which is enough for the emulator.
+Before each upload, increase `versionCode` in `android/app/build.gradle` by one. It is separate from the version of the app, since Google Play advises against large numbers. For a new version of the app, set `version` in `app.json` to the day and a number, as in `20270102.1`. Add it to `COMPATIBLE_APPS` in `../../data/kanjiman.rb` and build the dataset again, since the app only uses a dataset that lists its version. Without a key, Gradle signs release builds with the debug key, which is enough for the emulator.
 
 ## Database
 
@@ -62,8 +62,8 @@ The app ships only the dataset, `../../data/dist/kanjiman.json.zst`. On the firs
 
 - **The learner's data is in its own file, `learner.db`,** so that the dictionary can be deleted and filled again without touching it.
 - **After a change in `src/db/schema/`:** run `pnpm run db:generate:dictionary --name=describe_the_change`, or `db:generate:learner` for the learner's data.
-- **After a new dataset:** copy its `generated_at` to `DATASET_VERSION` in `src/db/dictionary/dataset.ts`. The app then replaces the old rows on the next launch. A unit test fails if you forget this.
-- **After a change to what the app stores from the same dataset**, such as a new table: increase `ROWS_VERSION` in the same file, so that installed apps fill it.
+- **After a new dataset:** there is nothing to do. The dataset names its own version. The app compares it with the one in the registry of the dictionary, and replaces the old rows on the next launch.
+- **After a change to what the app stores from the same dataset**, such as a new table: increase `ROWS_VERSION` in `src/db/dictionary/index.ts`, so that installed apps fill it.
 
 ## Testing
 

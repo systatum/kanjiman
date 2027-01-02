@@ -1,17 +1,13 @@
-import fs from "node:fs"
-import { Decompress } from "fzstd"
 import { DictionaryStage } from "@constants/dictionary"
 import { Level, LevelSystem } from "@constants/levels"
 import { RegistryKey } from "@constants/registry"
-import {
-  DATASET_VERSION,
-  DICTIONARY_VERSION,
-  type DatasetKanji,
-  type DatasetReading,
-  type DatasetWord,
+import type {
+  DatasetKanji,
+  DatasetReading,
+  DatasetWord,
 } from "@db/dictionary/dataset"
+import { version as APP_VERSION } from "../../app.json"
 
-const DATASET_FILE = "../../data/dist/kanjiman.json.zst"
 // Cuts through characters and entries, as the pieces of the real file do.
 const PIECE_SIZE = 7
 
@@ -23,7 +19,10 @@ async function* mockReadDataset() {
   }
 }
 
-jest.mock("@services/dataset", () => ({ readDataset: mockReadDataset }))
+jest.mock("@services/dataset", () => ({
+  readDataset: mockReadDataset,
+  readDatasetStart: async () => new Uint8Array(Buffer.concat(mockPieces)),
+}))
 
 const ids = new Map<string, number>()
 
@@ -112,7 +111,11 @@ const clearFamily = {
 }
 
 const dataset = {
-  meta: { languages: ["en"], sources: { example: { version: "1" } } },
+  meta: {
+    version: "20270102.1",
+    compatibleApps: ["20260101.1", APP_VERSION],
+    sources: { example: { version: "1" } },
+  },
   kanji: {
     人: createKanji("人", { jlpt: "N5", grade: 1 }),
     市: createKanji("市", { jlpt: "N3", grade: 2 }),
@@ -280,6 +283,14 @@ function cutIntoPieces(content: object): Uint8Array[] {
   )
 }
 
+/** Creates a later dataset without カメラ, for the given versions of the app. */
+function createNextDataset(compatibleApps: string[]): object {
+  const words = { ...dataset.words }
+  delete words.カメラ
+  const meta = { version: "20270103.1", compatibleApps }
+  return { ...dataset, meta, words }
+}
+
 /** Starts the app on a phone without a database. */
 async function installApp(): Promise<typeof import("@db/repo")> {
   jest.resetModules()
@@ -324,11 +335,14 @@ describe("prepareDictionary", () => {
     return word!
   }
 
-  async function markStage(
-    stage: DictionaryStage,
-    version: string = DICTIONARY_VERSION,
-  ) {
-    await getRegistry().set(RegistryKey.DICT_STAGE, { stage, version })
+  /** Changes the stage, and the version too if one is given. */
+  async function markStage(stage: DictionaryStage, version?: string) {
+    const registry = getRegistry()
+    const saved = await registry.get(RegistryKey.DICT_STAGE)
+    await registry.set(RegistryKey.DICT_STAGE, {
+      stage,
+      version: version ?? saved.version,
+    })
   }
 
   beforeAll(async () => {
@@ -827,13 +841,45 @@ describe("prepareDictionary", () => {
     expect(onInterrupted).not.toHaveBeenCalled()
   })
 
-  it("knows the version of the bundled dataset", () => {
-    let start = ""
-    const decompressor = new Decompress((bytes) => {
-      start ||= Buffer.from(bytes.subarray(0, 200)).toString()
-    })
-    decompressor.push(fs.readFileSync(DATASET_FILE).subarray(0, 300_000))
+  it("remembers the version that the dataset gives itself", async () => {
+    app = await installApp()
+    mockPieces = cutIntoPieces(dataset)
+    await fillCompletely(app)
 
-    expect(start).toContain(`"generated_at":"${DATASET_VERSION}"`)
+    const { version } = await getRegistry().get(RegistryKey.DICT_STAGE)
+    expect(version.startsWith("20270102.1/")).toBe(true)
+  })
+
+  it("fills the dictionary again when the dataset has another version", async () => {
+    app = await installApp()
+    mockPieces = cutIntoPieces(dataset)
+    await fillCompletely(app)
+    mockPieces = cutIntoPieces(createNextDataset([APP_VERSION]))
+
+    await fillCompletely(app)
+
+    expect(await findReadings(Level.JLPT_N5)).toEqual(["これ"])
+  })
+
+  it("keeps the dictionary when the dataset does not support this app", async () => {
+    app = await installApp()
+    mockPieces = cutIntoPieces(dataset)
+    await fillCompletely(app)
+    mockPieces = cutIntoPieces(createNextDataset(["20990101.1"]))
+
+    await app.prepareDictionary({ onProgress: () => {}, onComplete: () => {} })
+
+    expect(await findReadings(Level.JLPT_N5)).toContain("カメラ")
+    const { version } = await getRegistry().get(RegistryKey.DICT_STAGE)
+    expect(version.startsWith("20270102.1/")).toBe(true)
+  })
+
+  it("does not fill an empty dictionary with a dataset for other apps", async () => {
+    app = await installApp()
+    mockPieces = cutIntoPieces(createNextDataset(["20990101.1"]))
+
+    await expect(fillCompletely(app)).rejects.toThrow("does not support")
+
+    expect(await findReadings(Level.JLPT_N5)).toEqual([])
   })
 })

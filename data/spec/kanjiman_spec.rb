@@ -10,6 +10,7 @@ describe Kanjiman::Build do
   before do
     stub_const("Kanjiman::DOWNLOAD_DIR", sources)
     stub_const("Kanjiman::INPUT_DIR", File.join(sources, "input"))
+    stub_const("Kanjiman::DIST_DIR", File.dirname(output))
     write_sources
   end
 
@@ -248,6 +249,21 @@ describe Kanjiman::Build do
   end
 
   describe "#run" do
+    it "names the version after the day and counts the datasets of that day" do
+      allow(Time).to receive(:now).and_return(Time.new(2027, 1, 2, 12))
+      expect(build_dataset["meta"]["version"]).to eq("20270102.1")
+      expect(build_dataset["meta"]["version"]).to eq("20270102.2")
+
+      allow(Time).to receive(:now).and_return(Time.new(2027, 1, 3, 12))
+      expect(build_dataset["meta"]["version"]).to eq("20270103.1")
+    end
+
+    it "lists the versions of the app that can read the dataset" do
+      stub_const("Kanjiman::COMPATIBLE_APPS", %w[20270102.1 20270105.1])
+
+      expect(build_dataset["meta"]["compatibleApps"]).to eq(%w[20270102.1 20270105.1])
+    end
+
     it "gives every word a JLPT level, listed or not" do
       words = build_dataset["words"]
       listed = words["学1"]["readings"].first

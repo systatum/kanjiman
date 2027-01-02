@@ -80,6 +80,21 @@ if (keystoreFile.exists()) {
     keystoreFile.withInputStream { keystore.load(it) }
 }
 
+// Names the app by its day and a number, as in 20270102.1. The dataset lists the versions
+// that can read it.
+def appVersion = new groovy.json.JsonSlurper().parse(file("../../app.json")).version
+
+// Packs the dataset as a resource, since the app can read the start of one directly.
+def datasetResources = layout.buildDirectory.dir("generated/dataset/res")
+def packDataset = tasks.register("packDataset", Copy) {
+    from("../../../../data/dist/kanjiman.json.zst") {
+        rename { "kanjiman.zst" }
+        into "raw"
+    }
+    into datasetResources
+}
+preBuild.dependsOn packDataset
+
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
@@ -90,19 +105,20 @@ android {
         applicationId "com.systatum.kanjiman"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // Grows by one with each upload to Google Play.
+        versionCode 2
+        versionName appVersion
         testBuildType System.getProperty('testBuildType', 'debug')
         testInstrumentationRunner "com.systatum.kanjiman.DetoxTestAppJUnitRunner"
     }
     sourceSets {
-        // Bundles the fonts and the compressed dataset.
-        main.assets.srcDirs += ["../../assets", "../../../../data/dist"]
+        // Bundles the fonts.
+        main.assets.srcDirs += ["../../assets"]
+        main.res.srcDirs += [datasetResources]
     }
     androidResources {
         // Stores the dataset as it is, since it is compressed already.
         noCompress += "zst"
-        ignoreAssetsPattern = "!*.tsv"
     }
     signingConfigs {
         debug {
